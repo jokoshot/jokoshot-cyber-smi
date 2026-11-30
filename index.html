@@ -70,7 +70,7 @@
 <!-- PANTAUAN LOKASI & PETA DUNIA NYATA ISS NASA -->
 <div id="iss-nasa-box" style="background:#040d17;border:1px solid #00d4ff;border-radius:12px;padding:12px;margin:14px 0;box-shadow:0 0 20px rgba(0,212,255,0.25);">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-family:monospace;font-size:12px;color:#00d4ff;">
-    <span>[ NASA ISS LIVE TRACKER // TERMUX MODUL ]</span>
+    <span>[ NASA ISS MONITORING ]</span>
     <span id="iss-vis" style="color:#00ff88;font-weight:bold;">LIVE</span>
   </div>
   <div id="iss-telemetry" style="font-family:monospace;font-size:10px;color:#bdeeff;margin-bottom:8px;line-height:1.45;background:rgba(0,212,255,0.08);padding:6px 8px;border-radius:6px;border-left:3px solid #00d4ff;">
@@ -79,7 +79,7 @@
   <div style="position:relative;width:100%;height:260px;background:#020a14;border-radius:8px;overflow:hidden;border:1px solid #0e4a6b;">
     <canvas id="issWorldCanvas" style="width:100%;height:100%;display:block;"></canvas>
     <div style="position:absolute;bottom:6px;left:8px;font-family:monospace;font-size:9px;color:#7fdbff;pointer-events:none;">
-      PETA DUNIA NYATA (EQUIRECTANGULAR) | ORBIT ISS NASA 25544
+      CITRA SATELIT | ORBIT ISS NASA 
     </div>
   </div>
 </div>
@@ -94,7 +94,7 @@
   // Muat gambar peta dunia satelit bumi nyata (NASA Blue Marble / World Map)
   const worldImg = new Image();
   worldImg.crossOrigin = "anonymous";
-  worldImg.src = "https://wikimedia.org";
+  worldImg.src = "https://issinfo-net.translate.goog/?_x_tr_sl=en&_x_tr_tl=id&_x_tr_hl=id&_x_tr_pto=tc&_x_tr_hist=true";
   let imgReady = false;
   worldImg.onload = () => { imgReady = true; };
 
