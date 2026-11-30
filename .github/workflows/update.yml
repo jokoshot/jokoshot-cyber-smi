@@ -5,6 +5,9 @@ on:
     - cron: '*/15 * * * *'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   update-and-deploy:
     runs-on: ubuntu-latest
@@ -18,14 +21,25 @@ jobs:
           python-version: '3.11'
 
       - name: Jalankan script pembaruan data
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           pip install requests
           python seismo_worker.py || true
           python iss_worker.py || true
           python forensik_worker.py || true
 
+      - name: Simpan hasil data terbaru ke GitHub
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add *.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto update data sensor" && git push)
+
       - name: Upload hasil terbaru ke Surge
         run: npx surge --project ./ --domain jokoshot-cyber-smi.surge.sh
         env:
           SURGE_LOGIN: ${{ secrets.SURGE_LOGIN }}
           SURGE_TOKEN: ${{ secrets.SURGE_TOKEN }}
+
