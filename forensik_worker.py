@@ -1,9 +1,15 @@
-import time, json, os, subprocess, socket
+import json, os, subprocess, socket
+from datetime import datetime, timezone, timedelta
 
-OUT_FILE = "/data/data/com.termux/files/home/sec-monitor/forensik.json"
+OUT_FILE = "forensik.json"
+
+def waktu_wib():
+    wib = timezone(timedelta(hours=7))
+    return datetime.now(wib).strftime("%H:%M:%S WIB")
 
 def cek_keamanan():
     port_terbuka = []
+    # Daftar port umum untuk diaudit
     for p in:
         s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         s.settimeout(0.15)
@@ -35,13 +41,15 @@ def cek_keamanan():
         "spyware": f"TERDETEKSI ({', '.join(spy_hits).upper()})" if spy_hits else "BERSIH (0 SPYWARE)",
         "adb": "TERBUKA (PORT 5555)" if 5555 in port_terbuka else "TERKUNCI AMAN",
         "root": "TERDETEKSI (SU)" if is_rooted else "NON-ROOT (AMAN)",
-        "ports": ", ".join(map(str, port_terbuka)) if port_terbuka else "8080",
+        "ports": ", ".join(map(str, port_terbuka)) if port_terbuka else "AMAN (TERTUTUP)",
         "proses": jml_proses,
         "koneksi": koneksi_aktif,
-        "waktu": time.strftime("%H:%M:%S WIB")
+        "waktu": waktu_wib()
     }
 
-while True:
+if __name__ == "__main__":
     with open(OUT_FILE, "w", encoding="utf-8") as f:
-        json.dump(cek_keamanan(), f)
-    time.sleep(6)
+        json.dump(cek_keamanan(), f, indent=2)
+    print("Berhasil update forensik.json")
+
+
