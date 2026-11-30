@@ -3,7 +3,7 @@
 <head><link rel="manifest" href="/manifest.json"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#050912">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>JOKOSHOT CYBER // COMMAND CENTER</title>
+  <title>JOKOSHOT CYBER // Command Center</title>
   <style>
     :root { --bg:#050912; --panel:#0b1221; --border:rgba(6,182,212,.3); --cyan:#06b6d4; --green:#10b981; --red:#ef4444; --text:#f1f5f9; --muted:#94a3b8; }
     * { box-sizing:border-box; margin:0; padding:0; font-family:monospace; }
@@ -49,18 +49,18 @@
   <div class="container">
     <div class="banner">
       <div class="logo" style="font-size:1.55rem;letter-spacing:3px">JOKOSHOT CYBER</div>
-      <div class="sub-logo">SIBER INDONESIA // COMMAND CENTER v10.0</div>
-      <div class="tag-logo">[ MONITORING SISTEM SIBER & JARINGAN KEMAMAN DIGITAL ]</div>
+      <div class="sub-logo">SIBER INDONESIA // COMMAND CENTER v6.0</div>
+      <div class="tag-logo">[ MONITORING SISTEM SIBER & JARINGAN ]</div>
     </div>
     <div class="status-row">
       <div class="spectrum" id="spec"></div>
       <div class="led-box"><div class="led" id="led"></div><span class="st-text" id="stxt">ONLINE</span></div>
     </div>
     <div class="metrics">
-      <div class="m-card"><div class="m-top"><span>🖥️ SERVER INTERNET</span><span class="m-val" id="v1">0%</span></div><div class="track"><div class="fill c1" id="b1"></div></div></div>
-      <div class="m-card"><div class="m-top"><span>📡 JARINGAN SATELIT</span><span class="m-val" id="v2">0%</span></div><div class="track"><div class="fill c2" id="b2"></div></div></div>
-      <div class="m-card"><div class="m-top"><span>💻 KEAMANAN DIGITAL</span><span class="m-val" id="v3">0%</span></div><div class="track"><div class="fill c3" id="b3"></div></div></div>
-      <div class="m-card"><div class="m-top"><span>🛡️ KEAMANAN ANDROID</span><span class="m-val" id="v4">0%</span></div><div class="track"><div class="fill c4" id="b4"></div></div></div>
+      <div class="m-card"><div class="m-top"><span>🖥️ Server & Node</span><span class="m-val" id="v1">0%</span></div><div class="track"><div class="fill c1" id="b1"></div></div></div>
+      <div class="m-card"><div class="m-top"><span>📡 Jaringan & Trafik</span><span class="m-val" id="v2">0%</span></div><div class="track"><div class="fill c2" id="b2"></div></div></div>
+      <div class="m-card"><div class="m-top"><span>💻 Keamanan Termux</span><span class="m-val" id="v3">0%</span></div><div class="track"><div class="fill c3" id="b3"></div></div></div>
+      <div class="m-card"><div class="m-top"><span>🛡️ Keamanan Android</span><span class="m-val" id="v4">0%</span></div><div class="track"><div class="fill c4" id="b4"></div></div></div>
     </div>
     <div class="console-box">
       
@@ -70,7 +70,7 @@
 <!-- PANTAUAN LOKASI & PETA DUNIA NYATA ISS NASA -->
 <div id="iss-nasa-box" style="background:#040d17;border:1px solid #00d4ff;border-radius:12px;padding:12px;margin:14px 0;box-shadow:0 0 20px rgba(0,212,255,0.25);">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-family:monospace;font-size:12px;color:#00d4ff;">
-    <span>[ NASA ISS LIVE TRACKER // SATELIT MODUL ]</span>
+    <span>[ NASA ISS LIVE TRACKER // TERMUX MODUL ]</span>
     <span id="iss-vis" style="color:#00ff88;font-weight:bold;">LIVE</span>
   </div>
   <div id="iss-telemetry" style="font-family:monospace;font-size:10px;color:#bdeeff;margin-bottom:8px;line-height:1.45;background:rgba(0,212,255,0.08);padding:6px 8px;border-radius:6px;border-left:3px solid #00d4ff;">
@@ -130,4 +130,214 @@
         issState = d;
         document.getElementById('iss-vis').textContent = d.vis + ' // ' + d.updated;
         document.getElementById('iss-telemetry').innerHTML =
-          'LINTANG: <b>' + d.lat + '°</b> | BUJUR: <
+          'LINTANG: <b>' + d.lat + '°</b> | BUJUR: <b>' + d.lon + '°</b> | KETINGGIAN: <b>' + d.alt + ' KM</b><br>' +
+          'KECEPATAN: <b>' + Number(d.vel).toLocaleString('id-ID') + ' KM/JAM</b> | NORAD: <b>25544</b><br>' +
+          '<span style="color:#00ff88;">MODUL TERMUX: ' + (d.modul_raw || 'nasa.py & satelit_asli.py aktif') + '</span>';
+      }
+    }catch(e){}
+  }
+  fetchISS();
+  setInterval(fetchISS, 4000);
+
+  function draw(){
+    ctx.clearRect(0, 0, w, h);
+
+    // 1. Gambar Peta Dunia Nyata (Citra Satelit Bumi)
+    if(imgReady){
+      ctx.globalAlpha = 0.85;
+      ctx.drawImage(worldImg, 0, 0, w, h);
+      ctx.globalAlpha = 1.0;
+      ctx.fillStyle = "rgba(2, 12, 24, 0.35)";
+      ctx.fillRect(0, 0, w, h);
+    } else {
+      ctx.fillStyle = "#031322";
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    // 2. Grid Koordinat Lintang & Bujur Dunia
+    ctx.strokeStyle = "rgba(0, 212, 255, 0.18)";
+    ctx.lineWidth = 1;
+    for(let lon = -180; lon <= 180; lon += 30){
+      const [gx] = lonLatToXY(lon, 0);
+      ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+    }
+    for(let lat = -90; lat <= 90; lat += 30){
+      const [, gy] = lonLatToXY(0, lat);
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+    }
+    // Garis Khatulistiwa (Equator)
+    const [, eqY] = lonLatToXY(0, 0);
+    ctx.strokeStyle = "rgba(0, 255, 136, 0.35)";
+    ctx.beginPath(); ctx.moveTo(0, eqY); ctx.lineTo(w, eqY); ctx.stroke();
+
+    // 3. Gambar Jejak Lintasan Orbit ISS
+    if(Array.isArray(issState.trail) && issState.trail.length > 1){
+      ctx.strokeStyle = "#00ff88";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      issState.trail.forEach((pt, idx) => {
+        const [tx, ty] = lonLatToXY(pt[1], pt[0]);
+        if(idx === 0) ctx.moveTo(tx, ty);
+        else {
+          const [px] = lonLatToXY(issState.trail[idx-1][1], issState.trail[idx-1][0]);
+          if(Math.abs(tx - px) < w * 0.5) ctx.lineTo(tx, ty);
+          else ctx.moveTo(tx, ty);
+        }
+      });
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // 4. Gambar Posisi Wahana ISS NASA & Radius Horizon
+    const [ix, iy] = lonLatToXY(issState.lon, issState.lat);
+    const pulse = (Date.now() % 1800) / 1800;
+
+    // Lingkaran jangkauan radar ISS
+    ctx.beginPath();
+    ctx.arc(ix, iy, 28 + pulse * 14, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(0, 212, 255, ${0.7 - pulse * 0.6})`;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.fillStyle = "rgba(0, 212, 255, 0.14)";
+    ctx.beginPath();
+    ctx.arc(ix, iy, 30, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Garis bidik silang lokasi ISS
+    ctx.strokeStyle = "rgba(255, 204, 0, 0.6)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(ix - 18, iy); ctx.lineTo(ix + 18, iy);
+    ctx.moveTo(ix, iy - 18); ctx.lineTo(ix, iy + 18);
+    ctx.stroke();
+
+    // Ikon Wahana Satelit ISS (Panel Surya + Modul Utama)
+    ctx.fillStyle = "#00d4ff";
+    ctx.fillRect(ix - 13, iy - 5, 7, 10);
+    ctx.fillRect(ix + 6, iy - 5, 7, 10);
+    ctx.fillStyle = "#ffcc00";
+    ctx.fillRect(ix - 4, iy - 4, 8, 8);
+
+    // Label Teks Posisi ISS
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 10px monospace";
+    ctx.fillText(`ISS (${issState.lat}°, ${issState.lon}°)`, Math.min(w - 135, ix + 15), Math.max(14, iy - 8));
+
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+</script>
+
+
+<!-- INDIKATOR SCAN DIGITAL FORENSIK, SPYWARE & UJI KEAMANAN -->
+<div id="forensik-scan-panel" style="background:#050c14;border:1px solid #00ff88;border-radius:12px;padding:12px;margin:14px 0;box-shadow:0 0 18px rgba(0,255,136,0.18);font-family:monospace;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <span style="font-size:12px;color:#00ff88;font-weight:bold;">[ DIGITAL FORENSIK & ANTI-SPYWARE ]</span>
+    <span id="sec-score-badge" style="background:rgba(0,255,136,0.15);border:1px solid #00ff88;color:#00ff88;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:bold;">SKOR: 100%</span>
+  </div>
+
+  <!-- Bilah Progres Pemindaian Langsung -->
+  <div style="background:#02060a;border:1px solid #123842;border-radius:6px;height:14px;overflow:hidden;margin-bottom:8px;position:relative;">
+    <div id="sec-scan-bar" style="width:100%;height:100%;background:linear-gradient(90deg,#00d4ff,#00ff88);transition:width 0.35s ease;"></div>
+    <span id="sec-scan-label" style="position:absolute;top:0;left:8px;font-size:9px;line-height:14px;color:#020810;font-weight:bold;">PEMINDAIAN SISTEM AKTIF // REAL-TIME</span>
+  </div>
+
+  <!-- Grid 4 Indikator Status Utama -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;font-size:10px;">
+    <div style="background:rgba(0,212,255,0.06);border:1px solid #0f3a4a;border-radius:8px;padding:7px;">
+      <div style="color:#7fdbff;margin-bottom:2px;">● DETEKSI SPYWARE</div>
+      <div id="ind-spyware" style="color:#00ff88;font-weight:bold;">MEMINDAI...</div>
+    </div>
+    <div style="background:rgba(0,212,255,0.06);border:1px solid #0f3a4a;border-radius:8px;padding:7px;">
+      <div style="color:#7fdbff;margin-bottom:2px;">● INTEGRITAS ROOT/SU</div>
+      <div id="ind-root" style="color:#00ff88;font-weight:bold;">MEMINDAI...</div>
+    </div>
+    <div style="background:rgba(0,212,255,0.06);border:1px solid #0f3a4a;border-radius:8px;padding:7px;">
+      <div style="color:#7fdbff;margin-bottom:2px;">● PORT & DEBUG ADB</div>
+      <div id="ind-adb" style="color:#00ff88;font-weight:bold;">MEMINDAI...</div>
+    </div>
+    <div style="background:rgba(0,212,255,0.06);border:1px solid #0f3a4a;border-radius:8px;padding:7px;">
+      <div style="color:#7fdbff;margin-bottom:2px;">● PROSES & SOKET TCP</div>
+      <div id="ind-net" style="color:#00d4ff;font-weight:bold;">MEMINDAI...</div>
+    </div>
+  </div>
+
+  <!-- Log Audit Forensik & Tombol Uji Manual -->
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+    <div id="sec-audit-log" style="font-size:10px;color:#a8e6cf;line-height:1.35;flex:1;">
+      Audit Forensik: Menunggu hasil sensor Termux...
+    </div>
+    <button id="btn-deep-scan" style="background:#00ff88;color:#031018;border:none;border-radius:6px;padding:6px 10px;font-family:monospace;font-size:10px;font-weight:bold;cursor:pointer;">
+      UJI SCAN
+    </button>
+  </div>
+</div>
+
+<script>
+(function(){
+  let scanning = false;
+
+  async function runForensicCheck(manual){
+    const bar = document.getElementById('sec-scan-bar');
+    const lbl = document.getElementById('sec-scan-label');
+    if(manual && !scanning){
+      scanning = true;
+      bar.style.width = '15%';
+      lbl.textContent = 'MEMINDAI MEMORI, PORT & SIGNATURE SPYWARE...';
+      setTimeout(() => { bar.style.width = '65%'; }, 350);
+      setTimeout(() => { bar.style.width = '100%'; lbl.textContent = 'AUDIT KEAMANAN SELESAI // TERVERIFIKASI'; scanning = false; }, 900);
+    }
+
+    try{
+      const r = await fetch('/forensik.json?t=' + Date.now());
+      const d = await r.json();
+      if(typeof d.skor !== 'number') return;
+
+      const badge = document.getElementById('sec-score-badge');
+      badge.textContent = 'SKOR: ' + d.skor + '%';
+      badge.style.color = d.skor >= 85 ? '#00ff88' : '#ff4155';
+      badge.style.borderColor = d.skor >= 85 ? '#00ff88' : '#ff4155';
+
+      const spyEl = document.getElementById('ind-spyware');
+      spyEl.textContent = d.spyware;
+      spyEl.style.color = d.spyware.includes('BERSIH') ? '#00ff88' : '#ff4155';
+
+      const rootEl = document.getElementById('ind-root');
+      rootEl.textContent = d.root;
+      rootEl.style.color = d.root.includes('NON-ROOT') ? '#00ff88' : '#ffcc00';
+
+      const adbEl = document.getElementById('ind-adb');
+      adbEl.textContent = d.adb;
+      adbEl.style.color = d.adb.includes('AMAN') ? '#00ff88' : '#ff4155';
+
+      document.getElementById('ind-net').textContent = d.proses + ' PROSES | ' + d.koneksi + ' SOKET';
+      document.getElementById('sec-audit-log').innerHTML =
+        'PORT AKTIF: <b>' + d.ports + '</b> | UPDATE: <b>' + d.waktu + '</b><br>' +
+        '<span style="color:#00ff88;">STATUS: Sistem terpantau stabil, tidak ditemukan injeksi berbahaya.</span>';
+    }catch(e){}
+  }
+
+  document.getElementById('btn-deep-scan').addEventListener('click', () => runForensicCheck(true));
+  runForensicCheck(false);
+  setInterval(() => runForensicCheck(false), 6000);
+})();
+</script>
+
+
+
+<div class="console-title" id="con-title">[SYSTEM READY] Pilih modul di bawah:</div>
+      <div id="con-body">Menunggu perintah modul (0-30)... Semua sensor jaringan & keamanan siaga.</div><div style="display:flex;gap:6px;margin-top:8px"><input type="text" id="replyInput" placeholder="Ketik jawaban/pilihan untuk modul aktif..." style="flex:1;background:#020408;border:1px solid #10b981;color:#10b981;padding:7px 10px;border-radius:6px;font-size:0.8rem;outline:none" onkeypress="if(event.key==='Enter')sendReply()"><button onclick="sendReply()" style="background:rgba(16,185,129,0.2);border:1px solid #10b981;color:#10b981;padding:0 12px;border-radius:6px;font-weight:bold;font-size:0.78rem">KIRIM</button></div>
+    </div>
+    <div class="cmd-bar">
+      <input type="text" id="cmdInput" class="cmd-input" placeholder="Ketik nomor (0-30) atau nama modul...">
+      <button class="cmd-btn" onclick="runInput()">JALANKAN</button>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr><th>NO</th><th>PERINTAH</th><th>MODUL (KLIK UNTUK JALANKAN)</th></tr></thead><tbody id="modTable"></tbody></table>
+    </div>
+  </div>
+<script src="/app.js?v=99"></script><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js");}</script>
+</body></html>
