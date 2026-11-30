@@ -1,4 +1,4 @@
-import json, math, os, ssl, time, urllib.request, urllib.parse
+import json, math, os, ssl, urllib.request, urllib.parse
 
 OUT_FILE = "seismo.json"
 SLAT, SLON = -6.9277, 106.9300  # Koordinat Sukabumi
@@ -54,7 +54,6 @@ def ambil_data_bmkg():
         }
 
 if __name__ == "__main__":
-    # Baca data lama untuk perbandingan notifikasi
     waktu_lama = ""
     if os.path.exists(OUT_FILE):
         try:
@@ -68,12 +67,11 @@ if __name__ == "__main__":
         bmkg = ambil_data_bmkg()
         status_teks = f"BMKG LIVE | Jarak ke Sukabumi: {bmkg['jarak_sukabumi_km']} km | {bmkg['potensi']}"
         
-        # Simpan ke seismo.json
         with open(OUT_FILE, "w", encoding="utf-8") as f:
             json.dump({"modul_output": status_teks, "gempa": bmkg}, f, indent=2)
         print("Berhasil update seismo.json:", bmkg["wilayah"])
 
-        # Kirim notifikasi Telegram jika ada gempa baru DAN (jarak <= 200 km dari Sukabumi ATAU Magnitudo >= 5.0)
+        # Kirim Telegram jika gempa baru DAN (jarak <= 200 km dari Sukabumi ATAU Magnitudo >= 5.0)
         mag_float = float(bmkg["mag"])
         if bmkg["waktu"] != waktu_lama and (bmkg["jarak_sukabumi_km"] <= 200 or mag_float >= 5.0):
             pesan = (
