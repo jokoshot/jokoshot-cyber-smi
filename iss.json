@@ -1,11 +1,15 @@
 {
-  "lat": 0.0,
-  "lon": 0.0,
-  "alt": 418.0,
+  "lat": -6.92,
+  "lon": 106.92,
+  "alt": 418.5,
   "vel": 27580,
   "vis": "ORBIT-CALC",
-  "trail": [],
-  "modul_raw": "MENUNGGU UPDATE WORKER...",
-  "updated": "00:00:00 WIB"
+  "trail": [
+    [
+      -6.92,
+      106.92
+    ]
+  ],
+  "modul_raw": "NORAD 25544 TLE-LIVE | Lat: -6.92, Lon: 106.92 | Alt: 418.5 km",
+  "updated": "00:02:16 WIB"
 }
-
