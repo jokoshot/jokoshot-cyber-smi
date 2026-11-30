@@ -22,8 +22,15 @@ jobs:
 
       - name: Jalankan script pembaruan data
         env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+                - name: Jalankan script pembaruan data
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          pip install requests
+          python seismo_worker.py || true
+          python iss_worker.py || true
+          python forensik_worker.py || true
+
         run: |
           pip install requests
           python seismo_worker.py || true
