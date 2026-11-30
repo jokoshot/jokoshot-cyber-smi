@@ -1,15 +1,55 @@
-{
-  "lat": -6.92,
-  "lon": 106.92,
-  "alt": 418.5,
-  "vel": 27580,
-  "vis": "ORBIT-CALC",
-  "trail": [
-    [
-      -6.92,
-      106.92
-    ]
-  ],
-  "modul_raw": "NORAD 25544 TLE-LIVE | Lat: -6.92, Lon: 106.92 | Alt: 418.5 km",
-  "updated": "22:48:14 WIB"
-}
+import json
+import urllib.request
+from datetime import datetime, timezone, timedelta
+
+# 1. Atur Zona Waktu WIB (UTC+7) secara presisi
+WIB = timezone(timedelta(hours=7))
+waktu_sekarang = datetime.now(WIB).strftime("%H:%M:%S WIB")
+
+# 2. Ambil data posisi ISS asli dari API WhereTheISSAt
+url_iss = "https://wheretheiss.at"
+
+try:
+    req = urllib.request.Request(url_iss, headers={'User-Agent': 'Mozilla/5.0'})
+    with urllib.request.urlopen(req, timeout=10) as response:
+        data_api = json.loads(response.read().decode())
+
+    lat = round(data_api["latitude"], 2)
+    lon = round(data_api["longitude"], 2)
+    alt = round(data_api["altitude"], 1)
+    vel = round(data_api["velocity"])
+
+    # Baca file iss.json lama untuk menyimpan riwayat jejak (trail)
+    try:
+        with open("iss.json", "r") as f:
+            old_data = json.load(f)
+            trail = old_data.get("trail", [])
+    except Exception:
+        trail = []
+
+    # Tambahkan koordinat terbaru ke trail (maksimal 30 titik terakhir)
+    trail.append([lat, lon])
+    if len(trail) > 30:
+        trail = trail[-30:]
+
+    # 3. Susun format JSON persis seperti struktur web Anda
+    output_data = {
+        "lat": lat,
+        "lon": lon,
+        "alt": alt,
+        "vel": vel,
+        "vis": "ORBIT-CALC",
+        "trail": trail,
+        "modul_raw": f"NORAD 25544 TLE-LIVE | Lat: {lat}, Lon: {lon} | Alt: {alt} km",
+        "updated": waktu_sekarang
+    }
+
+    # Simpan ke iss.json
+    with open("iss.json", "w") as f:
+        json.dump(output_data, f, indent=2)
+
+    print(f"[SUKSES] iss.json diperbarui: {lat}, {lon} pada {waktu_sekarang}")
+
+except Exception as e:
+    print(f"[GAGAL] Tidak dapat mengambil data satelit: {e}")
+
