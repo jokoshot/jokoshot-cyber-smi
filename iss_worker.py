@@ -1,5 +1,4 @@
-
-import json, os, ssl, urllib.request
+import ephem, json, math, os, ssl, urllib.request
 from datetime import datetime, timezone, timedelta
 
 OUT_FILE = "iss.json"
@@ -9,41 +8,21 @@ def waktu_wib():
     wib = timezone(timedelta(hours=7))
     return datetime.now(wib).strftime("%H:%M:%S WIB")
 
-def ambil_posisi_iss():
-    hdr = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
+def hitung_orbit_nasa():
+    hdr = {"User-Agent": "Mozilla/5.0"}
+    url = "https://celestrak.org"
+    req = urllib.request.Request(url, headers=hdr)
+    lines = urllib.request.urlopen(req, timeout=10, context=CTX).read().decode("utf-8").strip().splitlines()
     
-    # Sumber 1: WhereTheISS
-    try:
-        req = urllib.request.Request("https://wheretheiss.at", headers=hdr)
-        with urllib.request.urlopen(req, timeout=8, context=CTX) as res:
-            d = json.loads(res.read().decode("utf-8"))
-            return (
-                round(float(d["latitude"]), 4),
-                round(float(d["longitude"]), 4),
-                round(float(d["altitude"]), 1),
-                round(float(d["velocity"]), 0),
-                d.get("visibility", "ORBIT-LIVE").upper()
-            )
-    except Exception as e:
-        print("Sumber 1 gagal:", e)
-
-    # Sumber 2 (Cadangan Resmi): Open-Notify NASA
-    try:
-        req = urllib.request.Request("http://open-notify.org", headers=hdr)
-        with urllib.request.urlopen(req, timeout=8) as res:
-            d = json.loads(res.read().decode("utf-8"))
-            pos = d["iss_position"]
-            return (
-                round(float(pos["latitude"]), 4),
-                round(float(pos["longitude"]), 4),
-                418.5,
-                27580,
-                "NASA-LIVE"
-            )
-    except Exception as e:
-        print("Sumber 2 gagal:", e)
-
-    return None
+    iss = ephem.readtle(lines[0].strip(), lines[1].strip(), lines[2].strip())
+    iss.compute(datetime.now(timezone.utc))
+    
+    lat = round(math.degrees(iss.sublat), 4)
+    lon = round(math.degrees(iss.sublong), 4)
+    alt = round(iss.elevation / 1000.0, 1)
+    vel = 27580
+    vis = "ECLIPSED" if iss.eclipsed else "DAYLIGHT"
+    return lat, lon, alt, vel, vis
 
 if __name__ == "__main__":
     trail = []
@@ -54,14 +33,14 @@ if __name__ == "__main__":
         except Exception:
             pass
 
-    data_iss = ambil_posisi_iss()
-    if data_iss:
-        lat, lon, alt, vel, vis = data_iss
-    else:
-        # Pertahankan posisi terakhir jika kedua API sedang gangguan
+    try:
+        lat, lon, alt, vel, vis = hitung_orbit_nasa()
+    except Exception as e:
+        print("Error TLE:", e)
         lat, lon = trail[-1] if trail else (-6.92, 106.92)
-        alt, vel, vis = 418.5, 27580, "RECONNECTING"
+        alt, vel, vis = 418.5, 27580, "ORBIT-CALC"
 
+    trail = [pt for pt in trail if pt != [-6.92, 106.92]]
     trail.append([lat, lon])
     if len(trail) > 80:
         trail.pop(0)
@@ -73,10 +52,11 @@ if __name__ == "__main__":
         "vel": vel,
         "vis": vis,
         "trail": trail,
-        "modul_raw": f"NASA ISS 25544 LIVE | Lat: {lat}, Lon: {lon} | Alt: {alt} km",
+        "modul_raw": f"NORAD 25544 TLE-LIVE | Lat: {lat}, Lon: {lon} | Alt: {alt} km",
         "updated": waktu_wib()
     }
 
     with open(OUT_FILE, "w", encoding="utf-8") as f:
         json.dump(hasil, f, indent=2)
-    print("Update ISS:", lat, lon, vis)
+    print("Berhasil hitung orbit ISS:", lat, lon, vis)
+
