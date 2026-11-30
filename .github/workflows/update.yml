@@ -24,7 +24,7 @@ jobs:
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: |
-          pip install requests
+          pip install requests ephem
           python seismo_worker.py || true
           python iss_worker.py || true
           python forensik_worker.py || true
@@ -41,4 +41,3 @@ jobs:
         env:
           SURGE_LOGIN: ${{ secrets.SURGE_LOGIN }}
           SURGE_TOKEN: ${{ secrets.SURGE_TOKEN }}
-
