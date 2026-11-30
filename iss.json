@@ -3,7 +3,7 @@
   "lon": 106.92,
   "alt": 418.5,
   "vel": 27580,
-  "vis": "ORBIT-SYNC",
+  "vis": "RECONNECTING",
   "trail": [
     [
       -6.92,
@@ -327,5 +327,5 @@
     ]
   ],
   "modul_raw": "NASA ISS 25544 LIVE | Lat: -6.92, Lon: 106.92 | Alt: 418.5 km",
-  "updated": "21:44:35 WIB"
+  "updated": "21:58:23 WIB"
 }
