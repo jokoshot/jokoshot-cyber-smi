@@ -84,124 +84,7 @@
   </div>
 </div>
 
-<script>
-(function(){
-  const canvas = document.getElementById('issWorldCanvas');
-  if(!canvas) return;
-  const ctx = canvas.getContext('2d');
-  let w, h;
-
-  // Muat gambar peta dunia satelit bumi nyata (NASA Blue Marble / World Map)
-  const worldImg = new Image();
-  worldImg.crossOrigin = "anonymous";
-  worldImg.src = "https://wikimedia.org";
-  let imgReady = false;
-  worldImg.onload = () => { imgReady = true; };
-
-  function resize(){
-    w = canvas.width = canvas.offsetWidth * (window.devicePixelRatio || 1);
-    h = canvas.height = canvas.offsetHeight * (window.devicePixelRatio || 1);
-  }
-  window.addEventListener('resize', resize);
-  resize();
-
-  let issState = {
-    lat: -6.92,
-    lon: 106.92,
-    alt: 418.5,
-    vel: 27580,
-    vis: "ORBIT-LIVE",
-    trail: [[-6.92, 106.92]],
-    modul_raw: "Menunggu siklus nasa.py...",
-    updated: "--:--:--"
-  };
-
-  function lonLatToXY(lon, lat){
-    const x = ((lon + 180) / 360) * w;
-    const y = ((90 - lat) / 180) * h;
-    return [x, y];
-  }
-
-  async function fetchISS(){
-    try{
-      const res = await fetch('/iss.json?t=' + Date.now());
-      const d = await res.json();
-      if(typeof d.lat === 'number'){
-        issState = d;
-        document.getElementById('iss-vis').textContent = d.vis + ' // ' + d.updated;
-        document.getElementById('iss-telemetry').innerHTML =
-          'LINTANG: <b>' + d.lat + '°</b> | BUJUR: <b>' + d.lon + '°</b> | KETINGGIAN: <b>' + d.alt + ' KM</b><br>' +
-          'KECEPATAN: <b>' + Number(d.vel).toLocaleString('id-ID') + ' KM/JAM</b> | NORAD: <b>25544</b><br>' +
-          '<span style="color:#00ff88;">MODUL TERMUX: ' + (d.modul_raw || 'nasa.py & satelit_asli.py aktif') + '</span>';
-      }
-    }catch(e){}
-  }
-  fetchISS();
-  setInterval(fetchISS, 4000);
-
-  function draw(){
-    ctx.clearRect(0, 0, w, h);
-
-    // 1. Gambar Peta Dunia Nyata (Citra Satelit Bumi)
-    if(imgReady){
-      ctx.globalAlpha = 0.85;
-      ctx.drawImage(worldImg, 0, 0, w, h);
-      ctx.globalAlpha = 1.0;
-      ctx.fillStyle = "rgba(2, 12, 24, 0.35)";
-      ctx.fillRect(0, 0, w, h);
-    } else {
-      ctx.fillStyle = "#031322";
-      ctx.fillRect(0, 0, w, h);
-    }
-
-    // 2. Grid Koordinat Lintang & Bujur Dunia
-    ctx.strokeStyle = "rgba(0, 212, 255, 0.18)";
-    ctx.lineWidth = 1;
-    for(let lon = -180; lon <= 180; lon += 30){
-      const [gx] = lonLatToXY(lon, 0);
-      ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
-    }
-    for(let lat = -90; lat <= 90; lat += 30){
-      const [, gy] = lonLatToXY(0, lat);
-      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
-    }
-    // Garis Khatulistiwa (Equator)
-    const [, eqY] = lonLatToXY(0, 0);
-    ctx.strokeStyle = "rgba(0, 255, 136, 0.35)";
-    ctx.beginPath(); ctx.moveTo(0, eqY); ctx.lineTo(w, eqY); ctx.stroke();
-
-    // 3. Gambar Jejak Lintasan Orbit ISS
-    if(Array.isArray(issState.trail) && issState.trail.length > 1){
-      ctx.strokeStyle = "#00ff88";
-      ctx.lineWidth = 2;
-      ctx.setLineDash([4, 4]);
-      ctx.beginPath();
-      issState.trail.forEach((pt, idx) => {
-        const [tx, ty] = lonLatToXY(pt[1], pt[0]);
-        if(idx === 0) ctx.moveTo(tx, ty);
-        else {
-          const [px] = lonLatToXY(issState.trail[idx-1][1], issState.trail[idx-1][0]);
-          if(Math.abs(tx - px) < w * 0.5) ctx.lineTo(tx, ty);
-          else ctx.moveTo(tx, ty);
-        }
-      });
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
-
-    // 4. Gambar Posisi Wahana ISS NASA & Radius Horizon
-    const [ix, iy] = lonLatToXY(issState.lon, issState.lat);
-    const pulse = (Date.now() % 1800) / 1800;
-
-    // Lingkaran jangkauan radar ISS
-    ctx.beginPath();
-    ctx.arc(ix, iy, 28 + pulse * 14, 0, Math.PI * 2);
-    ctx.strokeStyle = `rgba(0, 212, 255, ${0.7 - pulse * 0.6})`;
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-
-
-    <script>
+      <script>
 (function(){
   const canvas = document.getElementById('issWorldCanvas');
   if(!canvas) return;
@@ -334,6 +217,194 @@
 })();
 </script>
 
+
+      
+<script>
+(function(){
+  const canvas = document.getElementById('issWorldCanvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let w, h;
+
+  // Muat gambar peta dunia satelit bumi nyata (NASA Blue Marble / World Map)
+  const worldImg = new Image();
+  worldImg.crossOrigin = "anonymous";
+  worldImg.src = "https://wikimedia.org";
+  let imgReady = false;
+  worldImg.onload = () => { imgReady = true; };
+
+  function resize(){
+    w = canvas.width = canvas.offsetWidth * (window.devicePixelRatio || 1);
+    h = canvas.height = canvas.offsetHeight * (window.devicePixelRatio || 1);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  let issState = {
+    lat: -6.92,
+    lon: 106.92,
+    alt: 418.5,
+    vel: 27580,
+    vis: "ORBIT-LIVE",
+    trail: [[-6.92, 106.92]],
+    modul_raw: "Menunggu siklus nasa.py...",
+    updated: "--:--:--"
+  };
+
+  function lonLatToXY(lon, lat){
+    const x = ((lon + 180) / 360) * w;
+    const y = ((90 - lat) / 180) * h;
+    return [x, y];
+  }
+
+  async function fetchISS(){
+    try{
+      const res = await fetch('/iss.json?t=' + Date.now());
+      const d = await res.json();
+      if(typeof d.lat === 'number'){
+        issState = d;
+        document.getElementById('iss-vis').textContent = d.vis + ' // ' + d.updated;
+        document.getElementById('iss-telemetry').innerHTML =
+          'LINTANG: <b>' + d.lat + '°</b> | BUJUR: <b>' + d.lon + '°</b> | KETINGGIAN: <b>' + d.alt + ' KM</b><br>' +
+          'KECEPATAN: <b>' + Number(d.vel).toLocaleString('id-ID') + ' KM/JAM</b> | NORAD: <b>25544</b><br>' +
+          '<span style="color:#00ff88;">MODUL TERMUX: ' + (d.modul_raw || 'nasa.py & satelit_asli.py aktif') + '</span>';
+      }
+    }catch(e){}
+  }
+  fetchISS();
+  setInterval(fetchISS, 4000);
+
+  function draw(){
+    // 2. Grid Koordinat Lintang & Bujur Dunia
+    ctx.strokeStyle = "rgba(0, 212, 255, 0.18)";
+    ctx.lineWidth = 1;
+    for(let lon = -180; lon <= 180; lon += 30){
+      const [gx] = lonLatToXY(lon, 0);
+      ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+    }
+    for(let lat = -90; lat <= 90; lat += 30){
+      const [, gy] = lonLatToXY(0, lat);
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+    }
+    // Garis Khatulistiwa (Equator)
+    const [, eqY] = lonLatToXY(0, 0);
+    ctx.strokeStyle = "rgba(0, 255, 136, 0.35)";
+    ctx.beginPath(); ctx.moveTo(0, eqY); ctx.lineTo(w, eqY); ctx.stroke();
+
+    // 3. Gambar Jejak Lintasan Orbit ISS
+    if(Array.isArray(issState.trail) && issState.trail.length > 1){
+      ctx.strokeStyle = "#00ff88";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      issState.trail.forEach((pt, idx) => {
+        const [tx, ty] = lonLatToXY(pt[1], pt[0]);
+        if(idx === 0) ctx.moveTo(tx, ty);
+        else {
+          const [px] = lonLatToXY(issState.trail[idx-1][1], issState.trail[idx-1][0]);
+          if(Math.abs(tx - px) < w * 0.5) ctx.lineTo(tx, ty);
+          else ctx.moveTo(tx, ty);
+        }
+      });
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // 4. Gambar Posisi Wahana ISS NASA & Radius Horizon
+    const [ix, iy] = lonLatToXY(issState.lon, issState.lat);
+    const pulse = (Date.now() % 1800) / 1800;
+
+    // Lingkaran jangkauan radar ISS
+    ctx.beginPath();
+    ctx.arc(ix, iy, 28 + pulse * 14, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(0, 212, 255, ${0.7 - pulse * 0.6})`;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+
+    <script>
+(function(){
+  const canvas = document.getElementById('issWorldCanvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let w, h;
+
+  const worldImg = new Image();
+  worldImg.crossOrigin = "anonymous";
+  worldImg.src = "https://wikimedia.org" + "/wikipedia/commons/8/83/Equirectangular_projection_SW.jpg";
+  let imgReady = false;
+  worldImg.onload = function() { imgReady = true; drawMap(); };
+
+  function resize(){
+    w = canvas.width = canvas.offsetWidth * (window.devicePixelRatio || 1);
+    h = canvas.height = canvas.offsetHeight * (window.devicePixelRatio || 1);
+    drawMap();
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  let issState = {
+    lat: 0.0,
+    lon: 0.0,
+    alt: 418.0,
+    vel: 27580,
+    trail: []
+  };
+
+  function lonLatToXY(lon, lat){
+    const x = ((lon + 180) / 360) * w;
+    const y = ((90 - lat) / 180) * h;
+    return [x, y];
+  }
+
+  function getWaktuWIB() {
+    var d = new Date();
+    var utc = d.getTime() + (d.getTimezoneOffset() * 60000);
+    var wib = new Date(utc + (3600000 * 7));
+    return String(wib.getHours()).padStart(2, "0") + ":" +
+           String(wib.getMinutes()).padStart(2, "0") + ":" +
+           String(wib.getSeconds()).padStart(2, "0") + " WIB";
+  }
+
+  function drawMap() {
+    if (!w || !h) return;
+    ctx.clearRect(0, 0, w, h);
+
+    if (imgReady) {
+      ctx.globalAlpha = 0.45;
+      ctx.drawImage(worldImg, 0, 0, w, h);
+      ctx.globalAlpha = 1.0;
+    }
+
+    ctx.strokeStyle = "rgba(0, 212, 255, 0.15)";
+    ctx.lineWidth = 1;
+    for (let i = 1; i < 12; i++) {
+      ctx.beginPath(); ctx.moveTo((w / 12) * i, 0); ctx.lineTo((w / 12) * i, h); ctx.stroke();
+    }
+    for (let j = 1; j < 6; j++) {
+      ctx.beginPath(); ctx.moveTo(0, (h / 6) * j); ctx.lineTo(w, (h / 6) * j); ctx.stroke();
+    }
+
+    if (issState.trail.length > 1) {
+      ctx.strokeStyle = "#00ff88";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      issState.trail.forEach(function(pt, idx) {
+        const xy = lonLatToXY(pt.at(1), pt.at(0));
+        if (idx === 0) ctx.moveTo(xy.at(0), xy.at(1));
+        else ctx.lineTo(xy.at(0), xy.at(1));
+      });
+      ctx.stroke();
+    }
+
+    const pos = lonLatToXY(issState.lon, issState.lat);
+    const px = pos.at(0), py = pos.at(1);
+
+    ctx.beginPath();
+    ctx.arc(px, py, 8, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(0, 255, 136, 0.25)";
+
+    
 
 <!-- INDIKATOR SCAN DIGITAL FORENSIK, SPYWARE & UJI KEAMANAN -->
 <div id="forensik-scan-panel" style="background:#050c14;border:1px solid #00ff88;border-radius:12px;padding:12px;margin:14px 0;box-shadow:0 0 18px rgba(0,255,136,0.18);font-family:monospace;">
