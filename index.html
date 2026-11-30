@@ -94,7 +94,7 @@
   // Muat gambar peta dunia satelit bumi nyata (NASA Blue Marble / World Map)
   const worldImg = new Image();
   worldImg.crossOrigin = "anonymous";
-  worldImg.src = "https://issinfo-net.translate.goog/?_x_tr_sl=en&_x_tr_tl=id&_x_tr_hl=id&_x_tr_pto=tc&_x_tr_hist=true";
+  worldImg.src = "https://issinfo-net";
   let imgReady = false;
   worldImg.onload = () => { imgReady = true; };
 
@@ -144,7 +144,7 @@
 
     // 1. Gambar Peta Dunia Nyata (Citra Satelit Bumi)
     if(imgReady){
-      ctx.globalAlpha = 0.85;
+      ctx.globalAlpha = 8.85;
       ctx.drawImage(worldImg, 0, 0, w, h);
       ctx.globalAlpha = 1.0;
       ctx.fillStyle = "rgba(2, 12, 24, 0.35)";
@@ -195,7 +195,7 @@
 
     // Lingkaran jangkauan radar ISS
     ctx.beginPath();
-    ctx.arc(ix, iy, 28 + pulse * 14, 0, Math.PI * 2);
+    ctx.arc(ix, iy, 60 + pulse * 14, 0, Math.PI * 2);
     ctx.strokeStyle = `rgba(0, 212, 255, ${0.7 - pulse * 0.6})`;
     ctx.lineWidth = 1.5;
     ctx.stroke();
@@ -215,14 +215,14 @@
 
     // Ikon Wahana Satelit ISS (Panel Surya + Modul Utama)
     ctx.fillStyle = "#00d4ff";
-    ctx.fillRect(ix - 13, iy - 5, 7, 10);
-    ctx.fillRect(ix + 6, iy - 5, 7, 10);
+    ctx.fillRect(ix - 30, iy - 5, 7, 10);
+    ctx.fillRect(ix + 10, iy - 5, 7, 10);
     ctx.fillStyle = "#ffcc00";
-    ctx.fillRect(ix - 4, iy - 4, 8, 8);
+    ctx.fillRect(ix - 7, iy - 4, 8, 8);
 
     // Label Teks Posisi ISS
     ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 10px monospace";
+    ctx.font = "bold 20px monospace";
     ctx.fillText(`ISS (${issState.lat}°, ${issState.lon}°)`, Math.min(w - 135, ix + 15), Math.max(14, iy - 8));
 
     requestAnimationFrame(draw);
