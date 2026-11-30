@@ -31,82 +31,60 @@ var mods = [
   "30|news|Radar Berita Terkini Indo & Dunia + AI",
   "0|shell|Masuk ke Terminal Linux Biasa"
 ];
-
 var tb = document.getElementById("modTable");
 mods.forEach(function(item) {
   var p = item.split("|");
   var tr = document.createElement("tr");
   tr.className = "mod-row";
-  tr.innerHTML = "<td class=\"no-col\">" + p[0] + "</td><td class=\"cmd-col\">" + p[1] + "</td><td class=\"desc-col\">" + p[2] + "</td>";
+  tr.innerHTML = "<td class=\"no-col\">" + p.at(0) + "</td><td class=\"cmd-col\">" + p.at(1) + "</td><td class=\"desc-col\">" + p.at(2) + "</td>";
   tr.onclick = function() { execMod(p); };
   if (tb) tb.appendChild(tr);
 });
-
 var tmr = null, activeMod = null;
 function stopLive() { if (tmr) { clearInterval(tmr); tmr = null; } activeMod = null; }
 function setScreen(t) { var el = document.querySelector("#con-body pre"); if (el) el.textContent = t; }
-function getWaktuWIB() {
-  return new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }).replace(/\./g, ":");
-}
-
 function execMod(p) {
   stopLive(); activeMod = p;
-  var no = p[0], cmd = p[1], desc = p[2];
-  document.getElementById("con-title").innerHTML = "[LIVE #" + no + " : " + cmd.toUpperCase() + "] <button onclick=\"stopLive();this.parentElement.textContent='[STOPPED]'\" style=\"float:right;background:#ef4444;color:#fff;border:none;padding:2px 8px;border-radius:4px;font-size:11px\">STOP</button>";
+  var no = p.at(0), cmd = p.at(1), desc = p.at(2);
+  var now = new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" });
+  document.getElementById("con-title").innerHTML = "[LIVE #" + no + " : " + cmd.toUpperCase() + "] <button onclick=\"stopLive();this.parentElement.textContent=\x27[STOPPED]\x27\" style=\"float:right;background:#ef4444;color:#fff;border:none;padding:2px 8px;border-radius:4px;font-size:11px\">STOP</button>";
   document.getElementById("con-body").innerHTML = "<pre style=\"white-space:pre-wrap;font-family:monospace;font-size:11px;color:#10b981;background:#010308;padding:10px;border-radius:8px;max-height:360px;overflow-y:auto\">> Menghubungkan " + cmd + "...</pre>";
   window.scrollTo({ top: 0, behavior: "smooth" });
-
   if (cmd === "radar" || cmd === "gempa" || cmd === "spektrum") {
-    var urlBmkg = "https://data.bmkg.go.id" + "/DataMKG/TEWS/autogempa.json";
-    fetch(urlBmkg).then(function(r){return r.json();}).then(function(d){
+    fetch("https://bmkg.go.id").then(function(r){return r.json();}).then(function(d){
       var g = d.Infogempa.gempa;
-      setScreen("=== [" + desc.toUpperCase() + "] ===\nWaktu: " + getWaktuWIB() + " WIB\nTanggal: " + g.Tanggal + " | " + g.Jam + "\nMagnitudo: " + g.Magnitude + " SR (" + g.Kedalaman + ")\nWilayah: " + g.Wilayah + "\nPotensi: " + g.Potensi);
+      setScreen("=== [" + desc.toUpperCase() + "] ===\nWaktu: " + now + " WIB\nTanggal: " + g.Tanggal + " | " + g.Jam + "\nMagnitudo: " + g.Magnitude + " SR (" + g.Kedalaman + ")\nWilayah: " + g.Wilayah + "\nPotensi: " + g.Potensi);
     }).catch(function(e){ setScreen("[!] Error BMKG: " + e.message); });
-
   } else if (cmd === "cuaca" || cmd === "laut") {
-    var urlCuaca = "https://api.open-meteo.com" + "/v1/forecast?latitude=-6.92&longitude=106.93&current_weather=true";
-    fetch(urlCuaca).then(function(r){return r.json();}).then(function(d){
+    fetch("https://open-meteo.com").then(function(r){return r.json();}).then(function(d){
       var cw = d.current_weather;
-      setScreen("=== [" + desc.toUpperCase() + "] ===\nWaktu: " + getWaktuWIB() + " WIB\nLokasi: Sukabumi & Pelabuhan Ratu\nSuhu: " + cw.temperature + " C | Angin: " + cw.windspeed + " km/h");
-    }).catch(function(e){ setScreen("[!] Error Cuaca: " + e.message); });
-
+      setScreen("=== [" + desc.toUpperCase() + "] ===\nLokasi: Sukabumi & Pelabuhan Ratu\nSuhu: " + cw.temperature + " C | Angin: " + cw.windspeed + " km/h");
+    });
   } else if (cmd === "milsat" || cmd === "satelit" || cmd === "nasa" || cmd === "multisatelit" || cmd === "satelitasli" || cmd === "meteor") {
-    var urlIss = "https://api.wheretheiss.at" + "/v1/satellites/25544";
-    function updateISS() {
-      fetch(urlIss).then(function(r){return r.json();}).then(function(iss){
-        var dist = Math.round(Math.hypot(iss.latitude + 6.92, iss.longitude - 106.93) * 111);
-        setScreen("=== [" + desc.toUpperCase() + "] ===\nISS NORAD 25544 (" + getWaktuWIB() + " WIB)\nLintang: " + iss.latitude.toFixed(4) + "° | Bujur: " + iss.longitude.toFixed(4) + "°\nTinggi: " + iss.altitude.toFixed(1) + " km | Kecepatan: " + Math.round(iss.velocity) + " km/jam\nJarak dr Sukabumi: ~" + dist + " km");
-      }).catch(function(e){ setScreen("[!] Gangguan Sinyal Satelit: " + e.message); });
-    }
-    updateISS();
-    tmr = setInterval(updateISS, 2000);
-
+    fetch("https://wheretheiss.at").then(function(r){return r.json();}).then(function(iss){
+      var dist = Math.round(Math.hypot(iss.latitude + 6.92, iss.longitude - 106.93) * 111);
+      setScreen("=== [" + desc.toUpperCase() + "] ===\nISS NORAD 25544 (" + now + " WIB)\nPosisi: " + iss.latitude.toFixed(4) + ", " + iss.longitude.toFixed(4) + "\nTinggi: " + iss.altitude.toFixed(1) + " km | Jarak Sukabumi: ~" + dist + " km");
+    });
   } else if (cmd === "forensik") {
-    var urlIp = "https://ipapi.co" + "/json/";
-    fetch(urlIp).then(function(r){return r.json();}).then(function(ip){
-      setScreen("=== [FORENSIK IP] ===\nWaktu: " + getWaktuWIB() + " WIB\nIP: " + ip.ip + "\nISP: " + ip.org + "\nKota: " + ip.city + ", " + ip.country_name);
-    }).catch(function(e){ setScreen("[!] Error IP Lookup: " + e.message); });
-
+    fetch("https://ipapi.co").then(function(r){return r.json();}).then(function(ip){
+      setScreen("=== [FORENSIK IP] ===\nIP: " + ip.ip + "\nISP: " + ip.org + "\nKota: " + ip.city);
+    });
   } else {
-    setScreen("=== [" + desc.toUpperCase() + "] ===\nWaktu: " + getWaktuWIB() + " WIB\nStatus: AKTIF ONLINE (CLOUD NODE)");
+    setScreen("=== [" + desc.toUpperCase() + "] ===\nWaktu: " + now + " WIB\nStatus: AKTIF ONLINE (CLOUD NODE)");
   }
 }
-
 function runInput() {
   var inp = document.getElementById("cmdInput"), v = inp.value.trim().toLowerCase();
   mods.forEach(function(item) {
     var p = item.split("|");
-    if (p[0] === v || p[1] === v) { execMod(p); inp.value = ""; }
+    if (p.at(0) === v || p.at(1) === v) { execMod(p); inp.value = ""; }
   });
 }
-
 var cmdEl = document.getElementById("cmdInput");
 if (cmdEl) cmdEl.addEventListener("keypress", function(e) { if (e.key === "Enter") runInput(); });
-
-var spec = document.getElementById("spec"), bars = [];
+var spec = document.getElementById("spec"), bars = new Array();
 for (var j = 0; j < 18; j++) { var b = document.createElement("div"); b.className = "bar"; if (spec) spec.appendChild(b); bars.push(b); }
-var on = navigator.onLine, baseVals =;
-
+var on = navigator.onLine, baseVals = new Array(91, 95, 98, 94);
 function upd() {
   var led = document.getElementById("led"), st = document.getElementById("stxt");
   if (led) led.classList.toggle("offline", !on);
@@ -118,7 +96,6 @@ function upd() {
     if (vEl) vEl.textContent = v + "%";
   });
 }
-
 setInterval(function() {
   bars.forEach(function(b) {
     b.style.height = on ? (Math.floor(Math.random() * 80) + 15) + "%" : "10%";
@@ -126,4 +103,3 @@ setInterval(function() {
   });
 }, 200);
 upd(); setInterval(function() { if (on) upd(); }, 2000);
-
