@@ -200,34 +200,137 @@
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    ctx.fillStyle = "rgba(0, 212, 255, 0.14)";
+
+    <script>
+(function(){
+  const canvas = document.getElementById('issWorldCanvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let w, h;
+
+  const worldImg = new Image();
+  worldImg.crossOrigin = "anonymous";
+  worldImg.src = "https://wikimedia.org" + "/wikipedia/commons/8/83/Equirectangular_projection_SW.jpg";
+  let imgReady = false;
+  worldImg.onload = function() { imgReady = true; drawMap(); };
+
+  function resize(){
+    w = canvas.width = canvas.offsetWidth * (window.devicePixelRatio || 1);
+    h = canvas.height = canvas.offsetHeight * (window.devicePixelRatio || 1);
+    drawMap();
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  let issState = {
+    lat: 0.0,
+    lon: 0.0,
+    alt: 418.0,
+    vel: 27580,
+    trail: []
+  };
+
+  function lonLatToXY(lon, lat){
+    const x = ((lon + 180) / 360) * w;
+    const y = ((90 - lat) / 180) * h;
+    return [x, y];
+  }
+
+  function getWaktuWIB() {
+    var d = new Date();
+    var utc = d.getTime() + (d.getTimezoneOffset() * 60000);
+    var wib = new Date(utc + (3600000 * 7));
+    return String(wib.getHours()).padStart(2, "0") + ":" +
+           String(wib.getMinutes()).padStart(2, "0") + ":" +
+           String(wib.getSeconds()).padStart(2, "0") + " WIB";
+  }
+
+  function drawMap() {
+    if (!w || !h) return;
+    ctx.clearRect(0, 0, w, h);
+
+    if (imgReady) {
+      ctx.globalAlpha = 0.45;
+      ctx.drawImage(worldImg, 0, 0, w, h);
+      ctx.globalAlpha = 1.0;
+    }
+
+    ctx.strokeStyle = "rgba(0, 212, 255, 0.15)";
+    ctx.lineWidth = 1;
+    for (let i = 1; i < 12; i++) {
+      ctx.beginPath(); ctx.moveTo((w / 12) * i, 0); ctx.lineTo((w / 12) * i, h); ctx.stroke();
+    }
+    for (let j = 1; j < 6; j++) {
+      ctx.beginPath(); ctx.moveTo(0, (h / 6) * j); ctx.lineTo(w, (h / 6) * j); ctx.stroke();
+    }
+
+    if (issState.trail.length > 1) {
+      ctx.strokeStyle = "#00ff88";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      issState.trail.forEach(function(pt, idx) {
+        const xy = lonLatToXY(pt.at(1), pt.at(0));
+        if (idx === 0) ctx.moveTo(xy.at(0), xy.at(1));
+        else ctx.lineTo(xy.at(0), xy.at(1));
+      });
+      ctx.stroke();
+    }
+
+    const pos = lonLatToXY(issState.lon, issState.lat);
+    const px = pos.at(0), py = pos.at(1);
+
     ctx.beginPath();
-    ctx.arc(ix, iy, 30, 0, Math.PI * 2);
+    ctx.arc(px, py, 8, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(0, 255, 136, 0.25)";
     ctx.fill();
 
-    // Garis bidik silang lokasi ISS
-    ctx.strokeStyle = "rgba(255, 204, 0, 0.6)";
-    ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(ix - 18, iy); ctx.lineTo(ix + 18, iy);
-    ctx.moveTo(ix, iy - 18); ctx.lineTo(ix, iy + 18);
+    ctx.arc(px, py, 4, 0, Math.PI * 2);
+    ctx.fillStyle = "#00ff88";
+    ctx.fill();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    // Ikon Wahana Satelit ISS (Panel Surya + Modul Utama)
-    ctx.fillStyle = "#00d4ff";
-    ctx.fillRect(ix - 13, iy - 5, 7, 10);
-    ctx.fillRect(ix + 6, iy - 5, 7, 10);
-    ctx.fillStyle = "#ffcc00";
-    ctx.fillRect(ix - 4, iy - 4, 8, 8);
-
-    // Label Teks Posisi ISS
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 10px monospace";
-    ctx.fillText(`ISS (${issState.lat}°, ${issState.lon}°)`, Math.min(w - 135, ix + 15), Math.max(14, iy - 8));
-
-    requestAnimationFrame(draw);
+    ctx.fillText("ISS (" + issState.lat + "°, " + issState.lon + "°)", px + 8, py - 6);
   }
-  draw();
+
+  async function fetchISS(){
+    try{
+      const urlIss = "https://wheretheiss.at" + "/v1/satellites/25544";
+      const res = await fetch(urlIss);
+      const d = await res.json();
+
+      const lat = Number(d.latitude.toFixed(2));
+      const lon = Number(d.longitude.toFixed(2));
+      const alt = Number(d.altitude.toFixed(1));
+      const vel = Math.round(d.velocity);
+
+      issState.lat = lat;
+      issState.lon = lon;
+      issState.alt = alt;
+      issState.vel = vel;
+      issState.trail.push([lat, lon]);
+      if (issState.trail.length > 40) issState.trail.shift();
+
+      const waktu = getWaktuWIB();
+      document.getElementById('iss-vis').textContent = 'ORBIT-LIVE // ' + waktu;
+      document.getElementById('iss-telemetry').innerHTML =
+        'LINTANG: <b>' + lat + '°</b> | BUJUR: <b>' + lon + '°</b> | ' +
+        'KETINGGIAN: <b>' + alt + ' KM</b><br>' +
+        'KECEPATAN: <b>' + vel.toLocaleString('id-ID') + ' KM/JAM</b> | NORAD: <b>25544</b><br>' +
+        '<span style="color:#00ff88;">MODUL LIVE: NORAD 25544 REAL-TIME | Lat: ' + lat + ', Lon: ' + lon + ' | Alt: ' + alt + ' km</span>';
+
+      drawMap();
+    } catch(e) {
+      document.getElementById('iss-vis').textContent = 'SYNCING...';
+    }
+  }
+
+  fetchISS();
+  setInterval(fetchISS, 2000);
 })();
 </script>
 
