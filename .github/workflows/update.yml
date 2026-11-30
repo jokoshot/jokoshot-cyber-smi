@@ -1,0 +1,31 @@
+name: Auto Update Cyber Monitor
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+jobs:
+  update-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil file dari repository
+        uses: actions/checkout@v4
+
+      - name: Siapkan Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Jalankan script pembaruan data
+        run: |
+          pip install requests
+          python seismo_worker.py || true
+          python iss_worker.py || true
+          python forensik_worker.py || true
+
+      - name: Upload hasil terbaru ke Surge
+        run: npx surge --project ./ --domain jokoshot-cyber-smi.surge.sh
+        env:
+          SURGE_LOGIN: ${{ secrets.SURGE_LOGIN }}
+          SURGE_TOKEN: ${{ secrets.SURGE_TOKEN }}
