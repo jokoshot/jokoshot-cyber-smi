@@ -1,3 +1,4 @@
+
 import json, os, ssl, urllib.request
 from datetime import datetime, timezone, timedelta
 
@@ -8,31 +9,58 @@ def waktu_wib():
     wib = timezone(timedelta(hours=7))
     return datetime.now(wib).strftime("%H:%M:%S WIB")
 
+def ambil_posisi_iss():
+    hdr = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
+    
+    # Sumber 1: WhereTheISS
+    try:
+        req = urllib.request.Request("https://wheretheiss.at", headers=hdr)
+        with urllib.request.urlopen(req, timeout=8, context=CTX) as res:
+            d = json.loads(res.read().decode("utf-8"))
+            return (
+                round(float(d["latitude"]), 4),
+                round(float(d["longitude"]), 4),
+                round(float(d["altitude"]), 1),
+                round(float(d["velocity"]), 0),
+                d.get("visibility", "ORBIT-LIVE").upper()
+            )
+    except Exception as e:
+        print("Sumber 1 gagal:", e)
+
+    # Sumber 2 (Cadangan Resmi): Open-Notify NASA
+    try:
+        req = urllib.request.Request("http://open-notify.org", headers=hdr)
+        with urllib.request.urlopen(req, timeout=8) as res:
+            d = json.loads(res.read().decode("utf-8"))
+            pos = d["iss_position"]
+            return (
+                round(float(pos["latitude"]), 4),
+                round(float(pos["longitude"]), 4),
+                418.5,
+                27580,
+                "NASA-LIVE"
+            )
+    except Exception as e:
+        print("Sumber 2 gagal:", e)
+
+    return None
+
 if __name__ == "__main__":
-    # Muat riwayat lintasan (trail) sebelumnya agar garis orbit di peta tetap nyambung
     trail = []
     if os.path.exists(OUT_FILE):
         try:
             with open(OUT_FILE, "r", encoding="utf-8") as f:
-                old_data = json.load(f)
-                trail = old_data.get("trail", [])
+                trail = json.load(f).get("trail", [])
         except Exception:
             pass
 
-    lat, lon, alt, vel, vis = -6.92, 106.92, 418.5, 27580, "ORBIT-SYNC"
-
-    try:
-        url = "https://wheretheiss.at"
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, timeout=10, context=CTX) as res:
-            d = json.loads(res.read().decode("utf-8"))
-            lat = round(float(d["latitude"]), 4)
-            lon = round(float(d["longitude"]), 4)
-            alt = round(float(d["altitude"]), 1)
-            vel = round(float(d["velocity"]), 0)
-            vis = d.get("visibility", "DAYLIGHT").upper()
-    except Exception as e:
-        print("Gagal ambil API ISS:", e)
+    data_iss = ambil_posisi_iss()
+    if data_iss:
+        lat, lon, alt, vel, vis = data_iss
+    else:
+        # Pertahankan posisi terakhir jika kedua API sedang gangguan
+        lat, lon = trail[-1] if trail else (-6.92, 106.92)
+        alt, vel, vis = 418.5, 27580, "RECONNECTING"
 
     trail.append([lat, lon])
     if len(trail) > 80:
@@ -51,5 +79,4 @@ if __name__ == "__main__":
 
     with open(OUT_FILE, "w", encoding="utf-8") as f:
         json.dump(hasil, f, indent=2)
-    print("Berhasil update iss.json:", lat, lon)
-
+    print("Update ISS:", lat, lon, vis)
