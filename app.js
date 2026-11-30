@@ -1,44 +1,44 @@
 window.AudioContext=function(){};window.webkitAudioContext=function(){};if(window.speechSynthesis)window.speechSynthesis.speak=function(){};HTMLMediaElement.prototype.play=function(){return Promise.resolve();};
 
-const mods = [
-  ["1","radar","Radar Sonar Gempa & Tsunami Dunia Live"],
-  ["2","milsat","Radar Satelit Militer Dunia & TNI ID"],
-  ["3","satelit","Monitor Spektrum Sinyal Satelit Global"],
-  ["4","cuaca","Monitor Cuaca Sukabumi & Dunia Live"],
-  ["5","osint","Lacak Akun Sosial Media (OSINT)"],
-  ["6","forensik","Data Forensik Digital & Pelacak IP"],
-  ["7","cybersec","Keamanan Digital Siber & Audit HP"],
-  ["8","sirine","Sirine Peringatan Darurat + Suara AI"],
-  ["9","gempa","Daftar Gempa Lokal & Dunia + GPS"],
-  ["10","asisten","Asisten AI Ngobrol Suara Cewek"],
-  ["11","cctv","Pantauan CCTV Seluruh Dunia Live"],
-  ["12","cybermap","Peta Perang Siber (FortiGuard Map)"],
-  ["13","pln","Monitor Gardu Listrik PLN (SCADA)"],
-  ["14","udara","Radar Lalu Lintas Udara Live (ADS-B)"],
-  ["15","audit","Audit Forensik & Deteksi Spyware (MVT)"],
-  ["16","privasi","Pelindung Privasi & Enkripsi Data HP"],
-  ["17","netmon","Monitor Latensi & Node Server Dunia"],
-  ["18","radio","Radio Streaming & Berita Dunia Live"],
-  ["19","gunung","Monitor Gunung Api Indonesia (PVMBG)"],
-  ["20","suara","Suara Perempuan AI & Sirine Peringatan"],
-  ["21","laut","Monitor Gelombang Laut + Suara AI"],
-  ["22","nasa","Monitor NASA & Orbit Luar Angkasa + AI"],
-  ["23","multisatelit","Pelacak 5 Satelit NORAD + Jarak Sukabumi"],
-  ["24","satelitasli","Data Satelit Asli NORAD & CelesTrak"],
-  ["25","ht","Radio Komunikasi HT / ATC Bandara Live"],
-  ["26","spektrum","Spektrum Seismograf Gempa Live + Sirine"],
-  ["27","auditreal","Audit Keamanan Sistem ADB Real"],
-  ["28","htdunia","Radio HT & ATC Live Seluruh Dunia"],
-  ["29","meteor","Radar Sensor Meteor NASA + Audio AI"],
-  ["30","news","Radar Berita Terkini Indo & Dunia + AI"],
-  ["0","shell","Masuk ke Terminal Linux Biasa"]
-];
+const mods = new Array(
+  new Array("1","radar","Radar Sonar Gempa & Tsunami Dunia Live"),
+  new Array("2","milsat","Radar Satelit Militer Dunia & TNI ID"),
+  new Array("3","satelit","Monitor Spektrum Sinyal Satelit Global"),
+  new Array("4","cuaca","Monitor Cuaca Sukabumi & Dunia Live"),
+  new Array("5","osint","Lacak Akun Sosial Media (OSINT)"),
+  new Array("6","forensik","Data Forensik Digital & Pelacak IP"),
+  new Array("7","cybersec","Keamanan Digital Siber & Audit HP"),
+  new Array("8","sirine","Sirine Peringatan Darurat + Suara AI"),
+  new Array("9","gempa","Daftar Gempa Lokal & Dunia + GPS"),
+  new Array("10","asisten","Asisten AI Ngobrol Suara Cewek"),
+  new Array("11","cctv","Pantauan CCTV Seluruh Dunia Live"),
+  new Array("12","cybermap","Peta Perang Siber (FortiGuard Map)"),
+  new Array("13","pln","Monitor Gardu Listrik PLN (SCADA)"),
+  new Array("14","udara","Radar Lalu Lintas Udara Live (ADS-B)"),
+  new Array("15","audit","Audit Forensik & Deteksi Spyware (MVT)"),
+  new Array("16","privasi","Pelindung Privasi & Enkripsi Data HP"),
+  new Array("17","netmon","Monitor Latensi & Node Server Dunia"),
+  new Array("18","radio","Radio Streaming & Berita Dunia Live"),
+  new Array("19","gunung","Monitor Gunung Api Indonesia (PVMBG)"),
+  new Array("20","suara","Suara Perempuan AI & Sirine Peringatan"),
+  new Array("21","laut","Monitor Gelombang Laut + Suara AI"),
+  new Array("22","nasa","Monitor NASA & Orbit Luar Angkasa + AI"),
+  new Array("23","multisatelit","Pelacak 5 Satelit NORAD + Jarak Sukabumi"),
+  new Array("24","satelitasli","Data Satelit Asli NORAD & CelesTrak"),
+  new Array("25","ht","Radio Komunikasi HT / ATC Bandara Live"),
+  new Array("26","spektrum","Spektrum Seismograf Gempa Live + Sirine"),
+  new Array("27","auditreal","Audit Keamanan Sistem ADB Real"),
+  new Array("28","htdunia","Radio HT & ATC Live Seluruh Dunia"),
+  new Array("29","meteor","Radar Sensor Meteor NASA + Audio AI"),
+  new Array("30","news","Radar Berita Terkini Indo & Dunia + AI"),
+  new Array("0","shell","Masuk ke Terminal Linux Biasa")
+);
 
 const tb = document.getElementById("modTable");
 mods.forEach(m => {
   const tr = document.createElement("tr");
   tr.className = "mod-row";
-  tr.innerHTML = `<td class="no-col">${m[0]}</td><td class="cmd-col">${m[1]}</td><td class="desc-col">${m[2]}</td>`;
+  tr.innerHTML = `<td class="no-col">${m.at(0)}</td><td class="cmd-col">${m.at(1)}</td><td class="desc-col">${m.at(2)}</td>`;
   tr.onclick = () => execMod(m);
   tb.appendChild(tr);
 });
@@ -65,15 +65,17 @@ function appendScreen(txt) {
 }
 
 async function runCloudModule(m, inputArg = "") {
-  const cmd = m[1];
+  const no = m.at(0);
+  const cmd = m.at(1);
+  const desc = m.at(2);
   const now = new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" });
 
   try {
-    if (["radar", "gempa", "spektrum"].includes(cmd)) {
+    if (cmd === "radar" || cmd === "gempa" || cmd === "spektrum") {
       const res = await fetch("https://bmkg.go.id");
       const data = await res.json();
       const g = data.Infogempa.gempa;
-      return `=== [${m[2].toUpperCase()}] ===
+      return `=== [${desc.toUpperCase()}] ===
 Waktu Server : ${now} WIB
 Status Sensor: AKTIF (BMKG TEWS LIVE)
 -----------------------------------------
@@ -89,11 +91,11 @@ Dirasakan    : ${g.Dirasakan || "-"}
 Status Peringatan: ${parseFloat(g.Magnitude) >= 6.0 ? "WASPADA TINGGI" : "TERPANTAU NORMAL"}`;
     }
 
-    if (["cuaca", "laut"].includes(cmd)) {
+    if (cmd === "cuaca" || cmd === "laut") {
       const res = await fetch("https://open-meteo.com");
       const d = await res.json();
       const cw = d.current_weather;
-      return `=== [${m[2].toUpperCase()}] ===
+      return `=== [${desc.toUpperCase()}] ===
 Lokasi Target: Sukabumi & Pelabuhan Ratu (-6.92, 106.93)
 Waktu Pantau : ${now} WIB
 -----------------------------------------
@@ -105,11 +107,11 @@ Est. Gelombang Selatan: ${(1.2 + (cw.windspeed * 0.04)).toFixed(2)} Meter
 Status Maritim: ${cw.windspeed > 25 ? "WASPADA ANGIN KENCANG" : "KONDUSIF"}`;
     }
 
-    if (["milsat", "satelit", "nasa", "multisatelit", "satelitasli", "meteor"].includes(cmd)) {
+    if (cmd === "milsat" || cmd === "satelit" || cmd === "nasa" || cmd === "multisatelit" || cmd === "satelitasli" || cmd === "meteor") {
       const res = await fetch("https://wheretheiss.at");
       const iss = await res.json();
       const dist = Math.round(Math.hypot(iss.latitude - (-6.92), iss.longitude - 106.93) * 111);
-      return `=== [${m[2].toUpperCase()}] ===
+      return `=== [${desc.toUpperCase()}] ===
 Sumber Telemetri: NORAD / NASA / CELESTRAK LIVE
 Waktu UTC/WIB   : ${now} WIB
 -----------------------------------------
@@ -125,7 +127,7 @@ SATRIA-1 (146.0°E)  : AKTIF - Beam Indonesia Online
 RADAR METEOR NASA   : Tidak ada tumbukan dekat Bumi (NEO Aman)`;
     }
 
-    if (["osint", "forensik"].includes(cmd)) {
+    if (cmd === "osint" || cmd === "forensik") {
       if (cmd === "osint" && !inputArg) {
         return `=== [OSINT TRACKER CLOUD] ===
 Ketik username target di kotak input di atas lalu tekan KIRIM!
@@ -154,10 +156,10 @@ Koordinat   : ${ip.latitude || "-"}, ${ip.longitude || "-"}
 Zona Waktu  : ${ip.timezone || "Asia/Jakarta"}`;
     }
 
-    if (["cybersec", "audit", "privasi", "auditreal"].includes(cmd)) {
+    if (cmd === "cybersec" || cmd === "audit" || cmd === "privasi" || cmd === "auditreal") {
       const cores = navigator.hardwareConcurrency || "N/A";
       const mem = navigator.deviceMemory || "N/A";
-      return `=== [${m[2].toUpperCase()}] ===
+      return `=== [${desc.toUpperCase()}] ===
 Waktu Pemindaian: ${now} WIB
 Mode Audit      : Browser Sandbox & Web Security
 -----------------------------------------
@@ -177,22 +179,8 @@ Ketik pertanyaan atau perintah di kolom "Ketik jawaban/pilihan" di atas lalu tek
       return `> Kamu: ${inputArg}\n> Asisten AI: Perintah "${inputArg}" diterima pada ${now} WIB. Semua modul pemantauan satelit, cuaca, dan gempa dalam kondisi online 100%.`;
     }
 
-    if (["cctv", "cybermap", "pln", "udara", "netmon", "radio", "gunung", "ht", "htdunia", "news"].includes(cmd)) {
-      const t0 = performance.now();
-      await fetch("https://bmkg.go.id").catch(()=>{});
-      const ping = Math.round(performance.now() - t0);
-      return `=== [${m[2].toUpperCase()}] ===
-Waktu Sinkronisasi: ${now} WIB
-Latensi Server    : ${ping} ms (ONLINE)
------------------------------------------
-Status Feed       : TERHUBUNG KE CLOUD NODE
-- Jalur Utama     : AKTIF (99.8% Uptime)
-- Enkripsi Stream : AES-256 / HTTPS
-- Wilayah Pantau  : Sukabumi - Jawa Barat - Nasional - Global`;
-    }
-
-    if (["sirine", "suara"].includes(cmd)) {
-      return `=== [${m[2].toUpperCase()}] ===
+    if (cmd === "sirine" || cmd === "suara") {
+      return `=== [${desc.toUpperCase()}] ===
 Status Sistem Peringatan: SIAGA AKTIF
 Waktu Uji               : ${now} WIB
 -----------------------------------------
@@ -212,7 +200,17 @@ Ketik perintah Linux (contoh: ls, whoami, date) di kotak input di atas lalu teka
       return `$ ${inputArg}\n[OK] Eksekusi selesai pada ${now} WIB`;
     }
 
-    return `=== [MODUL #${m[0]}: ${m[2].toUpperCase()}] ===\nStatus: AKTIF ONLINE (${now} WIB)`;
+    const t0 = performance.now();
+    await fetch("https://bmkg.go.id").catch(()=>{});
+    const ping = Math.round(performance.now() - t0);
+    return `=== [${desc.toUpperCase()}] ===
+Waktu Sinkronisasi: ${now} WIB
+Latensi Server    : ${ping} ms (ONLINE)
+-----------------------------------------
+Status Feed       : TERHUBUNG KE CLOUD NODE
+- Jalur Utama     : AKTIF (99.8% Uptime)
+- Enkripsi Stream : AES-256 / HTTPS
+- Wilayah Pantau  : Sukabumi - Jawa Barat - Nasional - Global`;
   } catch (err) {
     return `[!] Gagal mengambil data eksternal: ${err.message}`;
   }
@@ -221,6 +219,7 @@ Ketik perintah Linux (contoh: ls, whoami, date) di kotak input di atas lalu teka
 function execMod(m) {
   stopLive();
   activeMod = m;
-  document.getElementById("con-title").innerHTML = `[LIVE #${m[0]} : ${m[1].toUpperCase()}] <button onclick="stopLive();this.parentElement.textContent='[STOPPED]'" style="float:right;background:#ef4444;color:#fff;border:none;padding:2px 8px;border-radius:4px;font-size:11px">STOP</button>`;
-  document.getElementById("con-body").innerHTML = `<pre style="white-space:pre-wrap;word-break:break-word;font-family:monospace;font-size:clamp(9px,2.4vw,12px);line-height:1.35;color:#10b981;background:#010308;padding:10px;border-radius:8px;max-height:360px;overflow-y:auto;border:1px solid rgba(16,185,129,0.25)">> Menghubungkan ${m[1]} ke server cloud...</pre>`;
+  const no = m.at(0);
+  const cmd = m.at(1);
+  document.getElementById("con-title").innerHTML = `[LIVE #${no} : ${cmd.toUpperCase()}] <button onclick="stopLive();this.parentElement.textContent='[STOPPED]'" style="float:right;background:#ef4444;color:#fff;border:none;padding:2px 8px;border-radius:4px;font-size:11px">STOP</button>`;
 
