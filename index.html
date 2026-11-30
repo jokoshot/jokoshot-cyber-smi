@@ -1,4 +1,173 @@
-<script src="/app.js?v=2026"></script>
-</body>
-</html>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#050912">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JOKOSHOT CYBER // Command Center</title>
+  <style>
+    :root { --bg:#050912; --panel:#0b1221; --border:rgba(6,182,212,.3); --cyan:#06b6d4; --green:#10b981; --red:#ef4444; --text:#f1f5f9; --muted:#94a3b8; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:monospace; }
+    body { background:var(--bg); color:var(--text); padding:14px; }
+    .container { max-width:720px; margin:0 auto; background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; }
+    .banner { text-align:center; border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:14px; }
+    .logo { font-size:1.55rem; font-weight:900; letter-spacing:3px; color:var(--cyan); }
+    .sub-logo { font-size:.75rem; letter-spacing:2px; margin-top:4px; }
+    .tag-logo { font-size:.72rem; color:var(--green); margin-top:4px; }
+    .status-row { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+    .spectrum { flex:1; height:38px; background:#03060c; border:1px solid rgba(255,255,255,.08); border-radius:8px; padding:5px 8px; display:flex; align-items:flex-end; gap:3px; }
+    .bar { flex:1; background:linear-gradient(to top,var(--cyan),var(--green)); border-radius:2px; height:20%; transition:height .2s; }
+    .led-box { display:flex; align-items:center; gap:8px; background:#03060c; padding:10px 12px; border-radius:8px; border:1px solid rgba(255,255,255,.08); }
+    .led { width:12px; height:12px; border-radius:50%; background:var(--green); box-shadow:0 0 10px var(--green); animation:pulse 1.5s infinite; }
+    .led.offline { background:var(--red); box-shadow:0 0 10px var(--red); animation:none; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+    .st-text { font-weight:bold; font-size:.82rem; color:var(--green); }
+    .st-text.offline { color:var(--red); }
+    .metrics { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-bottom:14px; }
+    @media(max-width:500px){ .metrics{ grid-template-columns:1fr; } }
+    .m-card { background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.07); border-radius:8px; padding:9px; }
+    .m-top { display:flex; justify-content:space-between; font-size:.76rem; margin-bottom:5px; }
+    .m-val { color:var(--cyan); font-weight:bold; }
+    .track { width:100%; height:6px; background:#020408; border-radius:99px; overflow:hidden; }
+    .fill { height:100%; width:0%; transition:width .5s; }
+    .c1{background:#38bdf8} .c2{background:#10b981} .c3{background:#a78bfa} .c4{background:#2dd4bf}
+    .console-box { background:#020409; border:1px solid var(--cyan); border-radius:8px; padding:10px; margin-bottom:12px; min-height:85px; font-size:.78rem; line-height:1.4; }
+    .console-title { color:var(--green); font-weight:bold; margin-bottom:6px; }
+    .cmd-bar { display:flex; gap:8px; margin-bottom:10px; }
+    .cmd-input { flex:1; background:#03060c; border:1px solid var(--border); color:var(--cyan); padding:9px 10px; border-radius:8px; font-size:.82rem; outline:none; }
+    .cmd-btn { background:rgba(6,182,212,.2); border:1px solid var(--cyan); color:var(--cyan); padding:0 14px; border-radius:8px; font-weight:bold; cursor:pointer; }
+    .table-wrap { max-height:360px; overflow-y:auto; border:1px solid var(--border); border-radius:8px; margin-bottom:14px; }
+    table { width:100%; border-collapse:collapse; font-size:.76rem; }
+    th { background:#0d192b; color:var(--cyan); text-align:left; padding:8px; position:sticky; top:0; }
+    td { padding:7px 8px; border-bottom:1px solid rgba(255,255,255,.06); }
+    tr.mod-row { cursor:pointer; }
+    tr.mod-row:hover { background:#0d192b; }
+    .no-col { color:var(--cyan); font-weight:bold; width:34px; }
+    .cmd-col { color:#fff; font-weight:bold; width:105px; }
+    .desc-col { color:var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="banner">
+      <div class="logo">JOKOSHOT CYBER</div>
+      <div class="sub-logo">SIBER INDONESIA // COMMAND CENTER v6.0</div>
+      <div class="tag-logo">[ MONITORING SISTEM SIBER &amp; JARINGAN ]</div>
+    </div>
+
+    <div class="status-row">
+      <div class="spectrum" id="spec"></div>
+      <div class="led-box"><div class="led" id="led"></div><span class="st-text" id="stxt">ONLINE</span></div>
+    </div>
+
+    <div class="metrics">
+      <div class="m-card"><div class="m-top"><span>🖥️ Server &amp; Node</span><span class="m-val" id="v1">0%</span></div><div class="track"><div class="fill c1" id="b1"></div></div></div>
+      <div class="m-card"><div class="m-top"><span>📡 Jaringan &amp; Trafik</span><span class="m-val" id="v2">0%</span></div><div class="track"><div class="fill c2" id="b2"></div></div></div>
+      <div class="m-card"><div class="m-top"><span>💻 Keamanan Termux</span><span class="m-val" id="v3">0%</span></div><div class="track"><div class="fill c3" id="b3"></div></div></div>
+      <div class="m-card"><div class="m-top"><span>🛡️ Keamanan Android</span><span class="m-val" id="v4">0%</span></div><div class="track"><div class="fill c4" id="b4"></div></div></div>
+    </div>
+
+    <div class="console-box">
+      <div class="console-title" id="con-title">[SYSTEM READY] Pilih modul (0-30) di bawah:</div>
+      <div id="con-body">Semua sensor cloud aktif. Klik modul atau ketik nomor (0-30) lalu tekan JALANKAN.</div>
+    </div>
+
+    <div class="cmd-bar">
+      <input type="text" id="cmdInput" class="cmd-input" placeholder="Ketik nomor (0-30) atau nama modul...">
+      <button class="cmd-btn" onclick="runInput()">JALANKAN</button>
+    </div>
+
+    <div class="cmd-bar">
+      <input type="text" id="replyInput" class="cmd-input" placeholder="Input tambahan (username OSINT / chat AI / shell)...">
+      <button class="cmd-btn" onclick="sendReply()">KIRIM</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>NO</th><th>PERINTAH</th><th>MODUL (KLIK UNTUK JALANKAN)</th></tr></thead>
+        <tbody id="modTable"></tbody>
+      </table>
+    </div>
+
+    <div style="width:100%; height:620px; border:1px solid #00f0ff; border-radius:12px; overflow:hidden; margin-top:14px;">
+      <iframe src="/seismograf.html" style="width:100%; height:100%; border:none;"></iframe>
+    </div>
+  </div>
+
+  <script>
+    const mods = new Array(
+      new Array("1","radar","Radar Sonar Gempa & Tsunami Dunia Live"),
+      new Array("2","milsat","Radar Satelit Militer Dunia & TNI ID"),
+      new Array("3","satelit","Monitor Spektrum Sinyal Satelit Global"),
+      new Array("4","cuaca","Monitor Cuaca Sukabumi & Dunia Live"),
+      new Array("5","osint","Lacak Akun Sosial Media (OSINT)"),
+      new Array("6","forensik","Data Forensik Digital & Pelacak IP"),
+      new Array("7","cybersec","Keamanan Digital Siber & Audit HP"),
+      new Array("8","sirine","Sirine Peringatan Darurat + Suara AI"),
+      new Array("9","gempa","Daftar Gempa Lokal & Dunia + GPS"),
+      new Array("10","asisten","Asisten AI Ngobrol Suara Cewek"),
+      new Array("11","cctv","Pantauan CCTV Seluruh Dunia Live"),
+      new Array("12","cybermap","Peta Perang Siber (FortiGuard Map)"),
+      new Array("13","pln","Monitor Gardu Listrik PLN (SCADA)"),
+      new Array("14","udara","Radar Lalu Lintas Udara Live (ADS-B)"),
+      new Array("15","audit","Audit Forensik & Deteksi Spyware (MVT)"),
+      new Array("16","privasi","Pelindung Privasi & Enkripsi Data HP"),
+      new Array("17","netmon","Monitor Latensi & Node Server Dunia"),
+      new Array("18","radio","Radio Streaming & Berita Dunia Live"),
+      new Array("19","gunung","Monitor Gunung Api Indonesia (PVMBG)"),
+      new Array("20","suara","Suara Perempuan AI & Sirine Peringatan"),
+      new Array("21","laut","Monitor Gelombang Laut + Suara AI"),
+      new Array("22","nasa","Monitor NASA & Orbit Luar Angkasa + AI"),
+      new Array("23","multisatelit","Pelacak 5 Satelit NORAD + Jarak Sukabumi"),
+      new Array("24","satelitasli","Data Satelit Asli NORAD & CelesTrak"),
+      new Array("25","ht","Radio Komunikasi HT / ATC Bandara Live"),
+      new Array("26","spektrum","Spektrum Seismograf Gempa Live + Sirine"),
+      new Array("27","auditreal","Audit Keamanan Sistem ADB Real"),
+      new Array("28","htdunia","Radio HT & ATC Live Seluruh Dunia"),
+      new Array("29","meteor","Radar Sensor Meteor NASA + Audio AI"),
+      new Array("30","news","Radar Berita Terkini Indo & Dunia + AI"),
+      new Array("0","shell","Masuk ke Terminal Linux Biasa")
+    );
+
+    const tb = document.getElementById("modTable");
+    mods.forEach(m => {
+      const tr = document.createElement("tr");
+      tr.className = "mod-row";
+      tr.innerHTML = `<td class="no-col">${m.at(0)}</td><td class="cmd-col">${m.at(1)}</td><td class="desc-col">${m.at(2)}</td>`;
+      tr.onclick = () => execMod(m);
+      tb.appendChild(tr);
+    });
+
+    let tmr = null;
+    let activeMod = null;
+
+    function stopLive() {
+      if (tmr) { clearInterval(tmr); tmr = null; }
+      activeMod = null;
+    }
+
+    function setScreen(txt) {
+      const pre = document.querySelector("#con-body pre");
+      if (pre) pre.textContent = txt;
+    }
+
+    function appendScreen(txt) {
+      const pre = document.querySelector("#con-body pre");
+      if (pre) {
+        pre.textContent += "\n" + txt;
+        pre.scrollTop = pre.scrollHeight;
+      }
+    }
+
+    async function runCloudModule(m, inputArg = "") {
+      const cmd = m.at(1);
+      const desc = m.at(2);
+      const now = new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" });
+
+      try {
+        if (cmd === "radar" || cmd === "gempa" || cmd === "spektrum") {
+          const res = await fetch("https://bmkg.go.id");
+          const data = await res.json();
 
