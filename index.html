@@ -98,9 +98,9 @@ document.getElementById('btn-audio-toggle').onclick = () => {
 
   bunyiSirine(false);
   const teksTes = dataTeratasSaatIni
-    ? `Peringatan gempa magnitudo ${dataTeratasSaatIni.mag}. ${dataTeratasSaatIni.info.split('\n').at(0)}. ${dataTeratasSaatIni.ai.msg}`
+    ? `Peringatan gempa magnitudo ${dataTeratasSaatIni.mag}. ${dataTeratasSaatIni.info.split('\n').shift(0)}. ${dataTeratasSaatIni.ai.msg}`
     : 'Sistem peringatan audio gempa bumi dan tsunami aktif.';
-  setTimeout(() => bicaraAI(teksTes), 1600);
+  bicaraAI(teksTes);
 };
 
 function bunyiSirine(tsunami) {
