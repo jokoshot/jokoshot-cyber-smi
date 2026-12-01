@@ -80,7 +80,8 @@
   <div style="color:#00ffff; font-weight:bold; font-size:0.82rem; margin-bottom:6px;">📍 DAFTAR LOKASI GEMPA (KECIL & BESAR)</div>
   <div id="daftar-lokasi-gempa" style="max-height:220px; overflow-y:auto; font-size:0.78rem;"></div>
 </div>
-<script>
+
+      <script>
 let suaraAktif = false;
 let idTerakhir = localStorage.getItem('last_seismo_id') || '';
 
@@ -89,8 +90,8 @@ document.getElementById('btn-audio-toggle').onclick = () => {
   const b = document.getElementById('btn-audio-toggle');
   b.textContent = '✅ SUARA AKTIF';
   b.style.background = '#10b981';
-  bicaraAI('Sistem peringatan audio gempa bumi dan tsunami aktif.');
-  muatGempa();
+  bicaraAI('Sistem peringatan audio gempa bumi dan tsunami berbasis A I telah diaktifkan.');
+  bacaDariIframe();
 };
 
 function bunyiSirine(tsunami) {
@@ -124,102 +125,72 @@ function bicaraAI(teks) {
   window.speechSynthesis.speak(u);
 }
 
-function buatHimbauan(mag, ked, wil, pot = '') {
+function buatHimbauan(mag, teksLengkap) {
   const m = parseFloat(mag) || 0;
-  const tsu = pot.toLowerCase().includes('berpotensi tsunami') && !pot.toLowerCase().includes('tidak');
-  if (tsu) return { st: 'BAHAYA TSUNAMI', tsu: true, msg: `PERINGATAN TSUNAMI! Gempa besar M ${m} di ${wil}. Segera jauhi pantai menuju tempat tinggi!` };
-  if (m >= 5.0) return { st: 'WASPADA GEMPA KUAT', tsu: false, msg: `Gempa signifikan M ${m} kedalaman ${ked} di ${wil}. Waspada susulan dan jauhi bangunan retak.` };
-  if (m >= 3.5) return { st: 'GEMPA DIRASAKAN', tsu: false, msg: `Gempa M ${m} terdeteksi di ${wil}. Guncangan dapat dirasakan, tetap tenang dan waspada.` };
-  return { st: 'GEMPA KECIL / MIKRO', tsu: false, msg: `Aktivitas gempa kecil M ${m} di ${wil} kedalaman ${ked}. Tidak berpotensi tsunami.` };
+  const tsu = teksLengkap.toLowerCase().includes('berpotensi tsunami') && !teksLengkap.toLowerCase().includes('tidak');
+  if (tsu) return { st: 'BAHAYA TSUNAMI', tsu: true, msg: `PERINGATAN TSUNAMI! Gempa besar magnitudo ${m}. Masyarakat pesisir segera jauhi pantai menuju tempat tinggi!` };
+  if (m >= 5.0) return { st: 'WASPADA GEMPA KUAT', tsu: false, msg: `Gempa signifikan magnitudo ${m} terdeteksi. Waspada gempa susulan dan jauhi bangunan retak.` };
+  if (m >= 3.5) return { st: 'GEMPA DIRASAKAN', tsu: false, msg: `Gempa magnitudo ${m} terdeteksi. Guncangan dapat dirasakan, tetap tenang dan waspada.` };
+  return { st: 'GEMPA KECIL / MIKRO', tsu: false, msg: `Aktivitas gempa kecil magnitudo ${m} tercatat. Tidak berpotensi tsunami.` };
 }
 
-async function muatGempa() {
-  let list = [];
-
-  // 1. Ambil data BMKG via jalur bebas CORS (sama seperti tabel di atas)
+function bacaDariIframe() {
   try {
-    const bmkgUrl = encodeURIComponent('https://bmkg.go.id');
-    const r = await fetch(`https://allorigins.win{bmkgUrl}&t=${Date.now()}`);
-    if (r.ok) {
-      const d = await r.json();
-      const arr = (d.Infogempa && d.Infogempa.gempa) ? d.Infogempa.gempa : [];
-      list = arr.map(g => {
-        const ai = buatHimbauan(g.Magnitude, g.Kedalaman, g.Wilayah, g.Potensi || '');
-        return {
-          sumber: 'BMKG',
-          waktu: `${g.Tanggal} ${g.Jam}`,
-          mag: parseFloat(g.Magnitude),
-          kedalaman: g.Kedalaman,
-          wilayah: g.Wilayah,
-          status_ai: ai.st,
-          himbauan_ai: ai.msg,
-          is_tsunami: ai.tsu
-        };
-      });
-    }
-  } catch (e) {}
+    const iframe = document.querySelector('iframe[src*="seismograf.html"]');
+    if (!iframe || !iframe.contentDocument) return;
 
-  // 2. Cadangan langsung ke USGS Global (jika proxy BMKG sibuk)
-  if (list.length === 0) {
-    try {
-      const r2 = await fetch('https://usgs.gov');
-      const d2 = await r2.json();
-      list = (d2.features || []).slice(0, 15).map(f => {
-        const p = f.properties || {};
-        const c = (f.geometry && f.geometry.coordinates) ? f.geometry.coordinates : [];
-        const mag = parseFloat((p.mag || 0).toFixed(1));
-        const ked = `${Math.round(c.at(2) || 10)} km`;
-        const wil = p.place || 'Unknown';
-        const ai = buatHimbauan(mag, ked, wil);
-        return {
-          sumber: 'USGS',
-          waktu: new Date(p.time).toLocaleString('id-ID'),
-          mag,
-          kedalaman: ked,
-          wilayah: wil,
-          status_ai: ai.st,
-          himbauan_ai: ai.msg,
-          is_tsunami: ai.tsu
-        };
-      });
-    } catch (err) {
-      document.getElementById('box-himbauan-ai').textContent = 'Koneksi terganggu: ' + err.message;
+    const doc = iframe.contentDocument;
+    const barisTabel = Array.from(doc.querySelectorAll('tr')).filter(tr => {
+      const txt = tr.innerText || '';
+      return /M\s*\d+(\.\d+)?/i.test(txt) && txt.includes('km');
+    });
+
+    if (barisTabel.length === 0) {
+      document.getElementById('box-himbauan-ai').textContent = 'Menunggu tabel seismograf selesai memuat data...';
       return;
     }
-  }
 
-  if (list.length === 0) return;
-  const top = list.at(0);
-  const uid = `${top.waktu}_${top.mag}_${top.wilayah}`;
+    const daftar = barisTabel.map(tr => {
+      const cols = Array.from(tr.querySelectorAll('td')).map(td => td.innerText.trim());
+      const magStr = (cols.find(c => /^M\s*\d/i.test(c)) || 'M 0').replace(/[^0-9.]/g, '');
+      const info = cols.find(c => c.length > 15) || tr.innerText.trim();
+      const jarak = cols.find(c => c.endsWith('km')) || '-';
+      const ai = buatHimbauan(magStr, info);
+      return { mag: parseFloat(magStr) || 0, info, jarak, ai };
+    });
 
-  const box = document.getElementById('box-himbauan-ai');
-  box.style.borderLeftColor = top.is_tsunami ? '#ef4444' : '#ffaa00';
-  box.innerHTML = `<strong style="color:#fff;">(${top.status_ai}) M ${top.mag} — ${top.wilayah}</strong><br><span style="color:#a0efff;">${top.waktu} • Kedalaman: ${top.kedalaman}</span><br><div style="margin-top:4px;color:#e0f7fa;">🤖 ${top.himbauan_ai}</div>`;
+    const top = daftar.at(0);
+    const uid = `${top.mag}_${top.info.slice(0, 40)}`;
 
-  document.getElementById('daftar-lokasi-gempa').innerHTML = list.slice(0, 15).map(g => `
-    <div style="padding:6px 0;border-bottom:1px solid rgba(0,255,255,0.15);display:flex;justify-content:space-between;gap:8px;">
-      <div>
-        <strong style="color:#fff;">${g.wilayah}</strong> <span style="color:#00ffff;">(${g.sumber})</span><br>
-        <span style="color:#94a3b8;">${g.waktu} • ${g.kedalaman}</span><br>
-        <span style="color:#fbbf24;">${g.himbauan_ai}</span>
+    const box = document.getElementById('box-himbauan-ai');
+    box.style.borderLeftColor = top.ai.tsu ? '#ef4444' : '#ffaa00';
+    box.innerHTML = `<strong style="color:#fff;">(${top.ai.st}) M ${top.mag} • Jarak SMI: ${top.jarak}</strong><br><span style="color:#a0efff;">${top.info.replace(/\n/g, ' • ')}</span><br><div style="margin-top:5px;color:#e0f7fa;">🤖 ${top.ai.msg}</div>`;
+
+    document.getElementById('daftar-lokasi-gempa').innerHTML = daftar.slice(0, 15).map(g => `
+      <div style="padding:6px 0;border-bottom:1px solid rgba(0,255,255,0.15);display:flex;justify-content:space-between;gap:8px;">
+        <div>
+          <strong style="color:#fff;">${g.info.split('\n').at(0)}</strong><br>
+          <span style="color:#94a3b8;">${g.info.split('\n').slice(1).join(' • ')} (Jarak: ${g.jarak})</span><br>
+          <span style="color:#fbbf24;">${g.ai.msg}</span>
+        </div>
+        <div style="font-weight:bold;color:${g.mag >= 5 ? '#ef4444' : '#10b981'};white-space:nowrap;">M ${g.mag}</div>
       </div>
-      <div style="font-weight:bold;color:${g.mag >= 5 ? '#ef4444' : '#10b981'};white-space:nowrap;">M ${g.mag}</div>
-    </div>
-  `).join('');
+    `).join('');
 
-  if (idTerakhir !== uid) {
-    idTerakhir = uid;
-    localStorage.setItem('last_seismo_id', uid);
-    bunyiSirine(top.is_tsunami);
-    setTimeout(() => bicaraAI(`Peringatan gempa dari ${top.sumber}. ${top.himbauan_ai}`), top.is_tsunami ? 3300 : 1600);
+    if (idTerakhir !== uid) {
+      idTerakhir = uid;
+      localStorage.setItem('last_seismo_id', uid);
+      bunyiSirine(top.ai.tsu);
+      setTimeout(() => bicaraAI(`Peringatan gempa bumi magnitudo ${top.mag}. ${top.info.split('\n').at(0)}. ${top.ai.msg}`), top.ai.tsu ? 3300 : 1600);
+    }
+  } catch (e) {
+    document.getElementById('box-himbauan-ai').textContent = 'Menyelaraskan sensor lokal...';
   }
 }
 
-muatGempa();
-setInterval(muatGempa, 20000);
+setInterval(bacaDariIframe, 3000);
 </script>
 
-      
       
       <!-- PANTAUAN LOKASI & PETA DUNIA NYATA ISS NASA -->
 <div id="iss-nasa-box" style="background:#040d17;border:1px solid #00d4ff;border-radius:12px;padding:12px;margin:14px 0;box-shadow:0 0 20px rgba(0,212,255,0.25);">
