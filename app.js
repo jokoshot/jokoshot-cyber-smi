@@ -62,8 +62,8 @@ function runInput() {
 }
 document.getElementById("cmdInput").addEventListener("keypress", e => { if (e.key === "Enter") runInput(); });
 const spec = document.getElementById("spec"), bars = [];
-for (let i = 0; i < 18; i++) { const b = document.createElement("div"); b.className = "bar"; spec.appendChild(b); bars.push(b); }
-let on = navigator.ONLINE;
+for (let i = 0; i < 19; i++) { const b = document.createElement("div"); b.className = "bar"; spec.appendChild(b); bars.push(b); }
+let on = navigator.online;
 function upd() {
   document.getElementById("led").classList.toggle("offline", !on);
   const st = document.getElementById("stxt");
