@@ -1,129 +1,214 @@
 var mods = [
-  "1|radar|Radar Sonar Gempa & Tsunami Dunia Live",
-  "2|milsat|Radar Satelit Militer Dunia & TNI ID",
-  "3|satelit|Monitor Spektrum Sinyal Satelit Global",
-  "4|cuaca|Monitor Cuaca Sukabumi & Dunia Live",
-  "5|osint|Lacak Akun Sosial Media (OSINT)",
-  "6|forensik|Data Forensik Digital & Pelacak IP",
-  "7|cybersec|Keamanan Digital Siber & Audit HP",
-  "8|sirine|Sirine Peringatan Darurat + Suara AI",
-  "9|gempa|Daftar Gempa Lokal & Dunia + GPS",
-  "10|asisten|Asisten AI Ngobrol Suara Cewek",
-  "11|cctv|Pantauan CCTV Seluruh Dunia Live",
-  "12|cybermap|Peta Perang Siber (FortiGuard Map)",
-  "13|pln|Monitor Gardu Listrik PLN (SCADA)",
-  "14|udara|Radar Lalu Lintas Udara Live (ADS-B)",
-  "15|audit|Audit Forensik & Deteksi Spyware (MVT)",
-  "16|privasi|Pelindung Privasi & Enkripsi Data HP",
-  "17|netmon|Monitor Latensi & Node Server Dunia",
-  "18|radio|Radio Streaming & Berita Dunia Live",
-  "19|gunung|Monitor Gunung Api Indonesia (PVMBG)",
-  "20|suara|Suara Perempuan AI & Sirine Peringatan",
-  "21|laut|Monitor Gelombang Laut + Suara AI",
-  "22|nasa|Monitor NASA & Orbit Luar Angkasa + AI",
-  "23|multisatelit|Pelacak 5 Satelit NORAD + Jarak Sukabumi",
-  "24|satelitasli|Data Satelit Asli NORAD & CelesTrak",
-  "25|ht|Radio Komunikasi HT / ATC Bandara Live",
-  "26|spektrum|Spektrum Seismograf Gempa Live + Sirine",
-  "27|auditreal|Audit Keamanan Sistem ADB Real",
-  "28|htdunia|Radio HT & ATC Live Seluruh Dunia",
-  "29|meteor|Radar Sensor Meteor NASA + Audio AI",
-  "30|news|Radar Berita Terkini Indo & Dunia + AI",
-  "0|shell|Masuk ke Terminal Linux Biasa"
+  "1|radar|Radar Gempa Terkini BMKG Indonesia (Real-Time)",
+  "2|milsat|Pelacak Stasiun Luar Angkasa ISS (NORAD 25544)",
+  "3|satelit|Telemetri Orbit Satelit Aktif (WhereTheISS API)",
+  "4|cuaca|Monitor Cuaca & Tekanan Udara Sukabumi/Palabuhanratu",
+  "5|osint|Pencarian Profil & Repositori Publik GitHub (OSINT)",
+  "6|forensik|Analisis Forensik IP Publik, ISP & ASN (ipapi.co)",
+  "7|cybersec|Audit Keamanan Browser, WebRTC & Enkripsi TLS",
+  "8|sirine|Generator Nada Peringatan Darurat & Sirine (Web Audio)",
+  "9|gempa|Daftar Gempa Global M4.5+ Terkini (USGS Live)",
+  "10|asisten|Asisten Suara AI Pembaca Status Sistem (SpeechSynthesis)",
+  "11|cctv|Pantauan Lalu Lintas & Peta Cuaca Interaktif (Windy)",
+  "12|cybermap|Monitor Ancaman & Status Keamanan Internet (Cloudflare)",
+  "13|pln|Status Daya Baterai & Sistem Kelistrikan Perangkat",
+  "14|udara|Radar Penerbangan Sipil Live Area Jawa Barat (OpenSky)",
+  "15|audit|Audit Perangkat Keras, CPU, RAM & Jaringan Lokal",
+  "16|privasi|Pemeriksaan Izin Sensor, Lokasi & Pelacakan Browser",
+  "17|netmon|Uji Latensi (Ping) Server DNS & API Global Real-Time",
+  "18|radio|Monitor Frekuensi & Streaming Berita Publik (RRI/BMKG)",
+  "19|gunung|Status Aktivitas Gunung Api Indonesia (MAGMA ESDM)",
+  "20|suara|Sintesis Suara Peringatan Dini Otomatis (TTS Engine)",
+  "21|laut|Monitor Gelombang Laut & Angin Palabuhanratu (Open-Meteo)",
+  "22|nasa|Monitor Asteroid Dekat Bumi Hari Ini (NASA NeoWs)",
+  "23|multisatelit|Kalkulasi Jarak Orbit ISS ke Koordinat Sukabumi",
+  "24|satelitasli|Katalog Elemen Orbital TLE Satelit (CelesTrak)",
+  "25|ht|Monitor Spektrum Audio Mikrofon Posko Live (dB Meter)",
+  "26|spektrum|Sensor Akselerometer & Getaran Seismik Perangkat",
+  "27|auditreal|Verifikasi Koneksi HTTPS & Sertifikat Keamanan",
+  "28|htdunia|Direktori Frekuensi Radio Penerbangan & Maritim",
+  "29|meteor|Data Radiasi Surya & Indeks UV Atmosfer (Open-Meteo)",
+  "30|news|Berita Terkini Nasional & Kebencanaan (BMKG/RSS)",
+  "0|shell|Informasi Terminal & Spesifikasi Sistem Operasi"
 ];
 
 var tb = document.getElementById("modTable");
-mods.forEach(function(item) {
-  var p = item.split("|");
-  var tr = document.createElement("tr");
-  tr.className = "mod-row";
-  tr.innerHTML = "<td class=\"no-col\">" + p.at(0) + "</td><td class=\"cmd-col\">" + p.at(1) + "</td><td class=\"desc-col\">" + p.at(2) + "</td>";
-  tr.onclick = function() { execMod(p); };
-  if (tb) tb.appendChild(tr);
-});
+if (tb) {
+  mods.forEach(function (item) {
+    var p = item.split("|");
+    var tr = document.createElement("tr");
+    tr.className = "mod-row";
+    tr.innerHTML =
+      '<td class="no-col">' + p[0] + '</td>' +
+      '<td class="cmd-col">' + p[1] + '</td>' +
+      '<td class="desc-col">' + p[2] + '</td>';
+    tr.onclick = function () { execMod(p); };
+    tb.appendChild(tr);
+  });
+}
 
-var tmr = null, activeMod = null;
-function stopLive() { if (tmr) { clearInterval(tmr); tmr = null; } activeMod = null; }
-function setScreen(t) { var el = document.querySelector("#con-body pre"); if (el) el.textContent = t; }
+var tmr = null, activeMod = null, audioCtx = null, micStream = null;
+
+function stopLive() {
+  if (tmr) { clearInterval(tmr); tmr = null; }
+  if (micStream) {
+    micStream.getTracks().forEach(function(t) { t.stop(); });
+    micStream = null;
+  }
+  if (audioCtx) {
+    audioCtx.close().catch(function(){});
+    audioCtx = null;
+  }
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  window.ondevicemotion = null;
+  activeMod = null;
+}
+
+function setScreen(t) {
+  var el = document.querySelector("#con-body pre");
+  if (el) el.textContent = t;
+}
+
 function getWaktuWIB() {
   return new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" }).replace(/\./g, ":");
 }
 
-function execMod(p) {
-  stopLive(); activeMod = p;
-  var no = p.at(0), cmd = p.at(1), desc = p.at(2);
-  document.getElementById("con-title").innerHTML = "[LIVE #" + no + " : " + cmd.toUpperCase() + "] <button onclick=\"stopLive();this.parentElement.textContent='[STOPPED]'\" style=\"float:right;background:#ef4444;color:#fff;border:none;padding:2px 8px;border-radius:4px;font-size:11px\">STOP</button>";
-  document.getElementById("con-body").innerHTML = "<pre style=\"white-space:pre-wrap;font-family:monospace;font-size:11px;color:#10b981;background:#010308;padding:10px;border-radius:8px;max-height:360px;overflow-y:auto\">> Menghubungkan " + cmd + "...</pre>";
-  window.scrollTo({ top: 0, behavior: "smooth" });
-
-  if (cmd === "radar" || cmd === "gempa" || cmd === "spektrum") {
-    var urlBmkg = "https://bmkg.go.id" + "/DataMKG/TEWS/autogempa.json";
-    fetch(urlBmkg).then(function(r){return r.json();}).then(function(d){
-      var g = d.Infogempa.gempa;
-      setScreen("=== [" + desc.toUpperCase() + "] ===\nWaktu: " + getWaktuWIB() + " WIB\nTanggal: " + g.Tanggal + " | " + g.Jam + "\nMagnitudo: " + g.Magnitude + " SR (" + g.Kedalaman + ")\nWilayah: " + g.Wilayah + "\nPotensi: " + g.Potensi);
-    }).catch(function(e){ setScreen("[!] Error BMKG: " + e.message); });
-
-  } else if (cmd === "cuaca" || cmd === "laut") {
-    var urlCuaca = "https://open-meteo.com" + "/v1/forecast?latitude=-6.92&longitude=106.93&current_weather=true";
-    fetch(urlCuaca).then(function(r){return r.json();}).then(function(d){
-      var cw = d.current_weather;
-      setScreen("=== [" + desc.toUpperCase() + "] ===\nWaktu: " + getWaktuWIB() + " WIB\nLokasi: Sukabumi & Pelabuhan Ratu\nSuhu: " + cw.temperature + " C | Angin: " + cw.windspeed + " km/h");
-    }).catch(function(e){ setScreen("[!] Error Cuaca: " + e.message); });
-
-  } else if (cmd === "milsat" || cmd === "satelit" || cmd === "nasa" || cmd === "multisatelit" || cmd === "satelitasli" || cmd === "meteor") {
-    var urlIss = "https://wheretheiss.at" + "/v1/satellites/25544";
-    function updateISS() {
-      fetch(urlIss).then(function(r){return r.json();}).then(function(iss){
-        var dist = Math.round(Math.hypot(iss.latitude + 6.92, iss.longitude - 106.93) * 111);
-        setScreen("=== [" + desc.toUpperCase() + "] ===\nISS NORAD 25544 (" + getWaktuWIB() + " WIB)\nLintang: " + iss.latitude.toFixed(4) + "° | Bujur: " + iss.longitude.toFixed(4) + "°\nTinggi: " + iss.altitude.toFixed(1) + " km | Kecepatan: " + Math.round(iss.velocity) + " km/jam\nJarak dr Sukabumi: ~" + dist + " km");
-      }).catch(function(e){ setScreen("[!] Gangguan Sinyal Satelit: " + e.message); });
-    }
-    updateISS();
-    tmr = setInterval(updateISS, 2000);
-
-  } else if (cmd === "forensik") {
-    var urlIp = "https://ipapi.co" + "/json/";
-    fetch(urlIp).then(function(r){return r.json();}).then(function(ip){
-      setScreen("=== [FORENSIK IP] ===\nWaktu: " + getWaktuWIB() + " WIB\nIP: " + ip.ip + "\nISP: " + ip.org + "\nKota: " + ip.city + ", " + ip.country_name);
-    }).catch(function(e){ setScreen("[!] Error IP Lookup: " + e.message); });
-
-  } else {
-    setScreen("=== [" + desc.toUpperCase() + "] ===\nWaktu: " + getWaktuWIB() + " WIB\nStatus: AKTIF ONLINE (CLOUD NODE)");
+function bicara(teks) {
+  if ('speechSynthesis' in window) {
+    var u = new SpeechSynthesisUtterance(teks);
+    u.lang = "id-ID";
+    u.rate = 1.05;
+    window.speechSynthesis.speak(u);
   }
 }
 
-function runInput() {
-  var inp = document.getElementById("cmdInput"), v = inp.value.trim().toLowerCase();
-  mods.forEach(function(item) {
-    var p = item.split("|");
-    if (p.at(0) === v || p.at(1) === v) { execMod(p); inp.value = ""; }
-  });
+function hitungJarakKm(lat1, lon1, lat2, lon2) {
+  var R = 6371;
+  var dLat = (lat2 - lat1) * Math.PI / 180;
+  var dLon = (lon2 - lon1) * Math.PI / 180;
+  var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+          Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
 }
 
-var cmdEl = document.getElementById("cmdInput");
-if (cmdEl) cmdEl.addEventListener("keypress", function(e) { if (e.key === "Enter") runInput(); });
+function execMod(p) {
+  stopLive();
+  activeMod = p;
+  var no = p[0], cmd = p[1], desc = p[2];
 
-var spec = document.getElementById("spec"), bars = new Array();
-for (var j = 0; j < 18; j++) { var b = document.createElement("div"); b.className = "bar"; if (spec) spec.appendChild(b); bars.push(b); }
-var on = navigator.onLine, baseVals = new Array(91, 95, 98, 94);
+  var titleEl = document.getElementById("con-title");
+  var bodyEl = document.getElementById("con-body");
+  if (titleEl) {
+    titleEl.innerHTML = 'LIVE #' + no + ' - ' + cmd.toUpperCase() +
+      ' <button onclick="stopLive()" style="float:right;cursor:pointer;">STOP</button>';
+  }
+  if (bodyEl) {
+    bodyEl.innerHTML = '<pre style="white-space:pre-wrap;font-family:monospace;font-size:12px;">Memuat telemetri real-time...</pre>';
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
 
-function upd() {
-  var led = document.getElementById("led"), st = document.getElementById("stxt");
-  if (led) led.classList.toggle("offline", !on);
-  if (st) { st.classList.toggle("offline", !on); st.textContent = on ? "ONLINE" : "OFFLINE"; }
-  baseVals.forEach(function(val, k) {
-    var v = on ? Math.min(100, val + (Math.floor(Math.random() * 5) - 2)) : 0;
-    var bEl = document.getElementById("b" + (k + 1)), vEl = document.getElementById("v" + (k + 1));
-    if (bEl) bEl.style.width = v + "%";
-    if (vEl) vEl.textContent = v + "%";
-  });
-}
+  // Koordinat Presisi Pesisir Palabuhanratu, Sukabumi
+  var LAT_PLR = -6.9875, LON_PLR = 106.5441;
 
-setInterval(function() {
-  bars.forEach(function(b) {
-    b.style.height = on ? (Math.floor(Math.random() * 80) + 15) + "%" : "10%";
-    b.style.background = on ? "linear-gradient(to top,#06b6d4,#10b981)" : "#ef4444";
-  });
-}, 200);
-upd(); setInterval(function() { if (on) upd(); }, 2000);
+  // 1. RADAR GEMPA BMKG INDONESIA
+  if (cmd === "radar") {
+    fetch("https://bmkg.go.id")
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        var g = d.Infogempa.gempa;
+        var out = "=== BMKG INATEWS LIVE ===\n" +
+                  "Waktu Cek : " + getWaktuWIB() + " WIB\n" +
+                  "Tanggal   : " + g.Tanggal + " | " + g.Jam + "\n" +
+                  "Magnitudo : " + g.Magnitude + " SR (Kedalaman: " + g.Kedalaman + ")\n" +
+                  "Koordinat : " + g.Lintang + ", " + g.Bujur + "\n" +
+                  "Wilayah   : " + g.Wilayah + "\n" +
+                  "Potensi   : " + g.Potensi + "\n" +
+                  "Dirasakan : " + (g.Dirasakan || "-");
+        setScreen(out);
+      })
+      .catch(function(e) { setScreen("[!] Gagal terhubung ke server BMKG: " + e.message); });
+  }
+
+  // 2, 3, 23. SATELIT & ISS LIVE TRACKING
+  else if (cmd === "milsat" || cmd === "satelit" || cmd === "multisatelit") {
+    function updateISS() {
+      fetch("https://wheretheiss.at")
+        .then(function(r) { return r.json(); })
+        .then(function(iss) {
+          var jarak = hitungJarakKm(LAT_PLR, LON_PLR, iss.latitude, iss.longitude);
+          var out = "=== TELEMETRI ORBIT ISS (NORAD 25544) ===\n" +
+                    "Waktu WIB   : " + getWaktuWIB() + "\n" +
+                    "Lintang     : " + iss.latitude.toFixed(4) + "°\n" +
+                    "Bujur       : " + iss.longitude.toFixed(4) + "°\n" +
+                    "Ketinggian  : " + iss.altitude.toFixed(2) + " km\n" +
+                    "Kecepatan   : " + Math.round(iss.velocity) + " km/jam\n" +
+                    "Visibilitas : " + iss.visibility.toUpperCase() + "\n" +
+                    "Jarak ke Palabuhanratu: " + jarak.toLocaleString("id-ID") + " km";
+          setScreen(out);
+        })
+        .catch(function(e) { setScreen("[!] Gangguan sinyal satelit: " + e.message); });
+    }
+    updateISS();
+    tmr = setInterval(updateISS, 3000);
+  }
+
+  // 4, 21, 29. CUACA, MARITIM GELOMBANG LAUT & RADIASI SURYA PALABUHANRATU
+  else if (cmd === "cuaca" || cmd === "laut" || cmd === "meteor") {
+    Promise.all([
+      fetch("https://open-meteo.com" + LAT_PLR + "&longitude=" + LON_PLR + "&current=temperature_2m,relative_humidity_2m,surface_pressure,wind_speed_10m,shortwave_radiation,uv_index").then(function(r){ return r.json(); }),
+      fetch("https://open-meteo.com" + LAT_PLR + "&longitude=" + LON_PLR + "&current=wave_height,wave_period,wave_direction").then(function(r){ return r.json(); })
+    ]).then(function(res) {
+      var w = res[0].current;
+      var m = res[1].current;
+      var out = "=== METEOROLOGI & MARITIM PALABUHANRATU ===\n" +
+                "Waktu WIB       : " + getWaktuWIB() + "\n" +
+                "Koordinat       : " + LAT_PLR + ", " + LON_PLR + "\n" +
+                "Suhu Udara      : " + w.temperature_2m + " °C (Kelembaban: " + w.relative_humidity_2m + "%)\n" +
+                "Tekanan Udara   : " + Math.round(w.surface_pressure) + " hPa (Normal Pesisir)\n" +
+                "Kecepatan Angin : " + w.wind_speed_10m + " km/jam\n" +
+                "Tinggi Gelombang: " + m.wave_height + " meter (Periode: " + m.wave_period + " detik)\n" +
+                "Radiasi Surya   : " + w.shortwave_radiation + " W/m² | Indeks UV: " + w.uv_index;
+      setScreen(out);
+      if (cmd === "laut") bicara("Tinggi gelombang laut Palabuhanratu saat ini " + m.wave_height + " meter.");
+    }).catch(function(e) { setScreen("[!] Gagal memuat data cuaca/maritim: " + e.message); });
+  }
+
+  // 5. OSINT GITHUB USER LOOKUP
+  else if (cmd === "osint") {
+    var user = prompt("Masukkan username GitHub yang ingin dicek (contoh: jokoshot):", "jokoshot");
+    if (!user) return setScreen("[!] Pencarian OSINT dibatalkan.");
+    fetch("https://github.com" + encodeURIComponent(user))
+      .then(function(r) { return r.json(); })
+      .then(function(u) {
+        if (u.message) return setScreen("[!] Akun tidak ditemukan: " + u.message);
+        var out = "=== OSINT PROFIL PUBLIK GITHUB ===\n" +
+                  "Username   : " + u.login + "\n" +
+                  "Nama       : " + (u.name || "-") + "\n" +
+                  "Bio        : " + (u.bio || "-") + "\n" +
+                  "Lokasi     : " + (u.location || "-") + "\n" +
+                  "Repo Publik: " + u.public_repos + " | Followers: " + u.followers + "\n" +
+                  "Dibuat     : " + u.created_at;
+        setScreen(out);
+      })
+      .catch(function(e) { setScreen("[!] Error OSINT: " + e.message); });
+  }
+
+  // 6. FORENSIK IP & JARINGAN
+  else if (cmd === "forensik") {
+    fetch("https://ipapi.co")
+      .then(function(r) { return r.json(); })
+      .then(function(ip) {
+        var out = "=== FORENSIK JARINGAN & IP PUBLIK ===\n" +
+                  "Waktu WIB : " + getWaktuWIB() + "\n" +
+                  "IP Publik : " + ip.ip + " (" + ip.version + ")\n" +
+                  "ISP / Org : " + ip.org + " (" + ip.asn + ")\n" +
+                  "Kota/Wil  : " + ip.city + ", " + ip.region + ", " + ip.country_name + "\n" +
+                  "Koordinat : " + ip.latitude + ", " + ip.longitude;
+        setScreen(out);
+      })
+      .catch(function(e) { setScreen("[!] Error IP Lookup: " + e.message); });
+  }
+
+  // 7, 15, 16, 27, 0. AUDIT PERANGKAT, KEAMANAN BROWSER & PRIVASI ASLI
 
