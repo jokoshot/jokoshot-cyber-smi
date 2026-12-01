@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+5<!DOCTYPE html>
 <html lang="id">
 <head><link rel="manifest" href="/manifest.json"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#050912">
   <meta charset="UTF-8">
@@ -91,6 +91,7 @@
     btn.textContent = '✅ SUARA AKTIF';
     btn.style.background = '#10b981';
     bicaraAI('Sistem peringatan audio gempa bumi dan tsunami berbasis A I telah diaktifkan.');
+    cekSeismoJson();
   });
 
   function bunyikanSirine(isTsunami) {
@@ -127,55 +128,121 @@
     window.speechSynthesis.speak(msg);
   }
 
+  function analisisOtomatis(mag, kedalaman, wilayah, potensi = '') {
+    const m = parseFloat(mag) || 0;
+    const isTsunami = potensi.toLowerCase().includes('berpotensi tsunami') && !potensi.toLowerCase().includes('tidak');
+    if (isTsunami) {
+      return {
+        status: 'BAHAYA TSUNAMI',
+        isTsunami: true,
+        pesan: `PERINGATAN TSUNAMI! Gempa besar magnitudo ${m} di ${wilayah}. Masyarakat pesisir segera jauhi pantai menuju tempat tinggi!`
+      };
+    } else if (m >= 5.0) {
+      return {
+        status: 'WASPADA GEMPA KUAT',
+        isTsunami: false,
+        pesan: `Gempa signifikan magnitudo ${m} kedalaman ${kedalaman} di ${wilayah}. Waspada gempa susulan dan jauhi bangunan retak.`
+      };
+    } else if (m >= 3.5) {
+      return {
+        status: 'GEMPA DIRASAKAN',
+        isTsunami: false,
+        pesan: `Gempa magnitudo ${m} terdeteksi di ${wilayah}. Guncangan ringan hingga sedang dapat dirasakan. Tetap tenang dan waspada.`
+      };
+    }
+    return {
+      status: 'GEMPA MIKRO / KECIL',
+      isTsunami: false,
+      pesan: `Aktivitas gempa kecil magnitudo ${m} tercatat di ${wilayah} pada kedalaman ${kedalaman}. Tidak berpotensi tsunami.`
+    };
+  }
+
   async function cekSeismoJson() {
+    let semuaGempa = [];
+
+    // 1. Coba baca dari seismo.json lokal/GitHub dulu
     try {
       const res = await fetch(`./seismo.json?t=${Date.now()}`);
-      const data = await res.json();
-      const semuaGempa = [...(data.indonesia || []), ...(data.dunia || [])];
-      if (semuaGempa.length === 0) return;
-
-      const terbaru = semuaGempa;
-      const idUnik = `${terbaru.waktu}_${terbaru.mag}_${terbaru.wilayah}`;
-
-      const boxHimbauan = document.getElementById('box-himbauan-ai');
-      boxHimbauan.style.borderLeftColor = terbaru.is_tsunami ? '#ef4444' : '#ffaa00';
-      boxHimbauan.style.background = terbaru.is_tsunami ? 'rgba(239,68,68,0.2)' : 'rgba(255,170,0,0.1)';
-      boxHimbauan.innerHTML = `
-        <strong style="color:#fff;">[${terbaru.status_ai || 'INFO GEMPA'}] M ${terbaru.mag} — ${terbaru.wilayah}</strong><br/>
-        <span style="color:#a0efff;">Jarak Sukabumi: ${terbaru.jarak_sukabumi_km} km • Kedalaman: ${terbaru.kedalaman}</span><br/>
-        <div style="margin-top:5px; color:#e0f7fa;">🤖 ${terbaru.himbauan_ai || ''}</div>
-      `;
-
-      const listEl = document.getElementById('daftar-lokasi-gempa');
-      listEl.innerHTML = semuaGempa.slice(0, 15).map(g => `
-        <div style="padding:6px 0; border-bottom:1px solid rgba(0,255,255,0.15); display:flex; justify-content:space-between; gap:8px;">
-          <div>
-            <strong style="color:#fff;">${g.wilayah}</strong> <span style="color:#00ffff;">[${g.sumber}]</span><br/>
-            <span style="color:#94a3b8;">${g.waktu} • Jarak Sukabumi: ${g.jarak_sukabumi_km} km</span><br/>
-            <span style="color:#fbbf24;">${g.himbauan_ai || ''}</span>
-          </div>
-          <div style="font-weight:bold; color:${g.mag >= 5 ? '#ef4444' : '#10b981'}; white-space:nowrap;">
-            M ${g.mag}
-          </div>
-        </div>
-      `).join('');
-
-      if (idGempaTerakhir !== idUnik) {
-        idGempaTerakhir = idUnik;
-        localStorage.setItem('last_seismo_id', idUnik);
-        bunyikanSirine(terbaru.is_tsunami);
-        setTimeout(() => {
-          bicaraAI(`Peringatan gempa baru dari ${terbaru.sumber}. ${terbaru.himbauan_ai}`);
-        }, terbaru.is_tsunami ? 3300 : 1600);
+      if (res.ok) {
+        const data = await res.json();
+        semuaGempa = [...(data.indonesia || []), ...(data.dunia || [])];
       }
-    } catch (e) {
-      console.error('Gagal membaca seismo.json:', e);
+    } catch (e) {}
+
+    // 2. Cadangan langsung ke BMKG jika seismo.json kosong/belum ter-upload ke surge.sh
+    if (semuaGempa.length === 0) {
+      try {
+        const [r1, r2] = await Promise.all([
+          fetch('https://bmkg.go.id'),
+          fetch('https://bmkg.go.id')
+        ]);
+        const d1 = await r1.json();
+        const d2 = await r2.json();
+        const gabung = [...(d1.Infogempa.gempa || []), ...(d2.Infogempa.gempa || [])];
+        semuaGempa = gabung.map(g => {
+          const ai = analisisOtomatis(g.Magnitude, g.Kedalaman, g.Wilayah, g.Potensi || '');
+          return {
+            sumber: 'BMKG',
+            waktu: `${g.Tanggal} ${g.Jam}`,
+            mag: parseFloat(g.Magnitude),
+            kedalaman: g.Kedalaman,
+            wilayah: g.Wilayah,
+            jarak_sukabumi_km: '-',
+            status_ai: ai.status,
+            himbauan_ai: ai.pesan,
+            is_tsunami: ai.isTsunami
+          };
+        });
+      } catch (err) {
+        document.getElementById('box-himbauan-ai').textContent = 'Gagal memuat data seismik. Periksa koneksi internet.';
+        return;
+      }
+    }
+
+    if (semuaGempa.length === 0) return;
+
+    // PERBAIKAN PENTING: Ambil urutan pertama [0]
+    const terbaru = semuaGempa[0];
+    const idUnik = `${terbaru.waktu}_${terbaru.mag}_${terbaru.wilayah}`;
+
+    const boxHimbauan = document.getElementById('box-himbauan-ai');
+    boxHimbauan.style.borderLeftColor = terbaru.is_tsunami ? '#ef4444' : '#ffaa00';
+    boxHimbauan.style.background = terbaru.is_tsunami ? 'rgba(239,68,68,0.2)' : 'rgba(255,170,0,0.1)';
+    boxHimbauan.innerHTML = `
+      <strong style="color:#fff;">[${terbaru.status_ai || 'INFO GEMPA'}] M ${terbaru.mag} — ${terbaru.wilayah}</strong><br/>
+      <span style="color:#a0efff;">Waktu: ${terbaru.waktu} • Kedalaman: ${terbaru.kedalaman}</span><br/>
+      <div style="margin-top:5px; color:#e0f7fa;">🤖 ${terbaru.himbauan_ai || ''}</div>
+    `;
+
+    const listEl = document.getElementById('daftar-lokasi-gempa');
+    listEl.innerHTML = semuaGempa.slice(0, 15).map(g => `
+      <div style="padding:6px 0; border-bottom:1px solid rgba(0,255,255,0.15); display:flex; justify-content:space-between; gap:8px;">
+        <div>
+          <strong style="color:#fff;">${g.wilayah}</strong> <span style="color:#00ffff;">[${g.sumber}]</span><br/>
+          <span style="color:#94a3b8;">${g.waktu} • Kedalaman: ${g.kedalaman}</span><br/>
+          <span style="color:#fbbf24;">${g.himbauan_ai || ''}</span>
+        </div>
+        <div style="font-weight:bold; color:${g.mag >= 5 ? '#ef4444' : '#10b981'}; white-space:nowrap;">
+          M ${g.mag}
+        </div>
+      </div>
+    `).join('');
+
+    if (idGempaTerakhir !== idUnik) {
+      idGempaTerakhir = idUnik;
+      localStorage.setItem('last_seismo_id', idUnik);
+      bunyikanSirine(terbaru.is_tsunami);
+      setTimeout(() => {
+        bicaraAI(`Peringatan gempa baru dari ${terbaru.sumber}. ${terbaru.himbauan_ai}`);
+      }, terbaru.is_tsunami ? 3300 : 1600);
     }
   }
 
   cekSeismoJson();
   setInterval(cekSeismoJson, 20000);
 </script>
+
+      
 
 <!-- PANTAUAN LOKASI & PETA DUNIA NYATA ISS NASA -->
 <div id="iss-nasa-box" style="background:#040d17;border:1px solid #00d4ff;border-radius:12px;padding:12px;margin:14px 0;box-shadow:0 0 20px rgba(0,212,255,0.25);">
