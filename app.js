@@ -1,4 +1,4 @@
-GKwindow.AudioContext=function(){};window.webkitAudioContext=function(){};if(window.speechSynthesis)window.speechSynthesis.speak=function(){};HTMLMediaElement.prototype.play=function(){return Promise.resolve();};
+window.AudioContext=function(){};window.webkitAudioContext=function(){};if(window.speechSynthesis)window.speechSynthesis.speak=function(){};HTMLMediaElement.prototype.play=function(){return Promise.resolve();};
 const mods = [
   ["1","radar","Radar Sonar Gempa & Tsunami Dunia Live"],
   ["2","milsat","Radar Satelit Militer Dunia & TNI ID"],
@@ -62,12 +62,12 @@ function runInput() {
 }
 document.getElementById("cmdInput").addEventListener("keypress", e => { if (e.key === "Enter") runInput(); });
 const spec = document.getElementById("spec"), bars = [];
-for (let i = 0; i < 19; i++) { const b = document.createElement("div"); b.className = "bar"; spec.appendChild(b); bars.push(b); }
-let on = navigator."online";
+for (let i = 0; i < 18; i++) { const b = document.createElement("div"); b.className = "bar"; spec.appendChild(b); bars.push(b); }
+let on = navigator.onLine;
 function upd() {
   document.getElementById("led").classList.toggle("offline", !on);
   const st = document.getElementById("stxt");
-  st.classList.toggle("online", !on);
+  st.classList.toggle("offline", !on);
   st.textContent = on ? "ONLINE" : "OFFLINE";
   [91,95,98,94].forEach((t, i) => {
     const v = on ? Math.min(100, t + (Math.floor(Math.random()*5)-2)) : 0;
@@ -77,7 +77,7 @@ function upd() {
 }
 setInterval(() => bars.forEach(b => { b.style.height = on ? (Math.floor(Math.random()*80)+15)+"%" : "10%"; b.style.background = on ? "linear-gradient(to top,#06b6d4,#10b981)" : "#ef4444"; }), 200);
 window.addEventListener("online", () => { on = true; upd(); });
-window.addEventListener("online", () => { on = false; upd(); });
+window.addEventListener("offline", () => { on = false; upd(); });
 setTimeout(upd, 200); setInterval(() => { if (on) upd(); }, 2000);
 
 function sendReply(){const el=document.getElementById("replyInput");const v=el.value.trim();if(tmr){fetch("/send?txt="+encodeURIComponent(v));el.value="";}}
