@@ -81,17 +81,26 @@
   <div id="daftar-lokasi-gempa" style="max-height:220px; overflow-y:auto; font-size:0.78rem;"></div>
 </div>
 
-      <script>
+<script>
 let suaraAktif = false;
 let idTerakhir = localStorage.getItem('last_seismo_id') || '';
+let dataTeratasSaatIni = null;
 
 document.getElementById('btn-audio-toggle').onclick = () => {
   suaraAktif = true;
   const b = document.getElementById('btn-audio-toggle');
-  b.textContent = '✅ SUARA AKTIF';
+  b.textContent = '🔊 SUARA AKTIF (TES ULANG)';
   b.style.background = '#10b981';
-  bicaraAI('Sistem peringatan audio gempa bumi dan tsunami berbasis A I telah diaktifkan.');
-  bacaDariIframe();
+
+  // Langsung bunyikan sirine & bacakan gempa teratas saat tombol ditekan
+  if (dataTeratasSaatIni) {
+    bunyiSirine(dataTeratasSaatIni.ai.tsu);
+    setTimeout(() => {
+      bicaraAI(`Sistem aktif. Laporan gempa terkini magnitudo ${dataTeratasSaatIni.mag}. ${dataTeratasSaatIni.info.split('\n').at(0)}. ${dataTeratasSaatIni.ai.msg}`);
+    }, 1600);
+  } else {
+    bicaraAI('Sistem peringatan audio gempa bumi dan tsunami aktif.');
+  }
 };
 
 function bunyiSirine(tsunami) {
@@ -109,7 +118,7 @@ function bunyiSirine(tsunami) {
     osc.frequency.linearRampToValueAtTime(1100, t + 2.0);
     osc.frequency.linearRampToValueAtTime(550, t + 3.0);
   }
-  gain.gain.setValueAtTime(0.25, t);
+  gain.gain.setValueAtTime(0.3, t);
   gain.gain.exponentialRampToValueAtTime(0.01, t + dur);
   osc.connect(gain);
   gain.connect(ctx.destination);
@@ -122,6 +131,7 @@ function bicaraAI(teks) {
   window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(teks);
   u.lang = 'id-ID';
+  u.rate = 1.0;
   window.speechSynthesis.speak(u);
 }
 
@@ -145,10 +155,7 @@ function bacaDariIframe() {
       return /M\s*\d+(\.\d+)?/i.test(txt) && txt.includes('km');
     });
 
-    if (barisTabel.length === 0) {
-      document.getElementById('box-himbauan-ai').textContent = 'Menunggu tabel seismograf selesai memuat data...';
-      return;
-    }
+    if (barisTabel.length === 0) return;
 
     const daftar = barisTabel.map(tr => {
       const cols = Array.from(tr.querySelectorAll('td')).map(td => td.innerText.trim());
@@ -160,6 +167,7 @@ function bacaDariIframe() {
     });
 
     const top = daftar.at(0);
+    dataTeratasSaatIni = top;
     const uid = `${top.mag}_${top.info.slice(0, 40)}`;
 
     const box = document.getElementById('box-himbauan-ai');
@@ -177,20 +185,20 @@ function bacaDariIframe() {
       </div>
     `).join('');
 
-    if (idTerakhir !== uid) {
+    // Otomatis berbunyi setiap kali ada gempa BARU masuk (kecil maupun besar)
+    if (suaraAktif && idTerakhir !== uid) {
       idTerakhir = uid;
       localStorage.setItem('last_seismo_id', uid);
       bunyiSirine(top.ai.tsu);
-      setTimeout(() => bicaraAI(`Peringatan gempa bumi magnitudo ${top.mag}. ${top.info.split('\n').at(0)}. ${top.ai.msg}`), top.ai.tsu ? 3300 : 1600);
+      setTimeout(() => bicaraAI(`Peringatan gempa baru magnitudo ${top.mag}. ${top.info.split('\n').at(0)}. ${top.ai.msg}`), top.ai.tsu ? 3300 : 1600);
     }
-  } catch (e) {
-    document.getElementById('box-himbauan-ai').textContent = 'Menyelaraskan sensor lokal...';
-  }
+  } catch (e) {}
 }
 
 setInterval(bacaDariIframe, 3000);
 </script>
 
+      
       
       <!-- PANTAUAN LOKASI & PETA DUNIA NYATA ISS NASA -->
 <div id="iss-nasa-box" style="background:#040d17;border:1px solid #00d4ff;border-radius:12px;padding:12px;margin:14px 0;box-shadow:0 0 20px rgba(0,212,255,0.25);">
