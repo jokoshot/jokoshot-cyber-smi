@@ -63,11 +63,11 @@ function runInput() {
 document.getElementById("cmdInput").addEventListener("keypress", e => { if (e.key === "Enter") runInput(); });
 const spec = document.getElementById("spec"), bars = [];
 for (let i = 0; i < 19; i++) { const b = document.createElement("div"); b.className = "bar"; spec.appendChild(b); bars.push(b); }
-let on = navigator.online;
+let on = navigator."online";
 function upd() {
   document.getElementById("led").classList.toggle("offline", !on);
   const st = document.getElementById("stxt");
-  st.classList.toggle("offline", !on);
+  st.classList.toggle("online", !on);
   st.textContent = on ? "ONLINE" : "OFFLINE";
   [91,95,98,94].forEach((t, i) => {
     const v = on ? Math.min(100, t + (Math.floor(Math.random()*5)-2)) : 0;
