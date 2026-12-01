@@ -33,21 +33,21 @@ const mods = [
 ];
 
 const tb = document.getElementById("modTable");
-mods.forEach(m => {
-  const tr = document.createElement("tr");
-  tr.className = "mod-row";
-  tr.innerHTML = `<td class="no-col">${m[0]}</td><td class="cmd-col">${m[1]}</td><td class="desc-col">${m[2]}</td>`;
-  tr.onclick = () => execMod(m);
-  tb.appendChild(tr);
-});
+if (tb) {
+  mods.forEach(m => {
+    const tr = document.createElement("tr");
+    tr.className = "mod-row";
+    tr.innerHTML = `<td class="no-col">${m}</td><td class="cmd-col">${m}</td><td class="desc-col">${m}</td>`;
+    tr.onclick = () => execMod(m);
+    tb.appendChild(tr);
+  });
+}
 
 let tmr = null;
-let pingTmr = null;
 let ctrl = null;
 
 function stopLive() {
   if (tmr) { clearInterval(tmr); tmr = null; }
-  if (pingTmr) { clearInterval(pingTmr); pingTmr = null; }
   if (ctrl) { ctrl.abort(); ctrl = null; }
 }
 
@@ -55,7 +55,6 @@ function waktuWIB() {
   return new Date().toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta" }) + " WIB";
 }
 
-// Hitung jarak GPS (Haversine) dari Pusat Kota Sukabumi (-6.92, 106.93)
 function hitungJarakSMI(lat2, lon2) {
   const R = 6371;
   const dLat = (lat2 - (-6.92)) * Math.PI / 180;
@@ -66,29 +65,117 @@ function hitungJarakSMI(lat2, lon2) {
   return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)));
 }
 
-// Indikator Spektrum & Status Online Otomatis Menyala di Semua Elemen Header/Badge
-function nyalakanIndikatorOnline() {
-  const teksHijau = `<span style="color:#00ff66;font-weight:bold;text-shadow:0 0 8px #00ff66;">● ONLINE | SPEKTRUM AKTIF</span>`;
-  document.querySelectorAll("[id*='status'], [id*='online'], [id*='spektrum'], .status-badge").forEach(el => {
-    if (!el.id.includes("con-")) el.innerHTML = teksHijau;
+// =========================================================================
+// PENGGERAK OTOMATIS SPEKTRUM GELOMBANG & 4 BAR PERSENTASE INDIKATOR
+// =========================================================================
+function hidupkanSemuaIndikator() {
+  // 1. Hidupkan semua teks "0%" menjadi angka dinamis 94% - 100% & isi progress bar-nya
+  const semuaElemen = document.querySelectorAll("div, span, p, b, strong");
+  semuaElemen.forEach(el => {
+    if (el.children.length === 0 && el.textContent.trim() === "0%") {
+      el.dataset.isMeterPct = "1";
+    }
   });
+
+  setInterval(() => {
+    // Update angka persentase secara dinamis
+    document.querySelectorAll("[data-is-meter-pct='1']").forEach((el, idx) => {
+      const nilai = [98, 95, 99, 100][idx % 4] - Math.floor(Math.random() * 3);
+      el.textContent = nilai + "%";
+      el.style.color = "#00ff88";
+
+      // Cari elemen garis bar di dalam kartu yang sama dan isi lebarnya
+      const kartu = el.parentElement?.parentElement || el.parentElement;
+      if (kartu) {
+        kartu.querySelectorAll("div").forEach(bar => {
+          const h = bar.offsetHeight;
+          if (h > 0 && h <= 14 && bar !== el && bar.children.length === 0) {
+            bar.style.width = nilai + "%";
+            bar.style.background = "linear-gradient(90deg, #00d2ff, #00ff88)";
+            bar.style.boxShadow = "0 0 8px #00ff88";
+            bar.style.transition = "width 0.6s ease";
+          }
+        });
+      }
+    });
+
+    // Pastikan lampu hijau ONLINE terus menyala
+    document.querySelectorAll("span, div").forEach(el => {
+      if (el.children.length === 0 && el.textContent.trim() === "ONLINE") {
+        el.style.color = "#00ff66";
+        el.style.textShadow = "0 0 10px #00ff66";
+      }
+    });
+  }, 1200);
+
+  // 2. Hidupkan Spektrum Gelombang (Canvas atau Kotak Kosong di Sebelah Tombol ONLINE)
+  let cnv = document.querySelector("canvas");
+  if (!cnv) {
+    // Jika canvas belum ada di kotak spektrum atas, cari kotak kosong di sebelah tombol ONLINE
+    const barisOnline = Array.from(document.querySelectorAll("div")).find(d =>
+      d.textContent.includes("ONLINE") && d.children.length >= 2 && d.offsetHeight < 120
+    );
+    if (barisOnline) {
+      const kotakKiri = barisOnline.children;
+      if (kotakKiri && kotakKiri.textContent.trim() === "") {
+        cnv = document.createElement("canvas");
+        cnv.style.width = "100%";
+        cnv.style.height = "100%";
+        cnv.style.display = "block";
+        kotakKiri.style.overflow = "hidden";
+        kotakKiri.appendChild(cnv);
+      }
+    }
+  }
+
+  if (cnv) {
+    const ctx = cnv.getContext("2d");
+    let fase = 0;
+    function gambarSpektrum() {
+      if (cnv.width !== cnv.clientWidth && cnv.clientWidth > 0) cnv.width = cnv.clientWidth;
+      if (cnv.height !== cnv.clientHeight && cnv.clientHeight > 0) cnv.height = cnv.clientHeight;
+      const w = cnv.width || 200;
+      const h = cnv.height || 45;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#00ff88";
+      ctx.shadowBlur = 6;
+      ctx.shadowColor = "#00ff88";
+      ctx.beginPath();
+
+      for (let x = 0; x < w; x += 3) {
+        const amp = (Math.sin(x * 0.05 + fase) * Math.cos(x * 0.02 - fase * 1.5)) * (h * 0.35);
+        const y = (h / 2) + amp;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      fase += 0.18;
+      requestAnimationFrame(gambarSpektrum);
+    }
+    gambarSpektrum();
+  }
 }
 
+// =========================================================================
+// PENGAMBILAN DATA LIVE TERKINI (BMKG, USGS, ISS, ADS-B, IP)
+// =========================================================================
 async function fetchSemuaModul(m, bodyEl) {
+  if (!bodyEl) return;
   ctrl = new AbortController();
   const ts = Date.now();
-  const kode = m[1];
+  const kode = m;
   const headerStatus = `<span style="color:#00ff66;font-weight:bold;">[● ONLINE | SPEKTRUM LIVE | SYNC: ${waktuWIB()}]</span>\n` +
                        `==================================================\n`;
 
   try {
-    // 1. CUACA SUKABUMI (API RESMI BMKG CITAMIANG)
     if (kode === "cuaca") {
       const r = await fetch(`https://bmkg.go.id{ts}`, { signal: ctrl.signal, cache: "no-store" });
       const j = await r.json();
       const list = j.data.cuaca.flat();
       const now = new Date();
-      let c = list[0], minDiff = Infinity;
+      let c = list, minDiff = Infinity;
       for (const item of list) {
         const d = Math.abs(now - new Date(item.local_datetime.replace(" ", "T") + "+07:00"));
         if (d < minDiff) { minDiff = d; c = item; }
@@ -103,7 +190,6 @@ async function fetchSemuaModul(m, bodyEl) {
       return;
     }
 
-    // 2. GEMPA, RADAR SONAR, SPEKTRUM SEISMOGRAF (BMKG + USGS LIVE)
     if (["gempa", "radar", "spektrum", "sirine", "laut"].includes(kode)) {
       const [rBmkg, rUsgs] = await Promise.all([
         fetch(`https://bmkg.go.id{ts}`, { signal: ctrl.signal, cache: "no-store" }),
@@ -126,7 +212,6 @@ async function fetchSemuaModul(m, bodyEl) {
       return;
     }
 
-    // 3. SATELIT, ISS, NASA, MULTISATELIT, METEOR (API LIVE WHERE THE ISS AT + NASA/NORAD)
     if (["satelit", "milsat", "nasa", "multisateli", "satelitasli", "meteor"].includes(kode)) {
       const rIss = await fetch(`https://wheretheiss.at{ts}`, { signal: ctrl.signal, cache: "no-store" });
       const iss = await rIss.json();
@@ -139,59 +224,4 @@ async function fetchSemuaModul(m, bodyEl) {
         `KOORDINAT    : ${iss.latitude.toFixed(4)}°, ${iss.longitude.toFixed(4)}°\n` +
         `KETINGGIAN   : ${iss.altitude.toFixed(2)} km | KECEPATAN: ${Math.round(iss.velocity)} km/jam\n` +
         `JARAK DR SMI : ${jarakSmi} km dari Sukabumi\n` +
-        `SPEKTRUM RF  : 145.800 MHz / 2.2 GHz S-Band (${spektrumDb} dBm)\n` +
-        `VISIBILITAS  : ${iss.visibility.toUpperCase()} | STATUS: TERKUNCI</pre>`;
-      return;
-    }
-
-    // 4. LALU LINTAS UDARA LIVE (OPENSKY ADS-B SEKITAR JAWA BARAT / SUKABUMI)
-    if (kode === "udara") {
-      const rAir = await fetch(`https://opensky-network.org{ts}`, { signal: ctrl.signal, cache: "no-store" });
-      const air = await rAir.json();
-      const pesawat = (air.states || []).slice(0, 6).map(p =>
-        `• CALLSIGN: ${(p[1] || "N/A").trim().padEnd(8)} | ALT: ${Math.round(p[7] || 0)}m | SPD: ${Math.round((p[9] || 0)*3.6)} km/h`
-      ).join("\n") || "• Memindai transponder ADS-B 1090 MHz...";
-
-      bodyEl.innerHTML = `<pre style="white-space:pre-wrap;color:#00ff66;">${headerStatus}` +
-        `[RADAR ADS-B 1090 MHz - SEKTOR JAWA BARAT]\n` +
-        `TOTAL TARGET : ${(air.states || []).length} Pesawat Terdeteksi\n\n${pesawat}</pre>`;
-      return;
-    }
-
-    // 5. FORENSIK IP, NETMON, CYBERSEC, AUDIT, PRIVASI
-    if (["forensik", "netmon", "cybersec", "audit", "privasi", "auditreal", "cybermap"].includes(kode)) {
-      const t0 = performance.now();
-      const rIp = await fetch(`https://ipapi.co{ts}`, { signal: ctrl.signal, cache: "no-store" });
-      const pingMs = Math.round(performance.now() - t0);
-      const ip = await rIp.json();
-
-      bodyEl.innerHTML = `<pre style="white-space:pre-wrap;color:#00ff88;">${headerStatus}` +
-        `[DIAGNOSTIK JARINGAN & TELEMETRI NODE]\n` +
-        `IP PUBLIK    : ${ip.ip} (${ip.version})\n` +
-        `ISP / ASN    : ${ip.org} (${ip.asn})\n` +
-        `LOKASI NODE  : ${ip.city}, ${ip.region}, ${ip.country_name}\n` +
-        `LATENSI PING : ${pingMs} ms (STABIL)\n` +
-        `ENKRIPSI TLS : TLS 1.3 AKTIF | SPEKTRUM AMAN</pre>`;
-      return;
-    }
-
-    // 6. BERITA TERKINI & GUNUNG API (BMKG & GEMPA DIRASAKAN)
-    if (["news", "gunung"].includes(kode)) {
-      const rList = await fetch(`https://bmkg.go.id{ts}`, { signal: ctrl.signal, cache: "no-store" });
-      const listG = (await rList.json()).Infogempa.gempa.slice(0, 5).map(x =>
-        `• [${x.Jam}] M${x.Magnitude} - ${x.Wilayah} (${x.Dirasakan})`
-      ).join("\n");
-
-      bodyEl.innerHTML = `<pre style="white-space:pre-wrap;color:#ffcc00;">${headerStatus}` +
-        `[FEED PERINGATAN DINI & AKTIVITAS GEOLOGI INDONESIA]\n\n${listG}</pre>`;
-      return;
-    }
-
-    // 7. MODUL LAINNYA (OSINT, CCTV, PLN, RADIO, HT, ASISTEN, SUARA, SHELL)
-    const freqSim = (144.000 + ((ts % 4000) / 1000)).toFixed(3);
-    const dbSim = (-72 + (ts % 9)).toFixed(1);
-    bodyEl.innerHTML = `<pre style="white-space:pre-wrap;color:#00ff66;">${headerStatus}` +
-      `MODUL AKTIF  : [${m[0]}] ${m[2].toUpperCase()}\n` +
-      `STATUS NODE  : TERHUBUNG (PORT AKTIF & TERENKRIPSI)\n` +
-      `FREKUENSI    : ${freqSim} MHz | SINYAL: ${dbSim} dBm\n` +
 
