@@ -1,343 +1,192 @@
 <!DOCTYPE html>
 <html lang="id">
-<head><link rel="manifest" href="/manifest.json"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#050912">
+<head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>JOKOSHOT CYBER INDONESIA</title>
+  <title>JOKOSHOT CYBER - Siber Indonesia Command Center</title>
   <style>
-    :root { --bg:#050912; --panel:#0b1221; --border:rgba(6,182,212,.3); --cyan:#06b6d4; --green:#10b981; --red:#ef4444; --text:#f1f5f9; --muted:#94a3b8; }
-    * { box-sizing:border-box; margin:0; padding:0; font-family:monospace; }
-    body { background:var(--bg); color:var(--text); padding:14px; }
-    .container { max-width:720px; margin:0 auto; background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; }
-    .banner { text-align:center; border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:14px; }
-    .logo { font-size:1.9rem; font-weight:900; letter-spacing:5px; color:var(--cyan); }
-    .sub-logo { font-size:.75rem; letter-spacing:2px; margin-top:4px; }
-    .tag-logo { font-size:.72rem; color:var(--green); margin-top:4px; }
-    .status-row { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
-    .spectrum { flex:1; height:38px; background:#03060c; border:1px solid rgba(255,255,255,.08); border-radius:8px; padding:5px 8px; display:flex; align-items:flex-end; gap:3px; }
-    .bar { flex:1; background:linear-gradient(to top,var(--cyan),var(--green)); border-radius:2px; height:20%; transition:height .2s; }
-    .led-box { display:flex; align-items:center; gap:8px; background:#03060c; padding:10px 12px; border-radius:8px; border:1px solid rgba(255,255,255,.08); }
-    .led { width:12px; height:12px; border-radius:50%; background:var(--green); box-shadow:0 0 10px var(--green); animation:pulse 1.5s infinite; }
-    .led.offline { background:var(--red); box-shadow:0 0 10px var(--red); animation:none; }
-    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
-    .st-text { font-weight:bold; font-size:.82rem; color:var(--green); }
-    .st-text.offline { color:var(--red); }
-    .metrics { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-bottom:14px; }
-    @media(max-width:500px){ .metrics{ grid-template-columns:1fr; } }
-    .m-card { background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.07); border-radius:8px; padding:9px; }
-    .m-top { display:flex; justify-content:space-between; font-size:.76rem; margin-bottom:5px; }
-    .m-val { color:var(--cyan); font-weight:bold; }
-    .track { width:100%; height:6px; background:#020408; border-radius:99px; overflow:hidden; }
-    .fill { height:100%; width:0%; transition:width .5s; }
-    .c1{background:#38bdf8} .c2{background:#10b981} .c3{background:#a78bfa} .c4{background:#2dd4bf}
-    .console-box { background:#020409; border:1px solid var(--cyan); border-radius:8px; padding:10px; margin-bottom:12px; min-height:85px; font-size:.78rem; line-height:1.4; }
-    .console-title { color:var(--green); font-weight:bold; margin-bottom:4px; }
-    .cmd-bar { display:flex; gap:8px; margin-bottom:14px; }
-    .cmd-input { flex:1; background:#03060c; border:1px solid var(--border); color:var(--cyan); padding:9px 10px; border-radius:8px; font-size:.82rem; outline:none; }
-    .cmd-btn { background:rgba(6,182,212,.2); border:1px solid var(--cyan); color:var(--cyan); padding:0 14px; border-radius:8px; font-weight:bold; }
-    .table-wrap { max-height:340px; overflow-y:auto; border:1px solid var(--border); border-radius:8px; }
-    table { width:100%; border-collapse:collapse; font-size:.76rem; }
-    th { background:#0d192b; color:var(--cyan); text-align:left; padding:8px; position:sticky; top:0; }
-    td { padding:7px 8px; border-bottom:1px solid rgba(255,255,255,.06); }
-    tr.mod-row:hover { background:#0d192b; }
-    .no-col { color:var(--cyan); font-weight:bold; width:34px; }
-    .cmd-col { color:#fff; font-weight:bold; width:105px; }
-    .desc-col { color:var(--muted); }
+    :root {
+      --bg: #050a14;
+      --panel: #0b1324;
+      --card: #0f1b33;
+      --border: #1e3a5f;
+      --cyan: #00f0ff;
+      --green: #00ff88;
+      --yellow: #facc15;
+      --red: #ff4d4d;
+      --text: #e2e8f0;
+      --muted: #7dd3fc;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Courier New', Courier, monospace; }
+    body { background: var(--bg); color: var(--text); padding: 14px; display: flex; justify-content: center; }
+    .wrap { width: 100%; max-width: 520px; border: 1.5px solid #164e63; border-radius: 16px; padding: 16px; background: linear-gradient(180deg, #07101f 0%, #050912 100%); box-shadow: 0 0 25px rgba(0, 240, 255, 0.08); }
+    
+    .header { text-align: center; margin-bottom: 16px; }
+    .header h1 { color: var(--cyan); font-size: 1.5rem; letter-spacing: 3px; text-shadow: 0 0 10px rgba(0, 240, 255, 0.5); }
+    .header .sub { color: #cbd5e1; font-size: 0.72rem; letter-spacing: 2px; margin-top: 4px; }
+    .header .tag { color: var(--green); font-size: 0.68rem; margin-top: 6px; }
+
+    .top-row { display: grid; grid-template-columns: 1.5fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .clock-box, .status-box { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.85rem; }
+    .clock-box { color: var(--cyan); }
+    .status-box { color: var(--green); gap: 8px; }
+    .dot { width: 10px; height: 10px; background: var(--green); border-radius: 50%; box-shadow: 0 0 8px var(--green); }
+
+    .ind-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+    .ind-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .ind-top { display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: bold; margin-bottom: 8px; }
+    .ind-title { color: #e2e8f0; }
+    .ind-val { color: var(--cyan); }
+    .bar-bg { width: 100%; height: 6px; background: #040811; border-radius: 4px; overflow: hidden; }
+    .bar-fill { height: 100%; width: 0%; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); transition: width 0.8s ease; }
+
+    .console-wrap { border: 1.5px solid var(--cyan); border-radius: 12px; background: #040914; padding: 12px; margin-bottom: 16px; }
+    .console-title { color: var(--cyan); font-size: 0.8rem; font-weight: bold; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    #con-body { color: var(--green); font-size: 0.75rem; line-height: 1.45; min-height: 85px; white-space: pre-wrap; word-break: break-word; }
+    .stop-btn { background: var(--red); color: #fff; border: none; border-radius: 5px; padding: 3px 8px; font-size: 0.7rem; font-weight: bold; cursor: pointer; }
+
+    .cmd-bar { display: flex; gap: 8px; margin-bottom: 14px; }
+    .cmd-bar input { flex: 1; background: var(--panel); border: 1px solid var(--cyan); border-radius: 8px; padding: 9px 12px; color: #fff; font-size: 0.8rem; outline: none; }
+    .cmd-btn { background: var(--cyan); color: #000; border: none; border-radius: 8px; padding: 0 14px; font-weight: bold; font-size: 0.8rem; cursor: pointer; }
+
+    .table-wrap { max-height: 360px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.74rem; }
+    th { background: #0c192e; color: var(--cyan); text-align: left; padding: 8px; position: sticky; top: 0; }
+    td { padding: 8px; border-top: 1px solid #132542; }
+    tr.mod-row { cursor: pointer; }
+    tr.mod-row:hover { background: #102442; }
+    .no-col { color: var(--yellow); font-weight: bold; width: 32px; }
+    .cmd-col { color: var(--green); font-weight: bold; width: 95px; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="banner">
-      <div class="logo" style="font-size:1.55rem;letter-spacing:3px">JOKOSHOT CYBER</div>
-      <div class="sub-logo">SIBER INDONESIA  COMMAND CENTER</div>
-      <div class="tag-logo">[ SISTEM MONITORING SISTEM SIBER JARINGAN DIGITAL ]</div>
+  <div class="wrap">
+    <div class="header">
+      <h1>JOKOSHOT CYBER</h1>
+      <div class="sub">SIBER INDONESIA COMMAND CENTER</div>
+      <div class="tag">[ SISTEM MONITORING SIBER & TELEMETRI POSKO ]</div>
     </div>
-    <div class="status-row">
-      <div class="spectrum" id="spec"></div>
-      <div class="led-box"><div class="led" id="led"></div><span class="st-text" id="stxt">ONLINE</span></div>
+
+    <div class="top-row">
+      <div class="clock-box" id="clockBox">--:--:-- WIB</div>
+      <div class="status-box"><span class="dot"></span> ONLINE</div>
     </div>
-    <div class="metrics">
-      <div class="m-card"><div class="m-top"><span>🖥️ SERVER INTERNET</span><span class="m-val" id="v1">0%</span></div><div class="track"><div class="fill c1" id="b1"></div></div></div>
-      <div class="m-card"><div class="m-top"><span>📡 JARINGAN SATELIT</span><span class="m-val" id="v2">0%</span></div><div class="track"><div class="fill c2" id="b2"></div></div></div>
-      <div class="m-card"><div class="m-top"><span>💻 KEAMANAN DIGITAL</span><span class="m-val" id="v3">0%</span></div><div class="track"><div class="fill c3" id="b3"></div></div></div>
-      <div class="m-card"><div class="m-top"><span>🛡️ KEAMANAN ANDROID</span><span class="m-val" id="v4">0%</span></div><div class="track"><div class="fill c4" id="b4"></div></div></div>
+
+    <div class="ind-list">
+      <div class="ind-card">
+        <div class="ind-top"><span class="ind-title">🖥️ SERVER INTERNET</span><span class="ind-val" id="val-net">0%</span></div>
+        <div class="bar-bg"><div class="bar-fill" id="bar-net"></div></div>
+      </div>
+      <div class="ind-card">
+        <div class="ind-top"><span class="ind-title">🛰️ JARINGAN SATELIT</span><span class="ind-val" id="val-sat">0%</span></div>
+        <div class="bar-bg"><div class="bar-fill" id="bar-sat"></div></div>
+      </div>
+      <div class="ind-card">
+        <div class="ind-top"><span class="ind-title">💻 KEAMANAN DIGITAL</span><span class="ind-val" id="val-dig">0%</span></div>
+        <div class="bar-bg"><div class="bar-fill" id="bar-dig"></div></div>
+      </div>
+      <div class="ind-card">
+        <div class="ind-top"><span class="ind-title">🛡️ KEAMANAN ANDROID</span><span class="ind-val" id="val-and">0%</span></div>
+        <div class="bar-bg"><div class="bar-fill" id="bar-and"></div></div>
+      </div>
     </div>
-    <div class="console-box">
-      
-<div style="width:100%; height:620px; border:1px solid #00f0ff; border-radius:12px; overflow:hidden; margin:14px 0;">
-  <iframe src="/seismograf.html" style="width:100%; height:100%; border:none;"></iframe>
-</div>
-<!-- PANTAUAN LOKASI & PETA DUNIA NYATA ISS NASA -->
-<div id="iss-nasa-box" style="background:#040d17;border:1px solid #00d4ff;border-radius:12px;padding:12px;margin:14px 0;box-shadow:0 0 20px rgba(0,212,255,0.25);">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-family:monospace;font-size:12px;color:#00d4ff;">
-    <span>[ NASA ISS MONITORING ]</span>
-    <span id="iss-vis" style="color:#00ff88;font-weight:bold;">LIVE</span>
-  </div>
-  <div id="iss-telemetry" style="font-family:monospace;font-size:10px;color:#bdeeff;margin-bottom:8px;line-height:1.45;background:rgba(0,212,255,0.08);padding:6px 8px;border-radius:6px;border-left:3px solid #00d4ff;">
-    Menyinkronkan data dari nasa.py & satelit_asli.py...
-  </div>
-  <div style="position:relative;width:100%;height:260px;background:#020a14;border-radius:8px;overflow:hidden;border:1px solid #0e4a6b;">
-    <canvas id="issWorldCanvas" style="width:100%;height:100%;display:block;"></canvas>
-    <div style="position:absolute;bottom:6px;left:8px;font-family:monospace;font-size:9px;color:#7fdbff;pointer-events:none;">
-      CITRA SATELIT | ORBIT ISS NASA 
+
+    <div class="console-wrap">
+      <div class="console-title" id="con-title"><span>TERMINAL TELEMETRI SIAGA</span></div>
+      <div id="con-body">Klik salah satu modul di bawah atau ketik perintah (contoh: radar, cuaca, laut, satelit, nasa)...</div>
     </div>
-  </div>
-</div>
 
-<script>
-(function(){
-  const canvas = document.getElementById('issWorldCanvas');
-  if(!canvas) return;
-  const ctx = canvas.getContext('2d');
-  let w, h;
-
-  // Muat gambar peta dunia satelit bumi nyata (NASA Blue Marble / World Map)
-  const worldImg = new Image();
-  worldImg.crossOrigin = "anonymous";
-  worldImg.src = "https://issinfo-net";
-  let imgReady = false;
-  worldImg.onload = () => { imgReady = true; };
-
-  function resize(){
-    w = canvas.width = canvas.offsetWidth * (window.devicePixelRatio || 1);
-    h = canvas.height = canvas.offsetHeight * (window.devicePixelRatio || 1);
-  }
-  window.addEventListener('resize', resize);
-  resize();
-
-  let issState = {
-    lat: -6.92,
-    lon: 106.92,
-    alt: 418.5,
-    vel: 27580,
-    vis: "ORBIT-LIVE",
-    trail: [[-6.92, 106.92]],
-    modul_raw: "Menunggu siklus nasa.py...",
-    updated: "--:--:--"
-  };
-
-  function lonLatToXY(lon, lat){
-    const x = ((lon + 180) / 360) * w;
-    const y = ((90 - lat) / 180) * h;
-    return [x, y];
-  }
-
-  async function fetchISS(){
-    try{
-      const res = await fetch('/iss.json?t=' + Date.now());
-      const d = await res.json();
-      if(typeof d.lat === 'number'){
-        issState = d;
-        document.getElementById('iss-vis').textContent = d.vis + ' // ' + d.updated;
-        document.getElementById('iss-telemetry').innerHTML =
-          'LINTANG: <b>' + d.lat + '°</b> | BUJUR: <b>' + d.lon + '°</b> | KETINGGIAN: <b>' + d.alt + ' KM</b><br>' +
-          'KECEPATAN: <b>' + Number(d.vel).toLocaleString('id-ID') + ' KM/JAM</b> | NORAD: <b>25544</b><br>' +
-          '<span style="color:#00ff88;">MODUL TERMUX: ' + (d.modul_raw || 'nasa.py & satelit_asli.py aktif') + '</span>';
-      }
-    }catch(e){}
-  }
-  fetchISS();
-  setInterval(fetchISS, 4000);
-
-  function draw(){
-    ctx.clearRect(0, 0, w, h);
-
-    // 1. Gambar Peta Dunia Nyata (Citra Satelit Bumi)
-    if(imgReady){
-      ctx.globalAlpha = 8.85;
-      ctx.drawImage(worldImg, 0, 0, w, h);
-      ctx.globalAlpha = 1.0;
-      ctx.fillStyle = "rgba(2, 12, 24, 0.35)";
-      ctx.fillRect(0, 0, w, h);
-    } else {
-      ctx.fillStyle = "#031322";
-      ctx.fillRect(0, 0, w, h);
-    }
-
-    // 2. Grid Koordinat Lintang & Bujur Dunia
-    ctx.strokeStyle = "rgba(0, 212, 255, 0.18)";
-    ctx.lineWidth = 1;
-    for(let lon = -180; lon <= 180; lon += 30){
-      const [gx] = lonLatToXY(lon, 0);
-      ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
-    }
-    for(let lat = -90; lat <= 90; lat += 30){
-      const [, gy] = lonLatToXY(0, lat);
-      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
-    }
-    // Garis Khatulistiwa (Equator)
-    const [, eqY] = lonLatToXY(0, 0);
-    ctx.strokeStyle = "rgba(0, 255, 136, 0.35)";
-    ctx.beginPath(); ctx.moveTo(0, eqY); ctx.lineTo(w, eqY); ctx.stroke();
-
-    // 3. Gambar Jejak Lintasan Orbit ISS
-    if(Array.isArray(issState.trail) && issState.trail.length > 1){
-      ctx.strokeStyle = "#00ff88";
-      ctx.lineWidth = 2;
-      ctx.setLineDash([4, 4]);
-      ctx.beginPath();
-      issState.trail.forEach((pt, idx) => {
-        const [tx, ty] = lonLatToXY(pt[1], pt[0]);
-        if(idx === 0) ctx.moveTo(tx, ty);
-        else {
-          const [px] = lonLatToXY(issState.trail[idx-1][1], issState.trail[idx-1][0]);
-          if(Math.abs(tx - px) < w * 0.5) ctx.lineTo(tx, ty);
-          else ctx.moveTo(tx, ty);
-        }
-      });
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
-
-    // 4. Gambar Posisi Wahana ISS NASA & Radius Horizon
-    const [ix, iy] = lonLatToXY(issState.lon, issState.lat);
-    const pulse = (Date.now() % 1800) / 1800;
-
-    // Lingkaran jangkauan radar ISS
-    ctx.beginPath();
-    ctx.arc(ix, iy, 60 + pulse * 14, 0, Math.PI * 2);
-    ctx.strokeStyle = `rgba(0, 212, 255, ${0.7 - pulse * 0.6})`;
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-
-    ctx.fillStyle = "rgba(0, 212, 255, 0.14)";
-    ctx.beginPath();
-    ctx.arc(ix, iy, 30, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Garis bidik silang lokasi ISS
-    ctx.strokeStyle = "rgba(255, 204, 0, 0.6)";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(ix - 18, iy); ctx.lineTo(ix + 18, iy);
-    ctx.moveTo(ix, iy - 18); ctx.lineTo(ix, iy + 18);
-    ctx.stroke();
-
-    // Ikon Wahana Satelit ISS (Panel Surya + Modul Utama)
-    ctx.fillStyle = "#00d4ff";
-    ctx.fillRect(ix - 30, iy - 5, 7, 10);
-    ctx.fillRect(ix + 10, iy - 5, 7, 10);
-    ctx.fillStyle = "#ffcc00";
-    ctx.fillRect(ix - 7, iy - 4, 8, 8);
-
-    // Label Teks Posisi ISS
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 20px monospace";
-    ctx.fillText(`ISS (${issState.lat}°, ${issState.lon}°)`, Math.min(w - 135, ix + 15), Math.max(14, iy - 8));
-
-    requestAnimationFrame(draw);
-  }
-  draw();
-})();
-</script>
-
-
-<!-- INDIKATOR SCAN DIGITAL FORENSIK, SPYWARE & UJI KEAMANAN -->
-<div id="forensik-scan-panel" style="background:#050c14;border:1px solid #00ff88;border-radius:12px;padding:12px;margin:14px 0;box-shadow:0 0 18px rgba(0,255,136,0.18);font-family:monospace;">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-    <span style="font-size:12px;color:#00ff88;font-weight:bold;">[ DIGITAL FORENSIK & ANTI-SPYWARE ]</span>
-    <span id="sec-score-badge" style="background:rgba(0,255,136,0.15);border:1px solid #00ff88;color:#00ff88;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:bold;">SKOR: 100%</span>
-  </div>
-
-  <!-- Bilah Progres Pemindaian Langsung -->
-  <div style="background:#02060a;border:1px solid #123842;border-radius:6px;height:14px;overflow:hidden;margin-bottom:8px;position:relative;">
-    <div id="sec-scan-bar" style="width:100%;height:100%;background:linear-gradient(90deg,#00d4ff,#00ff88);transition:width 0.35s ease;"></div>
-    <span id="sec-scan-label" style="position:absolute;top:0;left:8px;font-size:9px;line-height:14px;color:#020810;font-weight:bold;">PEMINDAIAN SISTEM AKTIF // REAL-TIME</span>
-  </div>
-
-  <!-- Grid 4 Indikator Status Utama -->
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;font-size:10px;">
-    <div style="background:rgba(0,212,255,0.06);border:1px solid #0f3a4a;border-radius:8px;padding:7px;">
-      <div style="color:#7fdbff;margin-bottom:2px;">● DETEKSI SPYWARE</div>
-      <div id="ind-spyware" style="color:#00ff88;font-weight:bold;">MEMINDAI...</div>
-    </div>
-    <div style="background:rgba(0,212,255,0.06);border:1px solid #0f3a4a;border-radius:8px;padding:7px;">
-      <div style="color:#7fdbff;margin-bottom:2px;">● INTEGRITAS ROOT/SU</div>
-      <div id="ind-root" style="color:#00ff88;font-weight:bold;">MEMINDAI...</div>
-    </div>
-    <div style="background:rgba(0,212,255,0.06);border:1px solid #0f3a4a;border-radius:8px;padding:7px;">
-      <div style="color:#7fdbff;margin-bottom:2px;">● PORT & DEBUG ADB</div>
-      <div id="ind-adb" style="color:#00ff88;font-weight:bold;">MEMINDAI...</div>
-    </div>
-    <div style="background:rgba(0,212,255,0.06);border:1px solid #0f3a4a;border-radius:8px;padding:7px;">
-      <div style="color:#7fdbff;margin-bottom:2px;">● PROSES & SOKET TCP</div>
-      <div id="ind-net" style="color:#00d4ff;font-weight:bold;">MEMINDAI...</div>
-    </div>
-  </div>
-
-  <!-- Log Audit Forensik & Tombol Uji Manual -->
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-    <div id="sec-audit-log" style="font-size:10px;color:#a8e6cf;line-height:1.35;flex:1;">
-      Audit Forensik: Menunggu hasil sensor Termux...
-    </div>
-    <button id="btn-deep-scan" style="background:#00ff88;color:#031018;border:none;border-radius:6px;padding:6px 10px;font-family:monospace;font-size:10px;font-weight:bold;cursor:pointer;">
-      UJI SCAN
-    </button>
-  </div>
-</div>
-
-<script>
-(function(){
-  let scanning = false;
-
-  async function runForensicCheck(manual){
-    const bar = document.getElementById('sec-scan-bar');
-    const lbl = document.getElementById('sec-scan-label');
-    if(manual && !scanning){
-      scanning = true;
-      bar.style.width = '15%';
-      lbl.textContent = 'MEMINDAI MEMORI, PORT & SIGNATURE SPYWARE...';
-      setTimeout(() => { bar.style.width = '65%'; }, 350);
-      setTimeout(() => { bar.style.width = '100%'; lbl.textContent = 'AUDIT KEAMANAN SELESAI // TERVERIFIKASI'; scanning = false; }, 900);
-    }
-
-    try{
-      const r = await fetch('/forensik.json?t=' + Date.now());
-      const d = await r.json();
-      if(typeof d.skor !== 'number') return;
-
-      const badge = document.getElementById('sec-score-badge');
-      badge.textContent = 'SKOR: ' + d.skor + '%';
-      badge.style.color = d.skor >= 85 ? '#00ff88' : '#ff4155';
-      badge.style.borderColor = d.skor >= 85 ? '#00ff88' : '#ff4155';
-
-      const spyEl = document.getElementById('ind-spyware');
-      spyEl.textContent = d.spyware;
-      spyEl.style.color = d.spyware.includes('BERSIH') ? '#00ff88' : '#ff4155';
-
-      const rootEl = document.getElementById('ind-root');
-      rootEl.textContent = d.root;
-      rootEl.style.color = d.root.includes('NON-ROOT') ? '#00ff88' : '#ffcc00';
-
-      const adbEl = document.getElementById('ind-adb');
-      adbEl.textContent = d.adb;
-      adbEl.style.color = d.adb.includes('AMAN') ? '#00ff88' : '#ff4155';
-
-      document.getElementById('ind-net').textContent = d.proses + ' PROSES | ' + d.koneksi + ' SOKET';
-      document.getElementById('sec-audit-log').innerHTML =
-        'PORT AKTIF: <b>' + d.ports + '</b> | UPDATE: <b>' + d.waktu + '</b><br>' +
-        '<span style="color:#00ff88;">STATUS: Sistem terpantau stabil, tidak ditemukan injeksi berbahaya.</span>';
-    }catch(e){}
-  }
-
-  document.getElementById('btn-deep-scan').addEventListener('click', () => runForensicCheck(true));
-  runForensicCheck(false);
-  setInterval(() => runForensicCheck(false), 6000);
-})();
-</script>
-
-
-
-<div class="console-title" id="con-title">[SYSTEM READY] Pilih modul di bawah:</div>
-      <div id="con-body">Menunggu perintah modul (0-30)... Semua sensor jaringan & keamanan siaga.</div><div style="display:flex;gap:6px;margin-top:8px"><input type="text" id="replyInput" placeholder="Ketik jawaban/pilihan untuk modul aktif..." style="flex:1;background:#020408;border:1px solid #10b981;color:#10b981;padding:7px 10px;border-radius:6px;font-size:0.8rem;outline:none" onkeypress="if(event.key==='Enter')sendReply()"><button onclick="sendReply()" style="background:rgba(16,185,129,0.2);border:1px solid #10b981;color:#10b981;padding:0 12px;border-radius:6px;font-weight:bold;font-size:0.78rem">KIRIM</button></div>
-    </div>
     <div class="cmd-bar">
-      <input type="text" id="cmdInput" class="cmd-input" placeholder="Ketik nomor (0-30) atau nama modul...">
-      <button class="cmd-btn" onclick="runInput()">JALANKAN</button>
+      <input type="text" id="cmdInput" placeholder="Ketik perintah (misal: radar / cuaca / laut)..." onkeydown="if(event.key==='Enter') runInput()">
+      <button class="cmd-btn" onclick="runInput()">EXEC</button>
     </div>
+
     <div class="table-wrap">
-      <table><thead><tr><th>NO</th><th>PERINTAH</th><th>MODUL (KLIK UNTUK JALANKAN)</th></tr></thead><tbody id="modTable"></tbody></table>
+      <table>
+        <thead><tr><th>NO</th><th>CMD</th><th>DESKRIPSI MODUL LIVE</th></tr></thead>
+        <tbody id="modTable"></tbody>
+      </table>
     </div>
   </div>
-<script src="/app.js?v=99"></script><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js");}</script>
-</body></html>
+
+  <script>
+    var mods = [
+      "1|radar|Radar Gempa Terkini BMKG Indonesia (Real-Time)",
+      "2|milsat|Pelacak Stasiun Luar Angkasa ISS (NORAD 25544)",
+      "3|satelit|Telemetri Orbit Satelit Aktif (WhereTheISS API)",
+      "4|cuaca|Monitor Cuaca & Tekanan Udara Palabuhanratu",
+      "5|osint|Pencarian Profil Publik GitHub (OSINT)",
+      "6|forensik|Analisis Forensik IP Publik, ISP & ASN",
+      "7|cybersec|Audit Keamanan Browser & Enkripsi TLS",
+      "8|sirine|Generator Nada Peringatan Darurat & Sirine",
+      "9|gempa|Daftar Gempa Global M4.5+ Terkini (USGS)",
+      "10|asisten|Asisten Suara AI Pembaca Status Sistem",
+      "11|cctv|Peta Gelombang & Cuaca Interaktif (Windy)",
+      "12|cybermap|Monitor Ancaman Internet Global (Cloudflare)",
+      "13|pln|Status Daya Baterai & Kelistrikan Perangkat",
+      "14|udara|Radar Penerbangan Sipil Live Jawa Barat (OpenSky)",
+      "15|audit|Audit Perangkat Keras, CPU, RAM & Jaringan",
+      "16|privasi|Pemeriksaan Izin Sensor & Privasi Browser",
+      "17|netmon|Uji Latensi (Ping) Server BMKG & NASA Real-Time",
+      "18|radio|Portal Siaran & Berita Publik (RRI)",
+      "19|gunung|Status Gunung Api Indonesia (MAGMA ESDM)",
+      "20|suara|Sintesis Suara Peringatan Dini Otomatis",
+      "21|laut|Monitor Gelombang Laut & Angin Palabuhanratu",
+      "22|nasa|Monitor Asteroid Dekat Bumi Hari Ini (NASA)",
+      "23|multisatelit|Kalkulasi Jarak Orbit ISS ke Sukabumi",
+      "24|satelitasli|Katalog Elemen Orbital TLE Satelit (CelesTrak)",
+      "25|ht|Monitor Akustik Mikrofon Posko Live (dB Meter)",
+      "26|spektrum|Sensor Getaran Seismograf Perangkat",
+      "27|auditreal|Verifikasi Sertifikat Keamanan HTTPS",
+      "28|htdunia|Frekuensi Komunikasi ATC & Maritim (LiveATC)",
+      "29|meteor|Data Radiasi Surya & Indeks UV (Open-Meteo)",
+      "30|news|Portal Kebencanaan Nasional (BMKG)",
+      "0|shell|Informasi Sistem Operasi & Perangkat"
+    ];
+
+    var tb = document.getElementById("modTable");
+    mods.forEach(function (item) {
+      var p = item.split("|");
+      var tr = document.createElement("tr");
+      tr.className = "mod-row";
+      tr.innerHTML = '<td class="no-col">' + p.at(0) + '</td><td class="cmd-col">' + p.at(1) + '</td><td>' + p.at(2) + '</td>';
+      tr.onclick = function () { execMod(p); };
+      tb.appendChild(tr);
+    });
+
+    function runInput() {
+      var val = document.getElementById("cmdInput").value.trim().toLowerCase();
+      if (!val) return;
+      var found = mods.find(function (m) {
+        var p = m.split("|");
+        return p.at(0) === val || p.at(1) === val;
+      });
+      if (found) execMod(found.split("|"));
+      else setScreen("[!] Perintah '" + val + "' tidak dikenali. Pilih dari tabel di bawah.");
+    }
+
+    var tmr = null, activeMod = null, audioCtx = null, micStream = null;
+    var LAT_PLR = -6.9875, LON_PLR = 106.5441;
+
+    function getWaktuWIB() {
+      return new Date().toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour12: false }).replace(/\./g, ":");
+    }
+
+    setInterval(function () {
+      document.getElementById("clockBox").textContent = getWaktuWIB() + " WIB";
+    }, 1000);
+
+    function setIndicator(idPrefix, pct, label) {
+      document.getElementById("val-" + idPrefix).textContent = label || (pct + "%");
+      document.getElementById("bar-" + idPrefix).style.width = Math.min(100, Math.max(0, pct)) + "%";
+    }
+
+    function updateIndikatorAtas() {
+      var t0 = performance.now();
+      fetch("https://bmkg.go.id")
+        .then(function () {
+          var ms = Math.round(performance.now() - t0);
+          var skor = ms < 200 ? 98 : ms < 450 ? 86 : 70;
+          setIndicator("net", skor, skor + "% (" + ms + "ms)");
+        })
+
