@@ -3,7 +3,7 @@
 <head><link rel="manifest" href="/manifest.json"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#050912">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>JOKOSHOT CYBER COMMAND CENTER</title>
+  <title>JOKOSHOT CYBER // Command Center</title>
   <style>
     :root { --bg:#050912; --panel:#0b1221; --border:rgba(6,182,212,.3); --cyan:#06b6d4; --green:#10b981; --red:#ef4444; --text:#f1f5f9; --muted:#94a3b8; }
     * { box-sizing:border-box; margin:0; padding:0; font-family:monospace; }
@@ -48,29 +48,29 @@
 <body>
   <div class="container">
     <div class="banner">
-      <div class="logo" style="font-size:1.55rem;letter-spacing:10px">JOKOSHOT CYBER</div>
-      <div class="sub-logo">SIBER INDONESIA COMMAND CENTER</div>
-      <div class="tag-logo">[ MONITORING SISTEM SIBER & JARINGAN SATELIT ]</div>
+      <div class="logo" style="font-size:1.55rem;letter-spacing:3px">JOKOSHOT CYBER</div>
+      <div class="sub-logo">SIBER INDONESIA // COMMAND CENTER v6.0</div>
+      <div class="tag-logo">[ MONITORING SISTEM SIBER & JARINGAN ]</div>
     </div>
     <div class="status-row">
       <div class="spectrum" id="spec"></div>
       <div class="led-box"><div class="led" id="led"></div><span class="st-text" id="stxt">ONLINE</span></div>
     </div>
     <div class="metrics">
-      <div class="m-card"><div class="m-top"><span>🖥️ SERVER INTERNET</span><span class="m-val" id="v1">0%</span></div><div class="track"><div class="fill c1" id="b1"></div></div></div>
-      <div class="m-card"><div class="m-top"><span>📡 JARINGAN SATELIT</span><span class="m-val" id="v2">0%</span></div><div class="track"><div class="fill c2" id="b2"></div></div></div>
-      <div class="m-card"><div class="m-top"><span>💻 KEAMANAN SISTEM</span><span class="m-val" id="v3">0%</span></div><div class="track"><div class="fill c3" id="b3"></div></div></div>
-      <div class="m-card"><div class="m-top"><span>🛡️ KEAMANAN ANDROID</span><span class="m-val" id="v4">0%</span></div><div class="track"><div class="fill c4" id="b4"></div></div></div>
+      <div class="m-card"><div class="m-top"><span>🖥️ Server & Node</span><span class="m-val" id="v1">0%</span></div><div class="track"><div class="fill c1" id="b1"></div></div></div>
+      <div class="m-card"><div class="m-top"><span>📡 Jaringan & Trafik</span><span class="m-val" id="v2">0%</span></div><div class="track"><div class="fill c2" id="b2"></div></div></div>
+      <div class="m-card"><div class="m-top"><span>💻 Keamanan Termux</span><span class="m-val" id="v3">0%</span></div><div class="track"><div class="fill c3" id="b3"></div></div></div>
+      <div class="m-card"><div class="m-top"><span>🛡️ Keamanan Android</span><span class="m-val" id="v4">0%</span></div><div class="track"><div class="fill c4" id="b4"></div></div></div>
     </div>
     <div class="console-box">
       
 <div style="width:100%; height:620px; border:1px solid #00f0ff; border-radius:12px; overflow:hidden; margin:14px 0;">
-  <iframe src="/seismograf.html" style="width:100%; height:100%; border:none;"></iframe>
+  <iframe src="seismograf.html" style="width:100%; height:100%; border:none;"></iframe>
 </div>
 <!-- PANTAUAN LOKASI & PETA DUNIA NYATA ISS NASA -->
 <div id="iss-nasa-box" style="background:#040d17;border:1px solid #00d4ff;border-radius:12px;padding:12px;margin:14px 0;box-shadow:0 0 20px rgba(0,212,255,0.25);">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-family:monospace;font-size:12px;color:#00d4ff;">
-    <span>[ NASA ISS LIVE MENMANTAU ]</span>
+    <span>[ NASA ISS LIVE TRACKER // TERMUX MODUL ]</span>
     <span id="iss-vis" style="color:#00ff88;font-weight:bold;">LIVE</span>
   </div>
   <div id="iss-telemetry" style="font-family:monospace;font-size:10px;color:#bdeeff;margin-bottom:8px;line-height:1.45;background:rgba(0,212,255,0.08);padding:6px 8px;border-radius:6px;border-left:3px solid #00d4ff;">
@@ -124,7 +124,7 @@
 
   async function fetchISS(){
     try{
-      const res = await fetch('https://wheretheiss.at');
+      const res = await fetch('/iss.json?t=' + Date.now());
       const d = await res.json();
       if(typeof d.lat === 'number'){
         issState = d;
@@ -132,7 +132,7 @@
         document.getElementById('iss-telemetry').innerHTML =
           'LINTANG: <b>' + d.lat + '°</b> | BUJUR: <b>' + d.lon + '°</b> | KETINGGIAN: <b>' + d.alt + ' KM</b><br>' +
           'KECEPATAN: <b>' + Number(d.vel).toLocaleString('id-ID') + ' KM/JAM</b> | NORAD: <b>25544</b><br>' +
-          '<span style="color:#00ff88;">MODUL SATELIT: ' + (d.modul_raw || 'nasa.py & satelit_asli.py aktif') + '</span>';
+          '<span style="color:#00ff88;">MODUL TERMUX: ' + (d.modul_raw || 'nasa.py & satelit_asli.py aktif') + '</span>';
       }
     }catch(e){}
   }
@@ -268,10 +268,10 @@
   <!-- Log Audit Forensik & Tombol Uji Manual -->
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
     <div id="sec-audit-log" style="font-size:10px;color:#a8e6cf;line-height:1.35;flex:1;">
-      AUDIT FORENSIK MENUNGGU HASIL PERINTAH...
+      Audit Forensik: Menunggu hasil sensor Termux...
     </div>
     <button id="btn-deep-scan" style="background:#00ff88;color:#031018;border:none;border-radius:6px;padding:6px 10px;font-family:monospace;font-size:10px;font-weight:bold;cursor:pointer;">
-      SCAN MINDAI 
+      UJI SCAN
     </button>
   </div>
 </div>
