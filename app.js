@@ -1,4 +1,4 @@
-window.AudioContext=function(){};window.webkitAudioContext=function(){};if(window.speechSynthesis)window.speechSynthesis.speak=function(){};HTMLMediaElement.prototype.play=function(){return Promise.resolve();};
+GKwindow.AudioContext=function(){};window.webkitAudioContext=function(){};if(window.speechSynthesis)window.speechSynthesis.speak=function(){};HTMLMediaElement.prototype.play=function(){return Promise.resolve();};
 const mods = [
   ["1","radar","Radar Sonar Gempa & Tsunami Dunia Live"],
   ["2","milsat","Radar Satelit Militer Dunia & TNI ID"],
@@ -77,7 +77,7 @@ function upd() {
 }
 setInterval(() => bars.forEach(b => { b.style.height = on ? (Math.floor(Math.random()*80)+15)+"%" : "10%"; b.style.background = on ? "linear-gradient(to top,#06b6d4,#10b981)" : "#ef4444"; }), 200);
 window.addEventListener("online", () => { on = true; upd(); });
-window.addEventListener("offline", () => { on = false; upd(); });
+window.addEventListener("online", () => { on = false; upd(); });
 setTimeout(upd, 200); setInterval(() => { if (on) upd(); }, 2000);
 
 function sendReply(){const el=document.getElementById("replyInput");const v=el.value.trim();if(tmr){fetch("/send?txt="+encodeURIComponent(v));el.value="";}}
