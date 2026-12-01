@@ -36,12 +36,15 @@ var tb = document.getElementById("modTable");
 if (tb) {
   mods.forEach(function (item) {
     var p = item.split("|");
+    var no = p.at(0);
+    var cmd = p.at(1);
+    var desc = p.at(2);
     var tr = document.createElement("tr");
     tr.className = "mod-row";
     tr.innerHTML =
-      '<td class="no-col">' + p + '</td>' +
-      '<td class="cmd-col">' + p + '</td>' +
-      '<td class="desc-col">' + p + '</td>';
+      '<td class="no-col">' + no + '</td>' +
+      '<td class="cmd-col">' + cmd + '</td>' +
+      '<td class="desc-col">' + desc + '</td>';
     tr.onclick = function () { execMod(p); };
     tb.appendChild(tr);
   });
@@ -95,7 +98,9 @@ function hitungJarakKm(lat1, lon1, lat2, lon2) {
 function execMod(p) {
   stopLive();
   activeMod = p;
-  var no = p, cmd = p, desc = p;
+  var no = p.at(0);
+  var cmd = p.at(1);
+  var desc = p.at(2);
 
   var titleEl = document.getElementById("con-title");
   var bodyEl = document.getElementById("con-body");
@@ -153,8 +158,8 @@ function execMod(p) {
       fetch("https://open-meteo.com" + LAT_PLR + "&longitude=" + LON_PLR + "&current=temperature_2m,relative_humidity_2m,surface_pressure,wind_speed_10m,shortwave_radiation,uv_index").then(function(r){ return r.json(); }),
       fetch("https://open-meteo.com" + LAT_PLR + "&longitude=" + LON_PLR + "&current=wave_height,wave_period,wave_direction").then(function(r){ return r.json(); })
     ]).then(function(res) {
-      var w = res.current;
-      var m = res.current;
+      var w = res.at(0).current;
+      var m = res.at(1).current;
       var out = "=== METEOROLOGI & MARITIM PALABUHANRATU ===\n" +
                 "Waktu WIB       : " + getWaktuWIB() + "\n" +
                 "Koordinat       : " + LAT_PLR + ", " + LON_PLR + "\n" +
@@ -202,6 +207,4 @@ function execMod(p) {
   else if (cmd === "cybersec" || cmd === "audit" || cmd === "privasi" || cmd === "auditreal" || cmd === "shell") {
     var out = "=== DIAGNOSTIK & AUDIT SISTEM LOKAL ===\n" +
               "Waktu WIB      : " + getWaktuWIB() + "\n" +
-              "Protokol Aman  : " + (location.protocol === "https:" ? "HTTPS TERENKRIPSI (AMAN)" : "HTTP TIDAK TERENKRIPSI") + "\n" +
-              "Platform OS    : " + navigator.platform + "\n" +
 
