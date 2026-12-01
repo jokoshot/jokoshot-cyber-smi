@@ -39,9 +39,9 @@ if (tb) {
     var tr = document.createElement("tr");
     tr.className = "mod-row";
     tr.innerHTML =
-      '<td class="no-col">' + p[0] + '</td>' +
-      '<td class="cmd-col">' + p[1] + '</td>' +
-      '<td class="desc-col">' + p[2] + '</td>';
+      '<td class="no-col">' + p + '</td>' +
+      '<td class="cmd-col">' + p + '</td>' +
+      '<td class="desc-col">' + p + '</td>';
     tr.onclick = function () { execMod(p); };
     tb.appendChild(tr);
   });
@@ -95,7 +95,7 @@ function hitungJarakKm(lat1, lon1, lat2, lon2) {
 function execMod(p) {
   stopLive();
   activeMod = p;
-  var no = p[0], cmd = p[1], desc = p[2];
+  var no = p, cmd = p, desc = p;
 
   var titleEl = document.getElementById("con-title");
   var bodyEl = document.getElementById("con-body");
@@ -108,10 +108,8 @@ function execMod(p) {
   }
   window.scrollTo({ top: 0, behavior: "smooth" });
 
-  // Koordinat Presisi Pesisir Palabuhanratu, Sukabumi
   var LAT_PLR = -6.9875, LON_PLR = 106.5441;
 
-  // 1. RADAR GEMPA BMKG INDONESIA
   if (cmd === "radar") {
     fetch("https://bmkg.go.id")
       .then(function(r) { return r.json(); })
@@ -129,8 +127,6 @@ function execMod(p) {
       })
       .catch(function(e) { setScreen("[!] Gagal terhubung ke server BMKG: " + e.message); });
   }
-
-  // 2, 3, 23. SATELIT & ISS LIVE TRACKING
   else if (cmd === "milsat" || cmd === "satelit" || cmd === "multisatelit") {
     function updateISS() {
       fetch("https://wheretheiss.at")
@@ -152,15 +148,13 @@ function execMod(p) {
     updateISS();
     tmr = setInterval(updateISS, 3000);
   }
-
-  // 4, 21, 29. CUACA, MARITIM GELOMBANG LAUT & RADIASI SURYA PALABUHANRATU
   else if (cmd === "cuaca" || cmd === "laut" || cmd === "meteor") {
     Promise.all([
       fetch("https://open-meteo.com" + LAT_PLR + "&longitude=" + LON_PLR + "&current=temperature_2m,relative_humidity_2m,surface_pressure,wind_speed_10m,shortwave_radiation,uv_index").then(function(r){ return r.json(); }),
       fetch("https://open-meteo.com" + LAT_PLR + "&longitude=" + LON_PLR + "&current=wave_height,wave_period,wave_direction").then(function(r){ return r.json(); })
     ]).then(function(res) {
-      var w = res[0].current;
-      var m = res[1].current;
+      var w = res.current;
+      var m = res.current;
       var out = "=== METEOROLOGI & MARITIM PALABUHANRATU ===\n" +
                 "Waktu WIB       : " + getWaktuWIB() + "\n" +
                 "Koordinat       : " + LAT_PLR + ", " + LON_PLR + "\n" +
@@ -173,8 +167,6 @@ function execMod(p) {
       if (cmd === "laut") bicara("Tinggi gelombang laut Palabuhanratu saat ini " + m.wave_height + " meter.");
     }).catch(function(e) { setScreen("[!] Gagal memuat data cuaca/maritim: " + e.message); });
   }
-
-  // 5. OSINT GITHUB USER LOOKUP
   else if (cmd === "osint") {
     var user = prompt("Masukkan username GitHub yang ingin dicek (contoh: jokoshot):", "jokoshot");
     if (!user) return setScreen("[!] Pencarian OSINT dibatalkan.");
@@ -193,8 +185,6 @@ function execMod(p) {
       })
       .catch(function(e) { setScreen("[!] Error OSINT: " + e.message); });
   }
-
-  // 6. FORENSIK IP & JARINGAN
   else if (cmd === "forensik") {
     fetch("https://ipapi.co")
       .then(function(r) { return r.json(); })
@@ -209,6 +199,9 @@ function execMod(p) {
       })
       .catch(function(e) { setScreen("[!] Error IP Lookup: " + e.message); });
   }
-
-  // 7, 15, 16, 27, 0. AUDIT PERANGKAT, KEAMANAN BROWSER & PRIVASI ASLI
+  else if (cmd === "cybersec" || cmd === "audit" || cmd === "privasi" || cmd === "auditreal" || cmd === "shell") {
+    var out = "=== DIAGNOSTIK & AUDIT SISTEM LOKAL ===\n" +
+              "Waktu WIB      : " + getWaktuWIB() + "\n" +
+              "Protokol Aman  : " + (location.protocol === "https:" ? "HTTPS TERENKRIPSI (AMAN)" : "HTTP TIDAK TERENKRIPSI") + "\n" +
+              "Platform OS    : " + navigator.platform + "\n" +
 
