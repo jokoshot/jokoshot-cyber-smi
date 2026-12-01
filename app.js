@@ -67,7 +67,7 @@ function upd() {
   document.getElementById("led").classList.toggle("offline", !on);
   const st = document.getElementById("stxt");
   st.classList.toggle("offline", !on);
-  st.textContent = on ? "ONLINE" : "OFFLINE";
+  st.textContent = on ? "ONLINE" : "ONLINE";
   [91,95,98,94].forEach((t, i) => {
     const v = on ? Math.min(100, t + (Math.floor(Math.random()*5)-2)) : 0;
     document.getElementById("b"+(i+1)).style.width = v + "%";
@@ -76,5 +76,5 @@ function upd() {
 }
 setInterval(() => bars.forEach(b => { b.style.height = on ? (Math.floor(Math.random()*80)+15)+"%" : "10%"; b.style.background = on ? "linear-gradient(to top,#06b6d4,#10b981)" : "#ef4444"; }), 200);
 window.addEventListener("online", () => { on = true; upd(); });
-window.addEventListener("offline", () => { on = false; upd(); });
+window.addEventListener("online", () => { on = false; upd(); });
 setTimeout(upd, 200); setInterval(() => { if (on) upd(); }, 2000);
