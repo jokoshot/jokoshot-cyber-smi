@@ -483,5 +483,50 @@ cekAll();load();setInterval(cekAll,30000);setInterval(load,15000);
   setTimeout(syncAccurateData, 2000);
   setInterval(syncAccurateData, 60000);
 })();
-</script>
+</script><style>
+  /* 1. Menghapus lapisan kotak pembungkus yang berlebih (sesuai panah merah Anda) */
+  .card .card {
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  /* 2. Melebarkan kotak utama agar pas penuh ke tepi layar HP */
+  body {
+    padding: 8px !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+  }
+  .card {
+    padding: 10px !important;
+    margin-bottom: 10px !important;
+    width: 100% !important;
+  }
+
+  /* 3. Merapikan pilihan stasiun radio & tombol saluran agar melebar penuh */
+  #radioCountry, #radioQ {
+    width: 100% !important;
+    margin-bottom: 6px !important;
+  }
+  #radioList {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 6px !important;
+    width: 100% !important;
+  }
+  .card .bar {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 6px !important;
+    width: 100% !important;
+  }
+  .card .bar button, #radioList button {
+    width: 100% !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+</style>
  </body></html>
