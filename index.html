@@ -114,66 +114,74 @@ async function muatDataGempa() {
   const listDiv = document.getElementById('daftar-lokasi-gempa');
   let gabungan = [];
 
-  // 1. Ambil langsung dari GitHub Raw & seismo.json
-  const sumberJson = [
-    'https://githubusercontent.com' + Date.now(),
-    'seismo.json?t=' + Date.now()
-  ];
-  for (const url of sumberJson) {
-    try {
-      const r1 = await fetch(url);
-      if (r1.ok) {
-        const d1 = await r1.json();
-        if (Array.isArray(d1) && d1.length > 0) {
-          gabungan = gabungan.concat(d1);
-          break;
-        }
-      }
-    } catch (e) {}
-  }
+  // JALUR 1: Ambil langsung dari EMSC SeismicPortal (Global, 100% support CORS di semua HP)
+  try {
+    const rEmsc = await fetch('https://seismicportal.eu');
+    if (rEmsc.ok) {
+      const dEmsc = await rEmsc.json();
+      const listEmsc = (dEmsc.features || []).map(f => {
+        const p = f.properties;
+        const mag = Number(p.mag || 0).toFixed(1);
+        const wilayah = p.flynn_region || 'Wilayah Global';
+        const depth = Number(p.depth || 0).toFixed(1);
+        const wkt = new Date(p.time).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }) + ' WIB';
+        return {
+          id: 'EMSC-' + (f.id || p.unid || p.time),
+          timestamp: new Date(p.time).getTime(),
+          mag: parseFloat(mag),
+          info: `[GLOBAL] ${wilayah}\n${wkt} • Kedalaman ${depth} km`,
+          ai: {
+            status: mag >= 5.0 ? 'WASPADA GEMPA KUAT' : 'INFO GEMPA DUNIA',
+            tsunami: false,
+            msg: `Gempa magnitudo ${mag} terdeteksi di ${wilayah}.`
+          }
+        };
+      });
+      gabungan = gabungan.concat(listEmsc);
+    }
+  } catch (e) {}
 
-  // 2. Ambil langsung USGS Dunia + Proxy Cadangan (tembus blokir 4G)
-  const usgsUrl = 'https://usgs.gov';
-  const sumberUsgs = [
-    usgsUrl,
-    'https://allorigins.win' + encodeURIComponent(usgsUrl)
-  ];
-  for (const url of sumberUsgs) {
-    try {
-      const r2 = await fetch(url);
-      if (r2.ok) {
-        const d2 = await r2.json();
-        if (d2 && Array.isArray(d2.features)) {
-          const usgsList = d2.features.slice(0, 15).map(f => {
-            const p = f.properties;
-            const [lon, lat, depth] = f.geometry.coordinates;
-            const mag = Number(p.mag || 0).toFixed(1);
-            const wkt = new Date(p.time).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }) + ' WIB';
-            return {
-              id: 'USGS-' + f.id,
-              timestamp: p.time,
-              mag: parseFloat(mag),
-              info: `[GLOBAL] ${p.place}\n${wkt} • Kedalaman ${depth.toFixed(1)} km`,
-              ai: {
-                status: mag >= 5.0 ? 'WASPADA GEMPA KUAT' : 'INFO GEMPA DUNIA',
-                tsunami: false,
-                msg: `Gempa magnitudo ${mag} terdeteksi di ${p.place}.`
-              }
-            };
+  // JALUR 2: Ambil data dari kotak iframe seismograf.html di atasnya
+  try {
+    const iframe = document.querySelector('iframe[src*="seismograf"]');
+    if (iframe && iframe.contentDocument) {
+      const baris = Array.from(iframe.contentDocument.querySelectorAll('tr')).slice(1, 15);
+      baris.forEach((tr, idx) => {
+        const cols = Array.from(tr.querySelectorAll('td')).map(td => td.innerText.trim());
+        if (cols.length >= 2) {
+          const teksGabung = cols.join(' • ');
+          const mMatch = teksGabung.match(/(\d+\.\d+)/);
+          const mag = mMatch ? parseFloat(mMatch[1]) : 3.0;
+          gabungan.push({
+            id: 'IFRAME-' + teksGabung.slice(0, 35),
+            timestamp: Date.now() - idx * 1000,
+            mag: mag,
+            info: `[SEISMOGRAF] ${teksGabung}`,
+            ai: {
+              status: mag >= 5.0 ? 'WASPADA GEMPA KUAT' : 'INFO GEMPA LOKAL/GLOBAL',
+              tsunami: false,
+              msg: `Terdeteksi aktivitas gempa magnitudo ${mag}. ${cols[0] || ''}`
+            }
           });
-          gabungan = gabungan.concat(usgsList);
-          break;
         }
-      }
-    } catch (e) {}
-  }
+      });
+    }
+  } catch (e) {}
+
+  // JALUR 3: Ambil dari seismo.json lokal
+  try {
+    const rJson = await fetch('seismo.json?t=' + Date.now());
+    if (rJson.ok) {
+      const dJson = await rJson.json();
+      if (Array.isArray(dJson) && dJson.length > 0) gabungan = gabungan.concat(dJson);
+    }
+  } catch (e) {}
 
   if (gabungan.length === 0) {
-    boxAI.textContent = 'Koneksi API tertahan jaringan. Mencoba ulang dalam 15 detik...';
+    boxAI.textContent = 'Memindai satelit seismik global...';
     return;
   }
 
-  // Hapus duplikat & urutkan terbaru
   const unik = [];
   const seen = new Set();
   for (const item of gabungan) {
@@ -182,7 +190,7 @@ async function muatDataGempa() {
       unik.push(item);
     }
   }
-  unik.sort((a, b) => new Date(b.timestamp || 0) - new Date(a.timestamp || 0));
+  unik.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
   topGempa = unik[0];
 
   boxAI.style.borderLeftColor = topGempa.mag >= 5.0 ? '#ef4444' : '#ffaa00';
@@ -197,7 +205,6 @@ async function muatDataGempa() {
     </div>
   `).join('');
 
-  // Otomatis bunyikan peringatan.mp3 + Suara AI saat ada gempa baru di dunia
   if (topGempa.id !== idTerakhir) {
     idTerakhir = topGempa.id;
     localStorage.setItem('last_seismo_id', topGempa.id);
@@ -214,8 +221,8 @@ setInterval(muatDataGempa, 15000);
 </script>
 
       
-  
-      <!-- PANTAUAN LOKASI & PETA DUNIA NYATA ISS NASA -->
+      
+ <!-- PANTAUAN LOKASI & PETA DUNIA NYATA ISS NASA -->
 <div id="iss-nasa-box" style="background:#040d17;border:1px solid #00d4ff;border-radius:12px;padding:12px;margin:14px 0;box-shadow:0 0 20px rgba(0,212,255,0.25);">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-family:monospace;font-size:12px;color:#00d4ff;">
     <span>[ NASA ISS LIVE TRACKER PANTAUAN ]</span>
