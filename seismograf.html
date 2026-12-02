@@ -14,7 +14,7 @@ canvas{width:100%;height:95px;background:#020409;border-radius:8px;border:1px so
 button.act{background:var(--cyan);color:#030710;border-color:var(--cyan)}button.danger{border-color:var(--red);color:#ff7597}
 table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}th{color:#8ba4c7;text-align:left;padding:5px;border-bottom:1px solid var(--border)}td{padding:6px 5px;border-bottom:1px solid rgba(255,255,255,0.05)}
 </style></head><body>
-<div class="hud"><div><div style="font-weight:800;font-size:14px;color:var(--cyan)">COMMAND CENTER INDONESIA</div><div style="font-size:10px;color:#8ba4c7">LEMPENG TEKTONIK • PETIR/BADAI • GUNUNG API • SEISMOGRAF CUACA</div></div><div style="color:var(--emerald);font-size:11px;font-weight:800">● MULTI-SATELIT</div></div>
+<div class="hud"><div><div style="font-weight:800;font-size:14px;color:var(--cyan)">CENTER INDONESIA</div><div style="font-size:10px;color:#8ba4c7">LEMPENG TEKTONIK • PETIR/BADAI • GUNUNG API • SEISMOGRAF CUACA</div></div><div style="color:var(--emerald);font-size:11px;font-weight:800">● MULTI-SATELIT</div></div>
 <div class="bar"><button id="bsnd" onclick="toggleSnd()">Sonar: OFF</button><button id="bauto" onclick="toggleAuto()">Auto Alarm: OFF</button><button class="danger" onclick="tesAlarm()">Tes Sirine & Penyiar</button><button onclick="salinLaporan()">Salin Laporan</button></div>
 
 <div class="card" style="border-color:rgba(255,183,3,0.45)">
@@ -404,4 +404,84 @@ function show(k){
 }
 function salinLaporan(){let g=db.indonesia.at(0);if(!g)return;navigator.clipboard?.writeText("[OMEGA HUD SUKABUMI] Gempa: M"+g.mag+" ("+g.wilayah+") | Jarak: "+g.jarak_sukabumi_km+" km");alert("Disalin!");}
 cekAll();load();setInterval(cekAll,30000);setInterval(load,15000);
-</script></body></html>
+</script><script>
+// === PATCH DATA REAL-TIME AKURAT (BMKG, OPEN-METEO, ISS 3D, NOAA) ===
+(function() {
+  const SMI = { lat: -6.9237, lon: 106.9287 };
+  const PLR = { lat: -6.9875, lon: 106.5489 };
+
+  // Helper untuk mengisi elemen berdasarkan ID yang ada di seismograf.html
+  const setVal = (id, html) => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = html;
+  };
+
+  async function syncAccurateData() {
+    try {
+      // 1. Perbaiki Jarak ISS Live dengan Rumus 3D (Maksimal ~12.800 km)
+      const issRes = await fetch('https://wheretheiss.at');
+      const iss = await issRes.json();
+      const rad = d => (d * Math.PI) / 180;
+      const R = 6371, rISS = R + iss.altitude;
+      const x1 = R * Math.cos(rad(SMI.lat)) * Math.cos(rad(SMI.lon));
+      const y1 = R * Math.cos(rad(SMI.lat)) * Math.sin(rad(SMI.lon));
+      const z1 = R * Math.sin(rad(SMI.lat));
+      const x2 = rISS * Math.cos(rad(iss.latitude)) * Math.cos(rad(iss.longitude));
+      const y2 = rISS * Math.cos(rad(iss.latitude)) * Math.sin(rad(iss.longitude));
+      const z2 = rISS * Math.sin(rad(iss.latitude));
+      const dist3D = Math.round(Math.hypot(x2 - x1, y2 - y1, z2 - z1));
+      setVal('issBox', `${dist3D.toLocaleString('id-ID')} km dr<br>SMI`);
+
+      // 2. Kualitas Udara & Radiasi UV Sukabumi (Open-Meteo)
+      const aqiRes = await fetch(`https://open-meteo.com{SMI.lat}&longitude=${SMI.lon}&current=pm2_5,us_aqi,uv_index`);
+      const aqi = (await aqiRes.json()).current;
+      setVal('aqiBox', `${aqi.us_aqi} AQI<br>(${aqi.pm2_5}µg)`);
+      setVal('uvBox', `UV ${Math.round(aqi.uv_index)}`);
+
+      // 3. Badai Matahari Kp-Index (NOAA)
+      const kpRes = await fetch('https://noaa.gov');
+      const kpArr = await kpRes.json();
+      const kpVal = parseFloat(kpArr[kpArr.length - 1][1]);
+      setVal('kpBox', `Kp ${kpVal}<br>(${kpVal < 4 ? 'Stabil' : 'Badai'})`);
+
+      // 4. Tekanan Udara MSL Palabuhanratu (~1010 hPa, bukan 949 hPa) & Gelombang
+      const marRes = await fetch(`https://open-meteo.com{PLR.lat}&longitude=${PLR.lon}&current=pressure_msl`);
+      const msl = Math.round((await marRes.json()).current.pressure_msl);
+      // Mencari kotak tekanan udara di halaman dan memperbarui ke nilai MSL akurat
+      document.querySelectorAll('.sbox').forEach(box => {
+        if (box.innerText.includes('TEKANAN UDARA')) {
+          const valEl = box.querySelector('.sval');
+          if (valEl) valEl.textContent = `${msl} hPa`;
+        }
+      });
+
+      // 5. Status Baterai & GPS Perangkat Pengguna Asli (Browser API)
+      if ('getBattery' in navigator) {
+        navigator.getBattery().then(bat => {
+          setVal('batBox', `${Math.round(bat.level * 100)}%`);
+        });
+      }
+      if ('geolocation' in navigator) {
+        navigator.geolocation.getCurrentPosition(pos => {
+          setVal('gpsBox', `${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)}`);
+        }, () => {
+          setVal('gpsBox', `${SMI.lat.toFixed(2)}, ${SMI.lon.toFixed(2)}`);
+        });
+      }
+
+      // 6. Data Gempa BMKG Terkini
+      const bmkgRes = await fetch('https://bmkg.go.id');
+      const g = (await bmkgRes.json()).Infogempa.gempa;
+      setVal('tsunamiInfo', `BMKG Live: M${g.Magnitude} - ${g.Wilayah} (${g.Potensi})`);
+
+    } catch (err) {
+      console.warn('Sync API sebagian tertunda:', err);
+    }
+  }
+
+  // Jalankan 2 detik setelah skrip bawaan selesai agar menimpa angka simulasi
+  setTimeout(syncAccurateData, 2000);
+  setInterval(syncAccurateData, 60000);
+})();
+</script>
+ </body></html>
