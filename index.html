@@ -85,36 +85,62 @@
 let suaraAktif = false;
 let idTerakhir = localStorage.getItem('last_seismo_id') || '';
 let topGempa = null;
-const audioSirine = new Audio('peringatan.mp3');
-let audioCtx = null;
 
-function bunyiSirineCadangan() {
+// Gunakan URL langsung dari repositori GitHub Anda (cabang main/utama) + fallback lokal
+const audioSirine = new Audio('https://githubusercontent.com');
+audioSirine.crossOrigin = 'anonymous';
+audioSirine.volume = 1.0;
+
+function bicaraTeks(teks) {
+  if (!('speechSynthesis' in window)) return;
   try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = 'sawtooth';
-    const t = audioCtx.currentTime;
-    osc.frequency.setValueAtTime(600, t);
-    osc.frequency.linearRampToValueAtTime(1000, t + 0.5);
-    osc.frequency.linearRampToValueAtTime(600, t + 1.0);
-    gain.gain.setValueAtTime(0.5, t);
-    gain.gain.exponentialRampToValueAtTime(0.01, t + 1.2);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start(t);
-    osc.stop(t + 1.2);
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(teks);
+    u.lang = 'id-ID';
+    u.rate = 1.0;
+    u.volume = 1.0;
+    const voices = window.speechSynthesis.getVoices();
+    const suaraID = voices.find(v => v.lang.toLowerCase().includes('id'));
+    if (suaraID) u.voice = suaraID;
+    window.speechSynthesis.speak(u);
   } catch (e) {}
 }
 
 function putarSemuaPeringatan(teks) {
   if (!suaraAktif) return;
 
-  // 1. Putar peringatan.mp3 (jika gagal, otomatis pakai sirine cadangan)
+  audioSirine.pause();
   audioSirine.currentTime = 0;
-  audioSirine.play().catch(() => bunyiSirineCadangan());
 
+  audioSirine.onended = () => {
+    bicaraTeks(teks);
+  };
+
+  audioSirine.play().catch((err) => {
+    // Jika link GitHub gagal, coba file lokal peringatan.mp3
+    const lokalAudio = new Audio('./peringatan.mp3');
+    lokalAudio.onended = () => bicaraTeks(teks);
+    lokalAudio.play().catch(() => bicaraTeks(teks));
+  });
+}
+
+document.getElementById('btn-audio-toggle').onclick = function() {
+  suaraAktif = true;
+  this.textContent = '✅ SUARA AKTIF (KLIK TES)';
+  this.style.background = '#10b981';
+
+  // Pancing unlock audio & TTS di Chrome Android
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.getVoices();
+  }
+
+  const teksTes = topGempa
+    ? `Peringatan gempa magnitudo ${topGempa.mag}. ${topGempa.ai.msg}`
+    : 'Sistem peringatan gempa bumi lokal dan global aktif.';
+  putarSemuaPeringatan(teksTes);
+};
+
+      
   // 2. Langsung panggil suara AI tanpa jeda agar tidak diblokir Chrome HP
   if ('speechSynthesis' in window) {
     window.speechSynthesis.cancel();
