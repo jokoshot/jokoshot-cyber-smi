@@ -1,13 +1,13 @@
 import json, math, os, ssl, urllib.request
+from datetime import datetime, timezone
 
 OUT_FILE = "seismo.json"
-SLAT, SLON = -6.9277, 106.9300
+SLAT, SLON = -6.9277, 106.9300  # Koordinat SMI (Sukabumi)
 CTX = ssl._create_unverified_context()
 NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "")
 
 def kirim_ntfy(judul, pesan, prioritas="high"):
     if not NTFY_TOPIC:
-        print("Info: NTFY_TOPIC belum diset di GitHub Secrets.")
         return
     url = f"https://ntfy.sh{NTFY_TOPIC}"
     headers = {
@@ -16,9 +16,8 @@ def kirim_ntfy(judul, pesan, prioritas="high"):
         "Tags": "rotating_light,warning"
     }
     try:
-        req = urllib.request.Request(url, data=pesan.encode("utf-8"), headers=headers, method="POST")
+        req = urllib.request.Request(url, data=pesan.encode("utf-8"), headers=headers)
         urllib.request.urlopen(req, timeout=10, context=CTX)
-        print("Notifikasi ntfy berhasil dikirim!")
     except Exception as e:
         print("Gagal kirim ntfy:", e)
 
@@ -33,94 +32,114 @@ def buat_himbauan_ai(mag, kedalaman, wilayah, jarak_km, potensi=""):
     is_tsunami = "berpotensi tsunami" in potensi.lower() and "tidak" not in potensi.lower()
     if is_tsunami:
         return "BAHAYA TSUNAMI", True, (
-            f"PERINGATAN TSUNAMI! Gempa besar magnitudo {m} di {wilayah} ({jarak_km} km dari Sukabumi). "
+            f"PERINGATAN TSUNAMI! Gempa besar magnitudo {m} di {wilayah} ({jarak_km} km dari SMI). "
             f"Segera jauhi pantai menuju tempat tinggi sekarang juga!"
         )
     elif m >= 5.0:
         return "WASPADA GEMPA KUAT", False, (
-            f"Gempa signifikan magnitudo {m} kedalaman {kedalaman} di {wilayah} ({jarak_km} km dari Sukabumi). "
+            f"Gempa signifikan magnitudo {m} kedalaman {kedalaman} di {wilayah}. "
             f"Waspada gempa susulan dan jauhi bangunan retak."
         )
     elif m >= 3.5:
         return "GEMPA DIRASAKAN", False, (
-            f"Gempa magnitudo {m} terdeteksi di {wilayah} ({jarak_km} km dari Sukabumi). "
-            f"Guncangan dapat dirasakan, tetap tenang dan waspada."
+            f"Terdeteksi gempa magnitudo {m} di {wilayah} kedalaman {kedalaman}. Tetap tenang dan waspada."
         )
-    return "GEMPA KECIL / MIKRO", False, (
-        f"Aktivitas gempa kecil magnitudo {m} di {wilayah} kedalaman {ked}. Tidak berpotensi tsunami."
-    )
+    else:
+        return "INFO GEMPA", False, f"Gempa ringan magnitudo {m} tercatat di {wilayah}."
 
-def format_gempa(g):
-    coords = g.get("Coordinates", "0,0").split(",")
-    lat_val = float(coords.pop(0))
-    lon_val = float(coords.pop(0))
-    jarak_smi = hitung_jarak(SLAT, SLON, lat_val, lon_val)
-    mag_val = g.get("Magnitude", "0.0")
-    ked_val = g.get("Kedalaman", "-")
-    wil_val = g.get("Wilayah", "-")
-    pot_val = g.get("Potensi", "Tidak berpotensi tsunami")
-    st_ai, is_tsu, msg_ai = buat_himbauan_ai(mag_val, ked_val, wil_val, jarak_smi, pot_val)
-    return {
-        "wilayah": wil_val,
-        "mag": mag_val,
-        "kedalaman": ked_val,
-        "waktu": f"{g.get('Tanggal', '')} {g.get('Jam', '')}",
-        "lintang": g.get("Lintang", "-"),
-        "bujur": g.get("Bujur", "-"),
-        "potensi": pot_val,
-        "dirasakan": g.get("Dirasakan", "-"),
-        "jarak_sukabumi_km": jarak_smi,
-        "status_ai": st_ai,
-        "himbauan_ai": msg_ai,
-        "is_tsunami": is_tsu
-    }
+def ambil_json(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=15, context=CTX) as res:
+        return json.loads(res.read().decode("utf-8"))
 
-if __name__ == "__main__":
-    waktu_lama = ""
+def main():
+    semua_gempa = []
+
+    # 1. Ambil Data BMKG (Indonesia)
+    try:
+        bmkg = ambil_json("https://bmkg.go.id")
+        g = bmkg["Infogempa"]["gempa"]
+        lat, lon = map(float, g["Coordinates"].split(","))
+        jarak = hitung_jarak(SLAT, SLON, lat, lon)
+        status, tsunami, teks_ai = buat_himbauan_ai(
+            g["Magnitude"], g["Kedalaman"], g["Wilayah"], jarak, g.get("Potensi", "")
+        )
+        semua_gempa.append({
+            "id": f"BMKG-{g['DateTime']}",
+            "sumber": "BMKG",
+            "waktu": f"{g['Tanggal']} {g['Jam']}",
+            "timestamp": g["DateTime"],
+            "mag": float(g["Magnitude"]),
+            "kedalaman": g["Kedalaman"],
+            "wilayah": g["Wilayah"],
+            "dirasakan": g.get("Dirasakan", "-"),
+            "jarak_km": jarak,
+            "status": status,
+            "tsunami": tsunami,
+            "himbauan_ai": teks_ai
+        })
+    except Exception as e:
+        print("Error BMKG:", e)
+
+    # 2. Ambil Data USGS (Seluruh Dunia M4.5+ 24 Jam Terakhir)
+    try:
+        usgs = ambil_json("https://usgs.gov")
+        for feat in usgs.get("features", [])[:15]:  # Ambil 15 gempa dunia terbaru
+            props = feat["properties"]
+            coords = feat["geometry"]["coordinates"] # [lon, lat, depth]
+            lon, lat, depth = coords[0], coords[1], round(coords[2], 1)
+            mag = round(float(props["mag"]), 1)
+            wilayah = props["place"] or "Wilayah Global"
+            waktu_ms = props["time"]
+            waktu_str = datetime.fromtimestamp(waktu_ms / 1000, tz=timezone.utc).strftime("%d %b %Y %H:%M:%S UTC")
+            jarak = hitung_jarak(SLAT, SLON, lat, lon)
+            
+            status, tsunami, teks_ai = buat_himbauan_ai(mag, f"{depth} km", wilayah, jarak)
+            semua_gempa.append({
+                "id": f"USGS-{feat['id']}",
+                "sumber": "USGS GLOBAL",
+                "waktu": waktu_str,
+                "timestamp": datetime.fromtimestamp(waktu_ms / 1000, tz=timezone.utc).isoformat(),
+                "mag": mag,
+                "kedalaman": f"{depth} km",
+                "wilayah": wilayah,
+                "dirasakan": "Global Sensor",
+                "jarak_km": jarak,
+                "status": status,
+                "tsunami": tsunami,
+                "himbauan_ai": teks_ai
+            })
+    except Exception as e:
+        print("Error USGS:", e)
+
+    # Urutkan dari yang paling terbaru berdasarkan timestamp
+    semua_gempa.sort(key=lambda x: x["timestamp"], reverse=True)
+
+    # Cek apakah ada gempa baru dibanding file seismo.json sebelumnya
+    id_lama = ""
     if os.path.exists(OUT_FILE):
         try:
             with open(OUT_FILE, "r", encoding="utf-8") as f:
-                waktu_lama = json.load(f).get("gempa", {}).get("waktu", "")
+                data_lama = json.load(f)
+                if data_lama.get("gempa"):
+                    id_lama = data_lama["gempa"][0]["id"]
         except Exception:
             pass
 
-    hdr = {"User-Agent": "Mozilla/5.0"}
-    try:
-        # 1. Gempa terbaru (autogempa)
-        req1 = urllib.request.Request("https://bmkg.go.id", headers=hdr)
-        g_auto = json.loads(urllib.request.urlopen(req1, timeout=10, context=CTX).read().decode("utf-8"))["Infogempa"]["gempa"]
-        bmkg = format_gempa(g_auto)
+    if semua_gempa and semua_gempa[0]["id"] != id_lama:
+        terbaru = semua_gempa[0]
+        kirim_ntfy(
+            f"[{terbaru['status']}] M {terbaru['mag']} - {terbaru['sumber']}",
+            terbaru["himbauan_ai"],
+            "urgent" if terbaru["mag"] >= 5.0 else "high"
+        )
 
-        # 2. Daftar gempa kecil (dirasakan) & besar (M 5.0+)
-        daftar_semua = [bmkg]
-        for ep in ("gempadirasakan.json", "gempaterkini.json"):
-            try:
-                r_list = urllib.request.Request(f"https://bmkg.go.id{ep}", headers=hdr)
-                d_list = json.loads(urllib.request.urlopen(r_list, timeout=10, context=CTX).read().decode("utf-8"))
-                for item in d_list.get("Infogempa", {}).get("gempa", [])[:8]:
-                    daftar_semua.append(format_gempa(item))
-            except Exception:
-                pass
+    with open(OUT_FILE, "w", encoding="utf-8") as f:
+        json.dump({
+            "updated_at": datetime.now(timezone.utc).isoformat(),
+            "gempa": semua_gempa
+        }, f, ensure_ascii=False, indent=2)
 
-        with open(OUT_FILE, "w", encoding="utf-8") as f:
-            json.dump({
-                "judul_output": f"BMKG LIVE | Jarak: {bmkg['jarak_sukabumi_km']} km",
-                "gempa": bmkg,
-                "daftar_gempa": daftar_semua
-            }, f, indent=2)
-        print("Berhasil update seismo.json:", bmkg["wilayah"])
-
-        mag_float = float(bmkg["mag"])
-        if bmkg["waktu"] != waktu_lama and (bmkg["jarak_sukabumi_km"] <= 200 or mag_float >= 5.0):
-            judul = f"{bmkg['status_ai']} M {bmkg['mag']} ({bmkg['jarak_sukabumi_km']} km dr Sukabumi)"
-            pesan = (
-                f"Lokasi: {bmkg['wilayah']}\n"
-                f"Kedalaman: {bmkg['kedalaman']}\n"
-                f"Waktu: {bmkg['waktu']}\n"
-                f"Potensi: {bmkg['potensi']}\n\n"
-                f"Himbauan AI: {bmkg['himbauan_ai']}"
-            )
-            kirim_ntfy(judul, pesan, prioritas="urgent" if bmkg["jarak_sukabumi_km"] <= 100 else "high")
-    except Exception as e:
-        print("Gagal ambil data BMKG:", e)
+if __name__ == "__main__":
+    main()
 
