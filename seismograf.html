@@ -1046,7 +1046,7 @@ async function muatDataGempa() {
     </div>
   `).join('');
 
-          if (topGempa.id !== idTerakhir) {
+                 if (topGempa.id !== idTerakhir) {
           idTerakhir = topGempa.id;
           localStorage.setItem('last_seismo_id', topGempa.id);
           fetch('https://ntfy.sh', {
@@ -1066,6 +1066,8 @@ async function muatDataGempa() {
         muatDataGempa();
         setInterval(muatDataGempa, 15000);
         </script>
+ 
+  
 
   
     
