@@ -594,5 +594,21 @@ cekAll();load();setInterval(cekAll,30000);setInterval(load,15000);
     document.getElementById('sdrExternal').href = tunedUrl;
   }
 </script>
+<script>
+  // Memperbaiki link tombol "ANTENA WEBSDR DUNIA" yang salah alamat ke linkfanel.net
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('a, button').forEach(el => {
+      if (el.innerText.includes('ANTENA WEBSDR') || (el.href && el.href.includes('linkfanel.net'))) {
+        // Ganti ke direktori peta KiwiSDR & WebSDR aktif dunia
+        if (el.tagName === 'A') {
+          el.href = 'http://kiwisdr.com';
+          el.target = '_blank';
+        } else {
+          el.onclick = () => window.open('http://kiwisdr.com', '_blank');
+        }
+      }
+    });
+  });
+</script>
 
  </body></html>
