@@ -1,9 +1,22 @@
 {
-  "name": "JOKOSHOT CYBER",
+  "name": "JOKOSHOT CYBER Command Center",
   "short_name": "JOKOSHOT",
-  "start_url": "/",
+  "start_url": "/index.html",
   "display": "standalone",
-  "background_color": "#050912",
-  "theme_color": "#050912",
-  "icons": [{ "src": "/icon.png", "sizes": "192x192", "type": "image/png" }]
+  "background_color": "#050a14",
+  "theme_color": "#050a14",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }
+
