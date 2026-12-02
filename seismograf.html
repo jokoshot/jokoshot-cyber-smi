@@ -759,6 +759,8 @@ cekAll();load();setInterval(cekAll,30000);setInterval(load,15000);
 </div>
 
 <script>
+
+  <script>
 (function() {
   let isAudioOn = false;
   let isAutoOn = true;
@@ -766,117 +768,109 @@ cekAll();load();setInterval(cekAll,30000);setInterval(load,15000);
   let lastUsgsId = null;
   let audioCtx = null;
 
-  // Sembunyikan tombol lama bawaan agar tidak dobel dengan panel baru
-  document.querySelectorAll('button').forEach(b => {
-    if (b.textContent.trim() === 'AKTIFKAN SUARA') {
-      const oldCard = b.closest('.card');
-      if (oldCard && oldCard.id !== 'aiSonarPanel') oldCard.style.display = 'none';
+  // Sembunyikan kotak lama yang masih muncul di bawah
+  document.querySelectorAll('.card').forEach(c => {
+    if (c.id !== 'aiSonarPanel' && c.textContent.includes('AUDIO PERINGATAN GEMPA & TSUNAMI AI')) {
+      c.style.display = 'none';
     }
   });
 
-  // 1. Efek Suara Sonar Kapal Selam / Radar (Web Audio API)
+  // 1. Efek Sonar Langsung (Web Audio API)
   function playSonarPing(isEmergency = false) {
     try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx) audioCtx = new AudioContext();
       if (audioCtx.state === 'suspended') audioCtx.resume();
 
       const now = audioCtx.currentTime;
-      const count = isEmergency ? 3 : 1; // 3x sonar beruntun jika gempa baru terdeteksi
+      const count = isEmergency ? 3 : 1;
 
       for (let i = 0; i < count; i++) {
-        const t = now + i * 0.45;
+        const t = now + i * 0.4;
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
 
-        osc.type = isEmergency ? 'triangle' : 'sine';
-        osc.frequency.setValueAtTime(isEmergency ? 1320 : 960, t);
-        osc.frequency.exponentialRampToValueAtTime(isEmergency ? 840 : 580, t + 0.36);
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(isEmergency ? 1200 : 880, t);
+        osc.frequency.exponentialRampToValueAtTime(520, t + 0.35);
 
-        gain.gain.setValueAtTime(0.001, t);
-        gain.gain.exponentialRampToValueAtTime(0.5, t + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
+        gain.gain.setValueAtTime(0.01, t);
+        gain.gain.exponentialRampToValueAtTime(0.8, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
 
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start(t);
-        osc.stop(t + 0.42);
+        osc.stop(t + 0.4);
       }
     } catch (e) {}
   }
 
-  // 2. Suara AI Perempuan Bahasa Indonesia
-  function speakFemaleVoice(text, isEmergency = false) {
-    if (!isAudioOn || !('speechSynthesis' in window)) return;
+  // 2. Fungsi Bicara Tanpa Delay (Kompatibel Chrome Android)
+  function speakNow(text) {
+    if (!('speechSynthesis' in window)) {
+      alert('Browser Anda tidak mendukung fitur suara AI.');
+      return;
+    }
     window.speechSynthesis.cancel();
+    window.speechSynthesis.resume();
 
-    playSonarPing(isEmergency);
-    document.getElementById('aiLogText').textContent = '🎙️ AI Membacakan: ' + text.substring(0, 75) + '...';
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'id-ID';
+    utter.rate = 0.98;
+    utter.pitch = 1.15;
+    utter.volume = 1.0;
 
-    setTimeout(() => {
-      if (!isAudioOn) return;
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = 'id-ID';
-      utter.rate = 0.97;
-      utter.pitch = 1.2; // Karakter suara perempuan jernih
+    const voices = window.speechSynthesis.getVoices();
+    const idVoice = voices.find(v => v.lang.toLowerCase().includes('id'));
+    if (idVoice) utter.voice = idVoice;
 
-      const voices = window.speechSynthesis.getVoices();
-      const female = voices.find(v =>
-        v.lang.toLowerCase().includes('id') &&
-        (v.name.toLowerCase().includes('female') ||
-         v.name.toLowerCase().includes('gadis') ||
-         v.name.toLowerCase().includes('damayanti') ||
-         v.name.toLowerCase().includes('google'))
-      ) || voices.find(v => v.lang.toLowerCase().includes('id'));
-
-      if (female) utter.voice = female;
-      utter.onend = () => {
-        if (isAudioOn) document.getElementById('aiLogText').textContent = isAutoOn ? '🟢 Standby: Memantau Gempa Dunia & BMKG...' : '🟡 Audio ON (Mode Manual)';
-      };
-      window.speechSynthesis.speak(utter);
-    }, isEmergency ? 1350 : 450);
+    document.getElementById('aiLogText').textContent = '🔊 Berbicara: ' + text.substring(0, 65) + '...';
+    utter.onend = () => {
+      document.getElementById('aiLogText').textContent = isAudioOn
+        ? '🟢 Standby: Memantau Gempa Dunia & BMKG...'
+        : 'Audio dimatikan.';
+    };
+    window.speechSynthesis.speak(utter);
   }
 
-  // 3. Ambil Data Gempa Indonesia (BMKG), Gempa Dunia (USGS), & Cuaca
+  // 3. Ambil Data Gempa & Cuaca lalu Bacakan
   async function checkSeismicAndWeather(manualTrigger = false) {
     if (!isAudioOn) return;
     if (!manualTrigger && !isAutoOn) return;
 
-    let messages = [];
-    let hasNewQuake = false;
+    let parts = [];
+    let isNew = false;
 
-    // A. Gempa Indonesia (BMKG)
     try {
       const res = await fetch('https://bmkg.go.id');
       const g = (await res.json()).Infogempa.gempa;
       const key = `${g.Tanggal}_${g.Jam}_${g.Magnitude}`;
-
       if (lastBmkgKey && lastBmkgKey !== key) {
-        hasNewQuake = true;
-        messages.push(`Peringatan dini gempa bumi Indonesia. Magnitudo ${g.Magnitude}, kedalaman ${g.Kedalaman}, lokasi di ${g.Wilayah}. Status ${g.Potensi}.`);
+        isNew = true;
+        parts.push(`Peringatan gempa bumi Indonesia. Magnitudo ${g.Magnitude}, kedalaman ${g.Kedalaman}, pusat gempa di ${g.Wilayah}. ${g.Potensi}.`);
       } else if (manualTrigger) {
-        messages.push(`Laporan seismik Indonesia terkini: Gempa terakhir magnitudo ${g.Magnitude} di ${g.Wilayah}, ${g.Potensi}.`);
+        parts.push(`Laporan seismik Indonesia: Gempa terakhir magnitudo ${g.Magnitude} di ${g.Wilayah}, ${g.Potensi}.`);
       }
       lastBmkgKey = key;
     } catch (e) {}
 
-    // B. Gempa Seluruh Dunia M4.5+ (USGS)
     try {
       const uRes = await fetch('https://usgs.gov');
       const uData = await uRes.json();
       if (uData.features && uData.features.length > 0) {
         const q = uData.features[0];
         if (lastUsgsId && lastUsgsId !== q.id) {
-          hasNewQuake = true;
-          messages.push(`Peringatan gempa dunia terdeteksi. Kekuatan magnitudo ${q.properties.mag.toFixed(1)} di wilayah ${q.properties.place}.`);
+          isNew = true;
+          parts.push(`Peringatan gempa global. Kekuatan magnitudo ${q.properties.mag.toFixed(1)} di ${q.properties.place}.`);
         } else if (manualTrigger) {
-          messages.push(`Pantauan gempa global terbaru: magnitudo ${q.properties.mag.toFixed(1)} di ${q.properties.place}.`);
+          parts.push(`Gempa dunia terbaru magnitudo ${q.properties.mag.toFixed(1)} di ${q.properties.place}.`);
         }
         lastUsgsId = q.id;
       }
     } catch (e) {}
 
-    // C. Informasi Cuaca Terkini (Dibaca saat tombol manual ditekan atau bersamaan saat alert)
-    if (manualTrigger || hasNewQuake) {
+    if (manualTrigger || isNew) {
       try {
         const wRes = await fetch('https://open-meteo.com');
         const c = (await wRes.json()).current;
@@ -884,30 +878,33 @@ cekAll();load();setInterval(cekAll,30000);setInterval(load,15000);
                     : c.weather_code >= 61 ? 'hujan'
                     : c.weather_code >= 51 ? 'gerimis'
                     : c.weather_code >= 2 ? 'berawan' : 'cerah';
-        messages.push(`Informasi cuaca terkini: kondisi ${cuaca}, suhu udara ${Math.round(c.temperature_2m)} derajat celcius, kelembapan ${c.relative_humidity_2m} persen, kecepatan angin ${Math.round(c.wind_speed_10m)} kilometer per jam.`);
+        parts.push(`Cuaca terkini: ${cuaca}, suhu ${Math.round(c.temperature_2m)} derajat celcius, kelembapan ${c.relative_humidity_2m} persen, angin ${Math.round(c.wind_speed_10m)} kilometer per jam.`);
       } catch (e) {}
     }
 
-    if (messages.length > 0) {
-      speakFemaleVoice(messages.join(' '), hasNewQuake);
+    if (parts.length > 0) {
+      if (isNew) playSonarPing(true);
+      speakNow(parts.join(' '));
     }
   }
 
-  // 4. Fungsi Tombol ON/OFF Utama
+  // 4. Tombol ON/OFF Utama (Langsung buka kunci audio saat jari menyentuh layar)
   window.toggleAiPower = function() {
     isAudioOn = !isAudioOn;
     const btn = document.getElementById('btnAiPower');
     const badge = document.getElementById('aiStatusBadge');
 
     if (isAudioOn) {
+      playSonarPing(false); // Bunyikan sonar detik itu juga saat disentuh
+      speakNow('Sistem peringatan sonar dan suara A I diaktifkan. Memuat laporan gempa dan cuaca.');
       btn.textContent = '🔊 AUDIO AI: ON';
       btn.style.background = '#00ff88';
       badge.textContent = 'SYSTEM ACTIVE';
       badge.style.background = '#00ff88';
       badge.style.color = '#000';
-      checkSeismicAndWeather(true); // Langsung bunyikan sonar & bacakan laporan awal
+      setTimeout(() => checkSeismicAndWeather(true), 4500);
     } else {
-      window.speechSynthesis.cancel(); // Langsung hentikan suara seketika saat dimatikan
+      window.speechSynthesis.cancel();
       btn.textContent = '🔇 AUDIO AI: OFF';
       btn.style.background = '#ff3b5c';
       btn.style.color = '#fff';
@@ -918,39 +915,38 @@ cekAll();load();setInterval(cekAll,30000);setInterval(load,15000);
     }
   };
 
-  // 5. Fungsi Tombol OTOMATIS (ON/OFF Pemantauan Berjalan)
   window.toggleAiAuto = function() {
     isAutoOn = !isAutoOn;
     const btn = document.getElementById('btnAiAuto');
-    if (isAutoOn) {
-      btn.textContent = '🤖 OTOMATIS: ON';
-      btn.style.background = '#00ff88';
-      btn.style.color = '#000';
-      document.getElementById('aiLogText').textContent = isAudioOn ? '🟢 Standby: Memantau Gempa Dunia & BMKG...' : 'Mode Otomatis siap (Nyalakan Audio AI).';
-    } else {
-      btn.textContent = '⏸️ OTOMATIS: OFF';
-      btn.style.background = '#334155';
-      btn.style.color = '#cbd5e1';
-      document.getElementById('aiLogText').textContent = 'Peringatan otomatis dijeda. Gunakan tombol manual untuk mendengar.';
-    }
+    btn.textContent = isAutoOn ? '🤖 OTOMATIS: ON' : '⏸️ OTOMATIS: OFF';
+    btn.style.background = isAutoOn ? '#00ff88' : '#334155';
+    btn.style.color = isAutoOn ? '#000' : '#cbd5e1';
   };
 
-  // 6. Tombol Baca Sekarang (Otomatis menyalakan audio jika masih OFF)
+  // 5. Tombol Tes Manual (Langsung bunyikan sonar seketika di dalam sentuhan tombol)
   window.readManualReport = function() {
-    if (!isAudioOn) {
-      toggleAiPower();
-    } else {
-      checkSeismicAndWeather(true);
-    }
+    isAudioOn = true;
+    const btn = document.getElementById('btnAiPower');
+    const badge = document.getElementById('aiStatusBadge');
+    btn.textContent = '🔊 AUDIO AI: ON';
+    btn.style.background = '#00ff88';
+    badge.textContent = 'SYSTEM ACTIVE';
+    badge.style.background = '#00ff88';
+    badge.style.color = '#000';
+
+    playSonarPing(true); // Bunyi sonar 3x langsung keluar seketika
+    speakNow('Memindai data satelit BMKG dan cuaca terkini.');
+    setTimeout(() => checkSeismicAndWeather(true), 3200);
   };
 
   if ('speechSynthesis' in window) {
+    window.speechSynthesis.getVoices();
     window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
   }
 
-  // Pantau server gempa Indonesia & dunia setiap 30 detik
   setInterval(() => checkSeismicAndWeather(false), 30000);
 })();
 </script>
 
+    
  </body></html>
