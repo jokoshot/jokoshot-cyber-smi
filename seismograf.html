@@ -547,5 +547,52 @@ cekAll();load();setInterval(cekAll,30000);setInterval(load,15000);
     text-overflow: ellipsis !important;
   }
 </style>
+<!-- PANEL MONITOR WEBSDR DUNIA (LIVE RECEIVER) -->
+<div class="card" id="websdrMonitorCard" style="border: 1px solid #00f0ff; margin-top: 8px;">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+    <span style="color:#00f0ff; font-weight:bold; font-size:13px;">📡 GLOBAL WEBSDR RECEIVER (RX ONLY)</span>
+    <span style="background:#00ff88; color:#000; font-size:10px; font-weight:bold; padding:2px 6px; border-radius:4px;">LIVE HF/VHF</span>
+  </div>
+
+  <select id="sdrServer" onchange="loadWebSDR()" style="width:100%; padding:8px; margin-bottom:6px; background:#090e1a; color:#00f0ff; border:1px solid #1e2d4a; border-radius:6px;">
+    <option value="http://utwente.nl">🇳🇱 University of Twente (Belanda - 0–30 MHz HF)</option>
+    <option value="http://linkfanel.net">🌍 Peta Direktori KiwiSDR Global (Ratusan Antena Dunia)</option>
+    <option value="http://suws.org.uk">🇬🇧 SUWS Farnham WebSDR (Inggris - VHF/UHF/Satelit)</option>
+    <option value="http://k3fef.com">🇺🇸 K3FEF WebSDR (Pennsylvania, AS - HF Band)</option>
+    <option value="http://printf.cc">🇯🇵 Japan / Asia-Pacific HF Monitor</option>
+  </select>
+
+  <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom:6px;">
+    <button onclick="setSdrPreset('7055', 'lsb')" style="padding:7px; background:#0d1322; color:#ffb800; border:1px solid #1e2d4a; border-radius:6px; font-size:11px;">📻 40m Amatir (7.055 MHz)</button>
+    <button onclick="setSdrPreset('14200', 'usb')" style="padding:7px; background:#0d1322; color:#ffb800; border:1px solid #1e2d4a; border-radius:6px; font-size:11px;">🌐 20m DX Dunia (14.200 MHz)</button>
+    <button onclick="setSdrPreset('2182', 'usb')" style="padding:7px; background:#0d1322; color:#ff3b5c; border:1px solid #1e2d4a; border-radius:6px; font-size:11px;">🚢 Maritim Darurat (2182 kHz)</button>
+    <button onclick="setSdrPreset('10000', 'am')" style="padding:7px; background:#0d1322; color:#00f0ff; border:1px solid #1e2d4a; border-radius:6px; font-size:11px;">⏱️ Sinyal Waktu WWV (10 MHz)</button>
+  </div>
+
+  <!-- Layar Live WebSDR -->
+  <div style="width:100%; height:340px; border:1px solid #1e2d4a; border-radius:6px; overflow:hidden; background:#000;">
+    <iframe id="sdrFrame" src="http://utwente.nl" style="width:100%; height:100%; border:none;" allow="autoplay"></iframe>
+  </div>
+
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
+    <span style="font-size:10px; color:#64748b;">Catatan: Mode RX (Dengar Saja). Ketuk "Start Audio" di layar SDR.</span>
+    <a id="sdrExternal" href="http://utwente.nl" target="_blank" style="font-size:11px; color:#00f0ff; text-decoration:none;">Buka Penuh ↗</a>
+  </div>
+</div>
+
+<script>
+  function loadWebSDR() {
+    const url = document.getElementById('sdrServer').value;
+    document.getElementById('sdrFrame').src = url;
+    document.getElementById('sdrExternal').href = url;
+  }
+
+  function setSdrPreset(freq, mode) {
+    const base = document.getElementById('sdrServer').value.split('?')[0];
+    const tunedUrl = `${base}?tune=${freq}${mode}`;
+    document.getElementById('sdrFrame').src = tunedUrl;
+    document.getElementById('sdrExternal').href = tunedUrl;
+  }
+</script>
 
  </body></html>
