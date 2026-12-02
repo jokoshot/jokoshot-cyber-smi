@@ -1046,24 +1046,31 @@ async function muatDataGempa() {
     </div>
   `).join('');
 
-  if (topGempa.id !== idTerakhir) {
-    idTerakhir = topGempa.id;
-    localStorage.setItem('last_seismo_id', topGempa.id);
-    if (suaraAktif) {
-      putarSemuaPeringatan(`${topGempa.ai.status}. Magnitudo ${topGempa.mag}. ${topGempa.ai.msg}`);
-    }
-  }
-}
+          if (topGempa.id !== idTerakhir) {
+          idTerakhir = topGempa.id;
+          localStorage.setItem('last_seismo_id', topGempa.id);
+          fetch('https://ntfy.sh', {
+            method: 'POST',
+            headers: {
+              'Title': `(${topGempa.ai.status}) M ${topGempa.mag}`,
+              'Priority': topGempa.mag >= 5.0 ? 'urgent' : 'high',
+              'Tags': 'warning,rotating_light'
+            },
+            body: `${topGempa.info}\n${topGempa.ai.narasi || ''}`
+          }).catch(err => console.error('Gagal kirim ntfy:', err));
+          if (suaraAktif) {
+            putarSemuaPeringatan(`${topGempa.ai.status}. Magnitudo ${topGempa.mag}. ${topGempa.ai.narasi}`);
+          }
+        }
 
-muatDataGempa();
-setInterval(muatDataGempa, 15000);
-</script>
+        muatDataGempa();
+        setInterval(muatDataGempa, 15000);
+        </script>
 
+  
     
       
   
-            
-    
 
         
 
