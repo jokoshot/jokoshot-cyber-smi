@@ -1,2 +1,8 @@
-self.addEventListener('install', e => self.skipWaiting());
-self.addEventListener('fetch', e => {});
+self.addEventListener('install', (event) => {
+  self.skipWaiting();
+});
+
+self.addEventListener('fetch', (event) => {
+  event.respondWith(fetch(event.request));
+});
+
