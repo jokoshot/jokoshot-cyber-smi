@@ -1,23 +1,26 @@
-import json, math, os, ssl, urllib.request
+import json, math, os, requests, urllib3
 from datetime import datetime, timezone
+
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 OUT_FILE = "seismo.json"
 SLAT, SLON = -6.9277, 106.9300
-CTX = ssl._create_unverified_context()
 NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "")
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36",
+    "Accept": "application/json"
+}
 
 def kirim_ntfy(judul, pesan, prioritas="high"):
     if not NTFY_TOPIC:
         return
-    url = f"https://ntfy.sh{NTFY_TOPIC}"
-    headers = {
-        "Title": judul.encode("utf-8"),
-        "Priority": prioritas,
-        "Tags": "rotating_light,warning"
-    }
     try:
-        req = urllib.request.Request(url, data=pesan.encode("utf-8"), headers=headers)
-        urllib.request.urlopen(req, timeout=10, context=CTX)
+        requests.post(
+            f"https://ntfy.sh{NTFY_TOPIC}",
+            data=pesan.encode("utf-8"),
+            headers={"Title": judul.encode("utf-8"), "Priority": prioritas, "Tags": "rotating_light,warning"},
+            timeout=10
+        )
     except Exception as e:
         print("Gagal kirim ntfy:", e)
 
@@ -33,82 +36,112 @@ def buat_himbauan_ai(mag, kedalaman, wilayah, jarak_km, potensi=""):
     if is_tsunami:
         return "BAHAYA TSUNAMI", True, (
             f"PERINGATAN TSUNAMI! Gempa besar magnitudo {m} di {wilayah} ({jarak_km} km). "
-            f"Segera jauhi pantai menuju tempat tinggi sekarang juga!"
+            f"Segera jauhi pantai menuju tempat tinggi!"
         )
     elif m >= 5.0:
         return "WASPADA GEMPA KUAT", False, (
-            f"Gempa signifikan magnitudo {m} terdeteksi di {wilayah}. "
-            f"Waspada gempa susulan dan jauhi bangunan retak."
+            f"Gempa signifikan magnitudo {m} terdeteksi di {wilayah}. Waspada gempa susulan."
         )
     elif m >= 3.5:
         return "GEMPA DIRASAKAN", False, (
-            f"Terdeteksi gempa magnitudo {m} di {wilayah} kedalaman {kedalaman}. Tetap tenang dan waspada."
+            f"Terdeteksi gempa magnitudo {m} di {wilayah} kedalaman {kedalaman}. Tetap waspada."
         )
     else:
-        return "INFO GEMPA", False, f"Gempa ringan magnitudo {m} tercatat di {wilayah}."
-
-def ambil_json(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=15, context=CTX) as res:
-        return json.loads(res.read().decode("utf-8"))
+        return "INFO GEMPA DUNIA", False, f"Gempa magnitudo {m} tercatat di {wilayah}."
 
 def main():
     daftar_gempa = []
 
-    # 1. Data BMKG (Indonesia)
+    # 1. Sumber Global Utama: USGS Earthquake API (Seluruh Dunia M2.5+)
     try:
-        bmkg = ambil_json("https://bmkg.go.id")
-        g = bmkg["Infogempa"]["gempa"]
-        lat, lon = map(float, g["Coordinates"].split(","))
-        jarak = hitung_jarak(SLAT, SLON, lat, lon)
-        status, tsunami, msg = buat_himbauan_ai(
-            g["Magnitude"], g["Kedalaman"], g["Wilayah"], jarak, g.get("Potensi", "")
+        r = requests.get(
+            "https://usgs.gov",
+            headers=HEADERS,
+            timeout=20
         )
-        info_teks = (
-            f"{g['Wilayah']}\n"
-            f"{g['Tanggal']} {g['Jam']} • {g['Kedalaman']} • Jarak SMI: {jarak} km\n"
-            f"Dirasakan: {g.get('Dirasakan', '-')}"
-        )
-        daftar_gempa.append({
-            "id": f"BMKG-{g['DateTime']}",
-            "timestamp": g["DateTime"],
-            "mag": float(g["Magnitude"]),
-            "info": info_teks,
-            "ai": {"status": status, "tsunami": tsunami, "msg": msg}
-        })
-    except Exception as e:
-        print("Error BMKG:", e)
-
-    # 2. Data USGS (Seluruh Dunia M2.5+ 24 Jam Terakhir)
-    try:
-        usgs = ambil_json("https://usgs.gov")
-        for feat in usgs.get("features", [])[:20]:
+        r.raise_for_status()
+        usgs = r.json()
+        for feat in usgs.get("features", []):
             props = feat["properties"]
             coords = feat["geometry"]["coordinates"]
-            lon, lat, depth = coords[0], coords[1], round(coords[2], 1)
-            mag = round(float(props["mag"]), 1)
-            wilayah = props["place"] or "Wilayah Global"
+            lon, lat, depth = coords[0], coords[1], round(float(coords[2] or 0), 1)
+            mag = round(float(props["mag"] or 0), 1)
+            wilayah = props.get("place") or "Wilayah Global"
             waktu_ms = props["time"]
             dt_utc = datetime.fromtimestamp(waktu_ms / 1000, tz=timezone.utc)
             waktu_str = dt_utc.strftime("%d %b %Y %H:%M:%S UTC")
             jarak = hitung_jarak(SLAT, SLON, lat, lon)
             status, tsunami, msg = buat_himbauan_ai(mag, f"{depth} km", wilayah, jarak)
 
-            info_teks = (
-                f"[GLOBAL] {wilayah}\n"
-                f"{waktu_str} • {depth} km • Jarak SMI: {jarak} km"
-            )
             daftar_gempa.append({
                 "id": f"USGS-{feat['id']}",
                 "timestamp": dt_utc.isoformat(),
                 "mag": mag,
-                "info": info_teks,
+                "info": f"[GLOBAL] {wilayah}\n{waktu_str} • {depth} km • Jarak SMI: {jarak} km",
                 "ai": {"status": status, "tsunami": tsunami, "msg": msg}
             })
+        print(f"Berhasil ambil {len(daftar_gempa)} data dari USGS.")
     except Exception as e:
-        print("Error USGS:", e)
+        print("Error USGS:", repr(e))
 
-    daftar_gempa.sort(key=lambda x: x["timestamp"], reverse=True)
+    # 2. Sumber Global Cadangan: EMSC SeismicPortal (jika USGS gangguan)
+    if not daftar_gempa:
+        try:
+            r_emsc = requests.get(
+                "https://seismicportal.eu",
+                headers=HEADERS,
+                timeout=20
+            )
+            r_emsc.raise_for_status()
+            emsc = r_emsc.json()
+            for feat in emsc.get("features", []):
+                p = feat["properties"]
+                lat, lon = float(p["lat"]), float(p["lon"])
+                depth = round(float(p.get("depth", 0)), 1)
+                mag = round(float(p.get("mag", 0)), 1)
+                wilayah = p.get("flynn_region") or "Global Region"
+                waktu_str = p.get("time", "")
+                jarak = hitung_jarak(SLAT, SLON, lat, lon)
+                status, tsunami, msg = buat_himbauan_ai(mag, f"{depth} km", wilayah, jarak)
+
+                daftar_gempa.append({
+                    "id": f"EMSC-{feat.get('id', waktu_str)}",
+                    "timestamp": waktu_str,
+                    "mag": mag,
+                    "info": f"[EMSC GLOBAL] {wilayah}\n{waktu_str} • {depth} km • Jarak SMI: {jarak} km",
+                    "ai": {"status": status, "tsunami": tsunami, "msg": msg}
+                })
+            print(f"Berhasil ambil {len(daftar_gempa)} data dari EMSC.")
+        except Exception as e:
+            print("Error EMSC:", repr(e))
+
+    # 3. Sumber Lokal Indonesia: BMKG
+    try:
+        r_bmkg = requests.get(
+            "https://bmkg.go.id",
+            headers=HEADERS,
+            timeout=15,
+            verify=False
+        )
+        r_bmkg.raise_for_status()
+        g = r_bmkg.json()["Infogempa"]["gempa"]
+        lat, lon = map(float, g["Coordinates"].split(","))
+        jarak = hitung_jarak(SLAT, SLON, lat, lon)
+        status, tsunami, msg = buat_himbauan_ai(
+            g["Magnitude"], g["Kedalaman"], g["Wilayah"], jarak, g.get("Potensi", "")
+        )
+        daftar_gempa.append({
+            "id": f"BMKG-{g['DateTime']}",
+            "timestamp": g["DateTime"],
+            "mag": float(g["Magnitude"]),
+            "info": f"[BMKG] {g['Wilayah']}\n{g['Tanggal']} {g['Jam']} • {g['Kedalaman']} • Jarak SMI: {jarak} km",
+            "ai": {"status": status, "tsunami": tsunami, "msg": msg}
+        })
+        print("Berhasil ambil data BMKG.")
+    except Exception as e:
+        print("Error BMKG:", repr(e))
+
+    daftar_gempa.sort(key=lambda x: str(x["timestamp"]), reverse=True)
 
     id_lama = ""
     if os.path.exists(OUT_FILE):
@@ -117,8 +150,6 @@ def main():
                 lama = json.load(f)
                 if isinstance(lama, list) and lama:
                     id_lama = lama[0].get("id", "")
-                elif isinstance(lama, dict) and lama.get("gempa"):
-                    id_lama = lama["gempa"][0].get("id", "")
         except Exception:
             pass
 
