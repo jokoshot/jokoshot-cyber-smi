@@ -80,8 +80,7 @@
   <div style="color:#00ffff; font-weight:bold; font-size:0.82rem; margin-bottom:6px;">📍 DAFTAR LOKASI GEMPA (KECIL & BESAR)</div>
   <div id="daftar-lokasi-gempa" style="max-height:220px; overflow-y:auto; font-size:0.78rem;"></div>
 </div>
-
-      <script>
+<script>
 let suaraAktif = false;
 let idTerakhir = localStorage.getItem('last_seismo_id') || '';
 let topGempa = null;
@@ -92,7 +91,6 @@ document.getElementById('btn-audio-toggle').onclick = function() {
   this.textContent = '✅ SUARA AKTIF (KLIK TES)';
   this.style.background = '#10b981';
 
-  // Putar file peringatan.mp3 milik Anda + suara AI
   audioSirine.currentTime = 0;
   audioSirine.play().catch(() => {});
 
@@ -116,43 +114,62 @@ async function muatDataGempa() {
   const listDiv = document.getElementById('daftar-lokasi-gempa');
   let gabungan = [];
 
-  // 1. Ambil dari seismo.json (GitHub Worker)
-  try {
-    const r1 = await fetch('seismo.json?t=' + Date.now());
-    if (r1.ok) {
-      const d1 = await r1.json();
-      if (Array.isArray(d1)) gabungan = gabungan.concat(d1);
-    }
-  } catch (e) {}
+  // 1. Ambil langsung dari GitHub Raw & seismo.json
+  const sumberJson = [
+    'https://githubusercontent.com' + Date.now(),
+    'seismo.json?t=' + Date.now()
+  ];
+  for (const url of sumberJson) {
+    try {
+      const r1 = await fetch(url);
+      if (r1.ok) {
+        const d1 = await r1.json();
+        if (Array.isArray(d1) && d1.length > 0) {
+          gabungan = gabungan.concat(d1);
+          break;
+        }
+      }
+    } catch (e) {}
+  }
 
-  // 2. Ambil langsung dari USGS Seluruh Dunia
-  try {
-    const r2 = await fetch('https://usgs.gov');
-    if (r2.ok) {
-      const d2 = await r2.json();
-      const usgsList = (d2.features || []).slice(0, 15).map(f => {
-        const p = f.properties;
-        const [lon, lat, depth] = f.geometry.coordinates;
-        const mag = Number(p.mag || 0).toFixed(1);
-        const wkt = new Date(p.time).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }) + ' WIB';
-        return {
-          id: 'USGS-' + f.id,
-          timestamp: p.time,
-          mag: parseFloat(mag),
-          info: `[GLOBAL] ${p.place}\n${wkt} • Kedalaman ${depth.toFixed(1)} km`,
-          ai: {
-            status: mag >= 5.0 ? 'WASPADA GEMPA KUAT' : 'INFO GEMPA DUNIA',
-            tsunami: false,
-            msg: `Gempa magnitudo ${mag} terdeteksi di ${p.place}.`
-          }
-        };
-      });
-      gabungan = gabungan.concat(usgsList);
-    }
-  } catch (e) {}
+  // 2. Ambil langsung USGS Dunia + Proxy Cadangan (tembus blokir 4G)
+  const usgsUrl = 'https://usgs.gov';
+  const sumberUsgs = [
+    usgsUrl,
+    'https://allorigins.win' + encodeURIComponent(usgsUrl)
+  ];
+  for (const url of sumberUsgs) {
+    try {
+      const r2 = await fetch(url);
+      if (r2.ok) {
+        const d2 = await r2.json();
+        if (d2 && Array.isArray(d2.features)) {
+          const usgsList = d2.features.slice(0, 15).map(f => {
+            const p = f.properties;
+            const [lon, lat, depth] = f.geometry.coordinates;
+            const mag = Number(p.mag || 0).toFixed(1);
+            const wkt = new Date(p.time).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }) + ' WIB';
+            return {
+              id: 'USGS-' + f.id,
+              timestamp: p.time,
+              mag: parseFloat(mag),
+              info: `[GLOBAL] ${p.place}\n${wkt} • Kedalaman ${depth.toFixed(1)} km`,
+              ai: {
+                status: mag >= 5.0 ? 'WASPADA GEMPA KUAT' : 'INFO GEMPA DUNIA',
+                tsunami: false,
+                msg: `Gempa magnitudo ${mag} terdeteksi di ${p.place}.`
+              }
+            };
+          });
+          gabungan = gabungan.concat(usgsList);
+          break;
+        }
+      }
+    } catch (e) {}
+  }
 
   if (gabungan.length === 0) {
-    boxAI.textContent = 'Menunggu data... Pastikan GitHub Actions sudah dijalankan.';
+    boxAI.textContent = 'Koneksi API tertahan jaringan. Mencoba ulang dalam 15 detik...';
     return;
   }
 
@@ -180,7 +197,7 @@ async function muatDataGempa() {
     </div>
   `).join('');
 
-  // Bunyikan peringatan.mp3 + AI setiap ada gempa baru di dunia
+  // Otomatis bunyikan peringatan.mp3 + Suara AI saat ada gempa baru di dunia
   if (topGempa.id !== idTerakhir) {
     idTerakhir = topGempa.id;
     localStorage.setItem('last_seismo_id', topGempa.id);
@@ -196,7 +213,7 @@ muatDataGempa();
 setInterval(muatDataGempa, 15000);
 </script>
 
-
+      
   
       <!-- PANTAUAN LOKASI & PETA DUNIA NYATA ISS NASA -->
 <div id="iss-nasa-box" style="background:#040d17;border:1px solid #00d4ff;border-radius:12px;padding:12px;margin:14px 0;box-shadow:0 0 20px rgba(0,212,255,0.25);">
