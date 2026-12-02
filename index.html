@@ -81,15 +81,33 @@
   <div id="daftar-lokasi-gempa" style="max-height:220px; overflow-y:auto; font-size:0.78rem;"></div>
 </div>
 
-    <script>
+    
+      <script>
 let suaraAktif = false;
 let idTerakhir = localStorage.getItem('last_seismo_id') || '';
 let topGempa = null;
 
-// Gunakan URL langsung dari repositori GitHub Anda (cabang main/utama) + fallback lokal
 const audioSirine = new Audio('https://githubusercontent.com');
 audioSirine.crossOrigin = 'anonymous';
 audioSirine.volume = 1.0;
+
+function bunyiBeepPasti() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new Ctx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(880, ctx.currentTime);
+    osc.frequency.setValueAtTime(660, ctx.currentTime + 0.3);
+    osc.frequency.setValueAtTime(880, ctx.currentTime + 0.6);
+    gain.gain.setValueAtTime(0.6, ctx.currentTime);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 1.0);
+  } catch (e) {}
+}
 
 function bicaraTeks(teks) {
   if (!('speechSynthesis' in window)) return;
@@ -99,9 +117,6 @@ function bicaraTeks(teks) {
     u.lang = 'id-ID';
     u.rate = 1.0;
     u.volume = 1.0;
-    const voices = window.speechSynthesis.getVoices();
-    const suaraID = voices.find(v => v.lang.toLowerCase().includes('id'));
-    if (suaraID) u.voice = suaraID;
     window.speechSynthesis.speak(u);
   } catch (e) {}
 }
@@ -109,47 +124,19 @@ function bicaraTeks(teks) {
 function putarSemuaPeringatan(teks) {
   if (!suaraAktif) return;
 
+  // Bunyikan nada langsung agar browser HP membuka kunci audio seketika
+  bunyiBeepPasti();
+
+  // Putar file peringatan.mp3
   audioSirine.pause();
   audioSirine.currentTime = 0;
-
-  audioSirine.onended = () => {
-    bicaraTeks(teks);
-  };
-
-  audioSirine.play().catch((err) => {
-    // Jika link GitHub gagal, coba file lokal peringatan.mp3
-    const lokalAudio = new Audio('./peringatan.mp3');
-    lokalAudio.onended = () => bicaraTeks(teks);
-    lokalAudio.play().catch(() => bicaraTeks(teks));
+  audioSirine.play().catch(() => {
+    const lokalAudio = new Audio('peringatan.mp3');
+    lokalAudio.play().catch(() => {});
   });
-}
 
-document.getElementById('btn-audio-toggle').onclick = function() {
-  suaraAktif = true;
-  this.textContent = '✅ SUARA AKTIF (KLIK TES)';
-  this.style.background = '#10b981';
-
-  // Pancing unlock audio & TTS di Chrome Android
-  if ('speechSynthesis' in window) {
-    window.speechSynthesis.getVoices();
-  }
-
-  const teksTes = topGempa
-    ? `Peringatan gempa magnitudo ${topGempa.mag}. ${topGempa.ai.msg}`
-    : 'Sistem peringatan gempa bumi lokal dan global aktif.';
-  putarSemuaPeringatan(teksTes);
-};
-
-      
-  // 2. Langsung panggil suara AI tanpa jeda agar tidak diblokir Chrome HP
-  if ('speechSynthesis' in window) {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(teks);
-    u.lang = 'id-ID';
-    u.rate = 1.0;
-    u.volume = 1.0;
-    window.speechSynthesis.speak(u);
-  }
+  // Bacakan peringatan AI
+  bicaraTeks(teks);
 }
 
 document.getElementById('btn-audio-toggle').onclick = function() {
@@ -168,7 +155,7 @@ async function muatDataGempa() {
   const listDiv = document.getElementById('daftar-lokasi-gempa');
   let gabungan = [];
 
-  // JALUR 1: EMSC SeismicPortal (Global)
+  // 1. EMSC SeismicPortal (Global)
   try {
     const rEmsc = await fetch('https://seismicportal.eu');
     if (rEmsc.ok) {
@@ -195,7 +182,7 @@ async function muatDataGempa() {
     }
   } catch (e) {}
 
-  // JALUR 2: Data dari kotak iframe seismograf.html di atasnya
+  // 2. Data dari kotak iframe seismograf.html di atasnya
   try {
     const iframe = document.querySelector('iframe[src*="seismograf"]');
     if (iframe && iframe.contentDocument) {
@@ -222,7 +209,7 @@ async function muatDataGempa() {
     }
   } catch (e) {}
 
-  // JALUR 3: seismo.json lokal
+  // 3. seismo.json lokal
   try {
     const rJson = await fetch('seismo.json?t=' + Date.now());
     if (rJson.ok) {
@@ -268,6 +255,9 @@ async function muatDataGempa() {
 muatDataGempa();
 setInterval(muatDataGempa, 15000);
 </script>
+
+    
+      
   
             
       
