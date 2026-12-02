@@ -610,5 +610,111 @@ cekAll();load();setInterval(cekAll,30000);setInterval(load,15000);
     });
   });
 </script>
+<script>
+(function() {
+  // 1. Buat atau gunakan pemutar audio utama di dalam panel radio
+  let player = document.getElementById('liveRadioAudio') || document.querySelector('audio');
+  if (!player) {
+    player = document.createElement('audio');
+    player.id = 'liveRadioAudio';
+    player.controls = true;
+    player.style.cssText = 'width:100%; height:36px; margin:8px 0; border-radius:6px;';
+    const targetCard = document.querySelector('#radioList')?.parentElement || document.querySelector('.card');
+    if (targetCard) targetCard.appendChild(player);
+  }
+
+  // Saluran Komunikasi Khusus (Langsung bunyi tanpa buka tab baru)
+  const commsChannels = [
+    { name: '✈️ ATC Tokyo Haneda (Live)', url: 'https://liveatc.net', freq: '118.100 MHz' },
+    { name: '✈️ ATC New York JFK (Live)', url: 'https://liveatc.net', freq: '119.100 MHz' },
+    { name: '🚢 Maritim & Cuaca NOAA', url: 'https://cdnstream1.com', freq: '162.550 MHz' },
+    { name: '🛰️ NASA Space Audio', url: 'https://akamaized.net', freq: 'S-Band Live' }
+  ];
+
+  // Fungsi memutar stream langsung
+  window.playLiveStream = function(name, url, freq = 'LIVE STREAM') {
+    player.src = url;
+    player.play().catch(() => alert('Ketuk tombol Play ▶ pada pemutar audio di bawah untuk mulai mendengar.'));
+    // Perbarui layar frekuensi hijau di kotak HT jika ada
+    document.querySelectorAll('.card *').forEach(el => {
+      if (el.children.length === 0 && el.textContent.includes('MHz')) {
+        el.textContent = freq;
+      }
+    });
+    const statusEl = document.getElementById('radioStatusText') || document.querySelector('.badge');
+    if (statusEl) statusEl.textContent = `ON AIR: ${name}`;
+  };
+
+  // 2. Fungsi menarik API Radio Dunia secara otomatis (tanpa API Key)
+  async function fetchGlobalRadioAPI(countryCode = 'ID', keyword = '') {
+    const listContainer = document.getElementById('radioList');
+    if (!listContainer) return;
+    listContainer.innerHTML = '<div style="grid-column:1/-1; color:#00f0ff; font-size:11px; text-align:center;">🔄 Mengambil satelit & stream radio dunia...</div>';
+
+    try {
+      let apiUrl = `https://radio-browser.info`;
+      if (keyword) {
+        apiUrl += `&name=${encodeURIComponent(keyword)}`;
+      } else {
+        apiUrl += `&countrycode=${encodeURIComponent(countryCode)}`;
+      }
+
+      const res = await fetch(apiUrl);
+      const stations = await res.json();
+
+      listContainer.innerHTML = '';
+
+      // Tampilkan saluran komunikasi langsung di urutan teratas
+      if (!keyword) {
+        commsChannels.forEach(ch => {
+          const btn = document.createElement('button');
+          btn.textContent = ch.name;
+          btn.style.cssText = 'border-color:#ffb800; color:#ffb800;';
+          btn.onclick = () => playLiveStream(ch.name, ch.url, ch.freq);
+          listContainer.appendChild(btn);
+        });
+      }
+
+      // Tampilkan stasiun radio hasil API
+      stations.forEach(st => {
+        if (!st.url_resolved) return;
+        const btn = document.createElement('button');
+        btn.textContent = `📻 ${st.name.trim().substring(0, 22)}`;
+        btn.onclick = () => playLiveStream(st.name.trim(), st.url_resolved, `${st.bitrate || 128} kbps`);
+        listContainer.appendChild(btn);
+      });
+    } catch (err) {
+      listContainer.innerHTML = '<div style="grid-column:1/-1; color:#ff3b5c; font-size:11px;">Gagal memuat API Radio. Coba lagi.</div>';
+    }
+  }
+
+  // 3. Hubungkan otomatis ke dropdown negara & kotak pencarian yang sudah ada
+  const countrySelect = document.getElementById('radioCountry');
+  const searchInput = document.getElementById('radioQ');
+
+  if (countrySelect) {
+    // Tambahkan pilihan negara dunia jika belum lengkap
+    const extraCountries = [
+      { code: 'ID', label: '🇮🇩 Indonesia (Nasional & Daerah)' },
+      { code: 'JP', label: '🇯🇵 Jepang (Tokyo / NHK / FM)' },
+      { code: 'US', label: '🇺🇸 Amerika Serikat (News & Talk)' },
+      { code: 'GB', label: '🇬🇧 Inggris / UK (BBC & London)' },
+      { code: 'AU', label: '🇦🇺 Australia (ABC & Maritim)' },
+      { code: 'SA', label: '🇸🇦 Arab Saudi (Makkah / Quran)' }
+    ];
+    countrySelect.innerHTML = extraCountries.map(c => `<option value="${c.code}">${c.label}</option>`).join('');
+    countrySelect.onchange = () => fetchGlobalRadioAPI(countrySelect.value, '');
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') fetchGlobalRadioAPI('', searchInput.value);
+    });
+  }
+
+  // Jalankan otomatis saat halaman dibuka
+  setTimeout(() => fetchGlobalRadioAPI('ID', ''), 1500);
+})();
+</script>
 
  </body></html>
