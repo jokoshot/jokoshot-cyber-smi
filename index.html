@@ -80,41 +80,69 @@
   <div style="color:#00ffff; font-weight:bold; font-size:0.82rem; margin-bottom:6px;">📍 DAFTAR LOKASI GEMPA (KECIL & BESAR)</div>
   <div id="daftar-lokasi-gempa" style="max-height:220px; overflow-y:auto; font-size:0.78rem;"></div>
 </div>
-<script>
+
+    <script>
 let suaraAktif = false;
 let idTerakhir = localStorage.getItem('last_seismo_id') || '';
 let topGempa = null;
 const audioSirine = new Audio('peringatan.mp3');
+let audioCtx = null;
+
+function bunyiSirineCadangan() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sawtooth';
+    const t = audioCtx.currentTime;
+    osc.frequency.setValueAtTime(600, t);
+    osc.frequency.linearRampToValueAtTime(1000, t + 0.5);
+    osc.frequency.linearRampToValueAtTime(600, t + 1.0);
+    gain.gain.setValueAtTime(0.5, t);
+    gain.gain.exponentialRampToValueAtTime(0.01, t + 1.2);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(t);
+    osc.stop(t + 1.2);
+  } catch (e) {}
+}
+
+function putarSemuaPeringatan(teks) {
+  if (!suaraAktif) return;
+
+  // 1. Putar peringatan.mp3 (jika gagal, otomatis pakai sirine cadangan)
+  audioSirine.currentTime = 0;
+  audioSirine.play().catch(() => bunyiSirineCadangan());
+
+  // 2. Langsung panggil suara AI tanpa jeda agar tidak diblokir Chrome HP
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(teks);
+    u.lang = 'id-ID';
+    u.rate = 1.0;
+    u.volume = 1.0;
+    window.speechSynthesis.speak(u);
+  }
+}
 
 document.getElementById('btn-audio-toggle').onclick = function() {
   suaraAktif = true;
   this.textContent = '✅ SUARA AKTIF (KLIK TES)';
   this.style.background = '#10b981';
 
-  audioSirine.currentTime = 0;
-  audioSirine.play().catch(() => {});
-
   const teksTes = topGempa
     ? `Peringatan gempa magnitudo ${topGempa.mag}. ${topGempa.ai.msg}`
     : 'Sistem peringatan gempa bumi lokal dan global aktif.';
-  bicaraAI(teksTes);
+  putarSemuaPeringatan(teksTes);
 };
-
-function bicaraAI(teks) {
-  if (!suaraAktif || !('speechSynthesis' in window)) return;
-  window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(teks);
-  u.lang = 'id-ID';
-  u.rate = 1.0;
-  setTimeout(() => window.speechSynthesis.speak(u), 1500);
-}
 
 async function muatDataGempa() {
   const boxAI = document.getElementById('box-himbauan-ai');
   const listDiv = document.getElementById('daftar-lokasi-gempa');
   let gabungan = [];
 
-  // JALUR 1: Ambil langsung dari EMSC SeismicPortal (Global, 100% support CORS di semua HP)
+  // JALUR 1: EMSC SeismicPortal (Global)
   try {
     const rEmsc = await fetch('https://seismicportal.eu');
     if (rEmsc.ok) {
@@ -141,7 +169,7 @@ async function muatDataGempa() {
     }
   } catch (e) {}
 
-  // JALUR 2: Ambil data dari kotak iframe seismograf.html di atasnya
+  // JALUR 2: Data dari kotak iframe seismograf.html di atasnya
   try {
     const iframe = document.querySelector('iframe[src*="seismograf"]');
     if (iframe && iframe.contentDocument) {
@@ -168,7 +196,7 @@ async function muatDataGempa() {
     }
   } catch (e) {}
 
-  // JALUR 3: Ambil dari seismo.json lokal
+  // JALUR 3: seismo.json lokal
   try {
     const rJson = await fetch('seismo.json?t=' + Date.now());
     if (rJson.ok) {
@@ -177,10 +205,7 @@ async function muatDataGempa() {
     }
   } catch (e) {}
 
-  if (gabungan.length === 0) {
-    boxAI.textContent = 'Memindai satelit seismik global...';
-    return;
-  }
+  if (gabungan.length === 0) return;
 
   const unik = [];
   const seen = new Set();
@@ -209,9 +234,7 @@ async function muatDataGempa() {
     idTerakhir = topGempa.id;
     localStorage.setItem('last_seismo_id', topGempa.id);
     if (suaraAktif) {
-      audioSirine.currentTime = 0;
-      audioSirine.play().catch(() => {});
-      bicaraAI(`${topGempa.ai.status}. Magnitudo ${topGempa.mag}. ${topGempa.ai.msg}`);
+      putarSemuaPeringatan(`${topGempa.ai.status}. Magnitudo ${topGempa.mag}. ${topGempa.ai.msg}`);
     }
   }
 }
@@ -219,7 +242,8 @@ async function muatDataGempa() {
 muatDataGempa();
 setInterval(muatDataGempa, 15000);
 </script>
-
+  
+            
       
       
  <!-- PANTAUAN LOKASI & PETA DUNIA NYATA ISS NASA -->
