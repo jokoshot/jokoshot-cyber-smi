@@ -82,7 +82,119 @@
 </div>
 
 
-      
+      <script>
+let suaraAktif = false;
+let idTerakhir = localStorage.getItem('last_seismo_id') || '';
+let topGempa = null;
+let audioCtx = null;
+
+document.getElementById('btn-audio-toggle').onclick = function() {
+  suaraAktif = true;
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  this.textContent = '✅ SUARA AKTIF (KLIK TES)';
+  this.style.background = '#10b981';
+  bunyiSirine(false);
+  bicaraAI(topGempa ? `Peringatan gempa magnitudo ${topGempa.mag}. ${topGempa.ai.msg}` : 'Sistem peringatan gempa dunia aktif.');
+};
+
+function bunyiSirine(tsunami) {
+  if (!suaraAktif || !audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = tsunami ? 'sawtooth' : 'triangle';
+  const t = audioCtx.currentTime;
+  osc.frequency.setValueAtTime(550, t);
+  osc.frequency.linearRampToValueAtTime(980, t + 0.5);
+  osc.frequency.linearRampToValueAtTime(550, t + 1.2);
+  gain.gain.setValueAtTime(0.4, t);
+  gain.gain.exponentialRampToValueAtTime(0.01, t + 1.4);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(t);
+  osc.stop(t + 1.4);
+}
+
+function bicaraAI(teks) {
+  if (!suaraAktif || !window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(teks);
+  u.lang = 'id-ID';
+  setTimeout(() => window.speechSynthesis.speak(u), 700);
+}
+
+async function muatDataGempa() {
+  const boxAI = document.getElementById('box-himbauan-ai');
+  const listDiv = document.getElementById('daftar-lokasi-gempa');
+  let gabungan = [];
+
+  try {
+    const r1 = await fetch('seismo.json?t=' + Date.now());
+    if (r1.ok) {
+      const d1 = await r1.json();
+      if (Array.isArray(d1)) gabungan = gabungan.concat(d1);
+    }
+  } catch (e) {}
+
+  try {
+    const r2 = await fetch('https://usgs.gov');
+    if (r2.ok) {
+      const d2 = await r2.json();
+      const usgsList = (d2.features || []).slice(0, 15).map(f => {
+        const p = f.properties;
+        const [lon, lat, depth] = f.geometry.coordinates;
+        const mag = Number(p.mag || 0).toFixed(1);
+        const wkt = new Date(p.time).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }) + ' WIB';
+        return {
+          id: 'USGS-' + f.id,
+          timestamp: p.time,
+          mag: parseFloat(mag),
+          info: `[GLOBAL] ${p.place}\n${wkt} • Kedalaman ${depth.toFixed(1)} km`,
+          ai: {
+            status: mag >= 5.0 ? 'WASPADA GEMPA KUAT' : 'INFO GEMPA DUNIA',
+            tsunami: false,
+            msg: `Gempa magnitudo ${mag} terdeteksi di ${p.place}.`
+          }
+        };
+      });
+      gabungan = gabungan.concat(usgsList);
+    }
+  } catch (e) {}
+
+  if (gabungan.length === 0) {
+    boxAI.textContent = 'Gagal memuat data API. Periksa koneksi internet.';
+    return;
+  }
+
+  gabungan.sort((a, b) => new Date(b.timestamp || 0) - new Date(a.timestamp || 0));
+  topGempa = gabungan[0];
+
+  boxAI.style.borderLeftColor = topGempa.mag >= 5.0 ? '#ef4444' : '#ffaa00';
+  boxAI.innerHTML = `<b style="color:#fbbf24">(${topGempa.ai.status}) M ${topGempa.mag}</b><br>${topGempa.info.replace(/\n/g, '<br>')}<br><span style="color:#38bdf8">🤖 ${topGempa.ai.msg}</span>`;
+
+  listDiv.innerHTML = gabungan.map(g => `
+    <div style="padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.1);">
+      <div style="display:flex; justify-content:space-between; color:${g.mag >= 5.0 ? '#ef4444' : '#10b981'}; font-weight:bold;">
+        <span>${g.info.split('\n')[0]}</span><span>M ${g.mag}</span>
+      </div>
+      <div style="color:#94a3b8; font-size:0.74rem;">${g.info.split('\n')[1] || ''}</div>
+    </div>
+  `).join('');
+
+  if (topGempa.id !== idTerakhir) {
+    idTerakhir = topGempa.id;
+    localStorage.setItem('last_seismo_id', topGempa.id);
+    if (suaraAktif) {
+      bunyiSirine(topGempa.ai.tsunami);
+      bicaraAI(`${topGempa.ai.status}. Magnitudo ${topGempa.mag}. ${topGempa.ai.msg}`);
+    }
+  }
+}
+
+muatDataGempa();
+setInterval(muatDataGempa, 15000);
+</script>
+
       
       
       <!-- PANTAUAN LOKASI & PETA DUNIA NYATA ISS NASA -->
