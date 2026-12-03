@@ -127,11 +127,45 @@
       if (label === 'DUNIA') document.getElementById('btnWorld').classList.add('active-btn');
     }
 
+        let lastQuakeId = null;
+
+    function announceQuake(title, mag, isTsunami) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel(); // Hentikan suara sebelumnya jika bertumpuk
+      
+      // Bersihkan tag [BMKG] atau [DUNIA] agar dibaca lebih natural oleh robot
+      const cleanLoc = title.replace(/\[BMKG\]|\[DUNIA\]/g, '').trim();
+      let msg = `Perhatian. Terdeteksi gempa bumi terkini berkekuatan ${mag} skala richter, di wilayah ${cleanLoc}.`;
+      if (isTsunami) {
+        msg += " Peringatan dini tsunami aktif. Harap segera menjauh dari pantai.";
+      }
+
+      const speech = new SpeechSynthesisUtterance(msg);
+      speech.lang = 'id-ID'; // Logat Bahasa Indonesia
+      speech.rate = 0.95;    // Kecepatan bicara sedikit tegas
+      speech.pitch = 0.9;    // Nada suara sedikit berat ala sistem peringatan
+      window.speechSynthesis.speak(speech);
+    }
+
     function toggleAudio() {
       const a = document.getElementById('alarmAudio');
       audioOn = !audioOn;
       document.getElementById('btnAudio').innerText = audioOn ? '[🔊 SUARA: ON]' : '[🔊 SUARA: OFF]';
-      if (audioOn) a.play().catch(() => {}); else { a.pause(); a.currentTime = 0; }
+      
+      if (audioOn) {
+        // Buka izin audio & suara robot di browser HP
+        a.play().then(() => { 
+          setTimeout(() => { 
+            a.pause(); 
+            a.currentTime = 0; 
+            announceQuake("Sistem Pemantauan Sukabumi dan Dunia Aktif", "0", false);
+          }, 1000); 
+        }).catch(() => {});
+      } else {
+        a.pause(); 
+        a.currentTime = 0;
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      }
     }
 
     async function loadJson() {
@@ -143,10 +177,28 @@
           document.getElementById('skWeather').innerText = data.sukabumi.weather;
         }
         document.getElementById('tsuCount').innerText = (data.tsunami_count || 0) + " AKTIF";
+        
         if (data.points && data.points.length > 0) {
           points = data.points;
           const q = points.find(p => p.type === 'Q');
-          if (q) document.getElementById('latestMag').innerText = q.val + " SR";
+          if (q) {
+            document.getElementById('latestMag').innerText = q.val + " SR";
+            
+            // Jika terdeteksi gempa baru dan suara dalam posisi ON
+            if (lastQuakeId && q.id !== lastQuakeId && audioOn) {
+              const a = document.getElementById('alarmAudio');
+              a.currentTime = 0;
+              a.play().catch(() => {});
+              
+              // Setelah sirine berbunyi 3 detik, bacakan lokasi & magnitudo
+              a.onended = () => announceQuake(q.title, q.val, q.tsu);
+              setTimeout(() => {
+                if (!a.paused) { a.pause(); a.currentTime = 0; }
+                announceQuake(q.title, q.val, q.tsu);
+              }, 3500);
+            }
+            lastQuakeId = q.id;
+          }
           document.getElementById('fCount').innerText = points.length + " LIVE";
           renderList();
           if (!active) pick(0, false);
@@ -154,6 +206,7 @@
       } catch (e) {}
     }
 
+    
     function renderList() {
       document.getElementById('feedList').innerHTML = points.map((it, i) =>
         '<div class="item ' + (active && it.id === active.id ? 'active' : '') + '" onclick="pick(' + i + ')">' +
