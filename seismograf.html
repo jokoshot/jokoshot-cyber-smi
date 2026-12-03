@@ -168,44 +168,126 @@
       }
     }
 
-    async function loadJson() {
-      try {
-        const res = await fetch('seismo.json?t=' + Date.now());
-        const data = await res.json();
-        if (data.sukabumi) {
-          document.getElementById('skTemp').innerText = data.sukabumi.temp + " / " + data.sukabumi.wind;
-          document.getElementById('skWeather').innerText = data.sukabumi.weather;
-        }
-        document.getElementById('tsuCount').innerText = (data.tsunami_count || 0) + " AKTIF";
-        
-        if (data.points && data.points.length > 0) {
-          points = data.points;
-          const q = points.find(p => p.type === 'Q');
-          if (q) {
-            document.getElementById('latestMag').innerText = q.val + " SR";
-            
-            // Jika terdeteksi gempa baru dan suara dalam posisi ON
-            if (lastQuakeId && q.id !== lastQuakeId && audioOn) {
-              const a = document.getElementById('alarmAudio');
-              a.currentTime = 0;
-              a.play().catch(() => {});
-              
-              // Setelah sirine berbunyi 3 detik, bacakan lokasi & magnitudo
-              a.onended = () => announceQuake(q.title, q.val, q.tsu);
-              setTimeout(() => {
-                if (!a.paused) { a.pause(); a.currentTime = 0; }
-                announceQuake(q.title, q.val, q.tsu);
-              }, 3500);
-            }
-            lastQuakeId = q.id;
-          }
-          document.getElementById('fCount').innerText = points.length + " LIVE";
-          renderList();
-          if (!active) pick(0, false);
-        }
-      } catch (e) {}
+        function getWeatherUI(code) {
+      if (code === 0) return { icon: "☀️", text: "CERAH" };
+      if (code <= 3) return { icon: "☁️", text: "BERAWAN" };
+      if (code <= 48) return { icon: "🌫️", text: "KABUT" };
+      if (code <= 67) return { icon: "🌧️", text: "HUJAN RINGAN" };
+      if (code <= 82) return { icon: "⛈️", text: "HUJAN DERAS" };
+      return { icon: "⚡", text: "BADAI PETIR" };
     }
 
+    async function loadJson() {
+      let data = {
+        sukabumi: { temp: "24°C", wind: "5 km/j", weather: "☁️ BERAWAN" },
+        tsunami_count: 0,
+        points: []
+      };
+
+      try {
+        // 1. Tarik Cuaca Sukabumi Real-Time (-6.92, 106.92)
+        const wRes = await fetch(`https://open-meteo.com`);
+        if (wRes.ok) {
+          const wJson = await wRes.json();
+          const cur = wJson.current;
+          const wUI = getWeatherUI(cur.weather_code);
+          data.sukabumi = {
+            temp: `${Math.round(cur.temperature_2m)}°C`,
+            wind: `${Math.round(cur.wind_speed_10m)} km/j`,
+            weather: `${wUI.icon} ${wUI.text}`
+          };
+          // Tambahkan titik cuaca Sukabumi ke radar
+          data.points.push({
+            id: "weather-smi",
+            type: "W",
+            val: `${Math.round(cur.temperature_2m)}°`,
+            lbl: "CUACA",
+            title: "[CUACA] KOTA SUKABUMI",
+            sub: `${wUI.text} • Angin ${Math.round(cur.wind_speed_10m)} km/j`,
+            lat: -6.92,
+            lng: 106.92,
+            tsu: false
+          });
+        }
+
+        // 2. Tarik Data Gempa Terbaru & Terkini Langsung dari BMKG
+        const [autoRes, terkiniRes] = await Promise.all([
+          fetch(`https://bmkg.go.id{Date.now()}`),
+          fetch(`https://bmkg.go.id{Date.now()}`)
+        ]);
+
+        const rawGempa = [];
+        if (autoRes.ok) {
+          const autoJson = await autoRes.json();
+          rawGempa.push(autoJson.Infogempa.gempa);
+        }
+        if (terkiniRes.ok) {
+          const terkiniJson = await terkiniRes.json();
+          const list = terkiniJson.Infogempa.gempa || [];
+          list.forEach(g => {
+            if (!rawGempa.some(x => x.DateTime === g.DateTime)) rawGempa.push(g);
+          });
+        }
+
+        let tsuCount = 0;
+        rawGempa.forEach(g => {
+          const [lat, lng] = g.Coordinates.split(',').map(Number);
+          const isTsu = (g.Potensi || "").toLowerCase().includes("berpotensi tsunami");
+          if (isTsu) tsuCount++;
+
+          data.points.unshift({
+            id: g.DateTime || `${g.Tanggal}-${g.Jam}`,
+            type: "Q",
+            val: parseFloat(g.Magnitude).toFixed(1),
+            lbl: "SR",
+            title: `[BMKG] ${g.Wilayah}`,
+            sub: `${g.Tanggal} ${g.Jam} • Kedalaman ${g.Kedalaman} • ${g.Potensi}`,
+            lat: lat,
+            lng: lng,
+            tsu: isTsu
+          });
+        });
+        data.tsunami_count = tsuCount;
+
+      } catch (err) {
+        // Fallback ke seismo.json jika API langsung gagal diakses
+        try {
+          const res = await fetch("seismo.json?t=" + Date.now());
+          data = await res.json();
+        } catch (e) {}
+      }
+
+      // Render ke UI (Sesuai logika asli Anda)
+      if (data.sukabumi) {
+        document.getElementById('skTemp').innerText = data.sukabumi.temp + " / " + data.sukabumi.wind;
+        document.getElementById('skWeather').innerText = data.sukabumi.weather;
+      }
+      document.getElementById('tsuCount').innerText = (data.tsunami_count || 0) + " AKTIF";
+
+      if (data.points && data.points.length > 0) {
+        points = data.points;
+        const q = points.find(p => p.type === "Q");
+        if (q) {
+          document.getElementById('latestMag').innerText = q.val + " SR";
+          if (lastQuakeId && q.id !== lastQuakeId && audioOn) {
+            const a = document.getElementById('alarmAudio');
+            a.currentTime = 0;
+            a.play().catch(() => {});
+            a.onended = () => announceQuake(q.title, q.val, q.tsu);
+            setTimeout(() => {
+              if (!a.paused) { a.pause(); a.currentTime = 0; }
+              announceQuake(q.title, q.val, q.tsu);
+            }, 3500);
+          }
+          lastQuakeId = q.id;
+        }
+        document.getElementById('fCount').innerText = points.length + " LIVE";
+        renderList();
+        if (!active) pick(0, false);
+      }
+    }
+
+    
     
     function renderList() {
       document.getElementById('feedList').innerHTML = points.map((it, i) =>
