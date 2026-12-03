@@ -1,6 +1,9 @@
 {
-  "updated_at": "2026-12-03 15:21:26 WIB",
-  "gempa_terbaru": {},
-  "gempa_dirasakan": [],
-  "cuaca_sukabumi": {}
+  "sukabumi": {
+    "temp": "24°C",
+    "wind": "5 km/j",
+    "weather": "☁️ BERAWAN"
+  },
+  "tsunami_count": 0,
+  "points": []
 }
