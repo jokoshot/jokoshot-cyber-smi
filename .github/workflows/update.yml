@@ -1,43 +1,27 @@
-name: Auto Update Cyber Monitor
+name: Update Data Gempa & Cuaca 24 Jam
 
 on:
   schedule:
-    - cron: '*/15 * * * *'
-  workflow_dispatch:
+    - cron: '*/5 * * * *' # Otomatis jalan setiap 5 menit
+  workflow_dispatch:       # Bisa dijalankan manual kapan saja
 
 permissions:
   contents: write
 
 jobs:
-  update-and-deploy:
+  update-data:
     runs-on: ubuntu-latest
     steps:
-      - name: Ambil file dari repository
+      - name: Ambil kode repositori
         uses: actions/checkout@v4
 
-      - name: Siapkan Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
+      - name: Jalankan seismo_worker.py
+        run: python3 seismo_worker.py
 
-      - name: Jalankan script pembaruan data
-        env:
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      - name: Simpan data terbaru ke seismo.json
         run: |
-          pip install requests ephem
-          python seismo_worker.py || true
-          python iss_worker.py || true
-          python forensik_worker.py || true
+          git config --local user.email "bot@github.com"
+          git config --local user.name "INATEWS Bot"
+          git add seismo.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Update data terkini" && git push)
 
-      - name: Simpan hasil data terbaru ke GitHub
-        run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
-          git add *.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto update data sensor" && git push)
-
-      - name: Upload hasil terbaru ke Surge
-        run: npx surge --project ./ --domain jokoshot-cyber-smi.surge.sh
-        env:
-          SURGE_LOGIN: ${{ secrets.SURGE_LOGIN }}
-          SURGE_TOKEN: ${{ secrets.SURGE_TOKEN }}
