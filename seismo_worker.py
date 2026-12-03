@@ -1,6 +1,18 @@
 import json
+import ssl
 import urllib.request
 from datetime import datetime
+
+ctx = ssl._create_unverified_context()
+headers = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    "Accept": "application/json, text/plain, */*"
+}
+
+def fetch_json(url):
+    req = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(req, context=ctx, timeout=15) as resp:
+        return json.loads(resp.read().decode("utf-8"))
 
 data = {
     "updated": datetime.utcnow().strftime("%H:%M UTC"),
@@ -19,8 +31,8 @@ locs = [
 for loc in locs:
     try:
         url = f"https://open-meteo.com{loc['lat']}&longitude={loc['lng']}&current=temperature_2m,weather_code,cloud_cover,wind_speed_10m"
-        req = urllib.request.urlopen(url, timeout=10)
-        cur = json.loads(req.read().decode())["current"]
+        res = fetch_json(url)
+        cur = res["current"]
         code = cur["weather_code"]
         cloud = cur["cloud_cover"]
         storm = code >= 80
@@ -39,35 +51,35 @@ for loc in locs:
             "val": f"{round(cur['temperature_2m'])}°", "lbl": "⚡PETIR" if storm else "CUACA",
             "storm": storm, "tsu": False, "mag": 0
         })
-    except Exception:
-        pass
+    except Exception as e:
+        print("Weather error:", e)
 
 # 2. Tarik Gempa Indonesia (BMKG)
 try:
-    req = urllib.request.Request("https://bmkg.go.id", headers={"User-Agent": "Mozilla/5.0"})
-    g = json.loads(urllib.request.urlopen(req, timeout=10).read().decode())["Infogempa"]["gempa"]
+    bmkg = fetch_json("https://bmkg.go.id")
+    g = bmkg["Infogempa"]["gempa"]
     lat, lng = map(float, g["Coordinates"].split(","))
     mag = float(g["Magnitude"])
     is_tsu = "berpotensi tsunami" in g["Potensi"].lower()
     if is_tsu:
         data["tsunami_count"] += 1
     data["points"].insert(0, {
-        "id": "bmkg", "type": "Q", "title": f"[BMKG] {g['Wilayah']}",
+        "id": f"bmkg-{g['DateTime']}", "type": "Q", "title": f"[BMKG] {g['Wilayah']}",
         "sub": f"{g['Jam']} • {g['Kedalaman']} • {g['Potensi']}",
         "lat": lat, "lng": lng, "val": f"{mag:.1f}", "lbl": "BMKG",
         "storm": False, "tsu": is_tsu, "mag": mag
     })
-except Exception:
-    pass
+except Exception as e:
+    print("BMKG error:", e)
 
-# 3. Tarik Gempa Dunia & Tsunami 24 Jam (USGS)
+# 3. Tarik Gempa Dunia & Tsunami 24 Jam (USGS M2.5+ agar selalu banyak data)
 try:
-    req = urllib.request.urlopen("https://usgs.gov", timeout=10)
-    features = json.loads(req.read().decode())["features"][:15]
+    usgs = fetch_json("https://usgs.gov")
+    features = usgs["features"][:20]
     for f in features:
         p = f["properties"]
         c = f["geometry"]["coordinates"]
-        is_tsu = p["tsunami"] == 1
+        is_tsu = p.get("tsunami", 0) == 1
         if is_tsu:
             data["tsunami_count"] += 1
         data["points"].append({
@@ -77,9 +89,9 @@ try:
             "lbl": "TSUNAMI" if is_tsu else "USGS",
             "storm": False, "tsu": is_tsu, "mag": p["mag"]
         })
-except Exception:
-    pass
+except Exception as e:
+    print("USGS error:", e)
 
-with open("seismo.json", "w") as out:
-    json.dump(data, out, indent=2)
+with open("seismo.json", "w", encoding="utf-8") as out:
+    json.dump(data, out, indent=2, ensure_ascii=False)
 
