@@ -2,8 +2,8 @@ name: Update Data Gempa & Cuaca 24 Jam
 
 on:
   schedule:
-    - cron: '*/5 * * * *' # Otomatis jalan setiap 5 menit
-  workflow_dispatch:       # Bisa dijalankan manual kapan saja
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -15,8 +15,57 @@ jobs:
       - name: Ambil kode repositori
         uses: actions/checkout@v4
 
-      - name: Jalankan seismo_worker.py
-        run: python3 seismo_worker.py
+      - name: Tarik data asli BMKG, USGS & Cuaca Sukabumi
+        run: |
+          curl -s -L "https://open-meteo.com" -o sk.json || echo "{}" > sk.json
+          curl -s -L -A "Mozilla/5.0" "https://bmkg.go.id" -o bmkg.json || echo "{}" > bmkg.json
+          curl -s -L "https://usgs.gov" -o usgs.json || echo "{}" > usgs.json
+
+          python3 -c '
+          import json
+          from datetime import datetime
+
+          data = {
+              "updated": datetime.utcnow().strftime("%H:%M UTC"),
+              "sukabumi": {"temp": "26°C", "wind": "15 km/j", "weather": "☁️ BERAWAN", "storm": False},
+              "tsunami_count": 0,
+              "points": []
+          }
+
+          try:
+              cur = json.load(open("sk.json"))["current"]
+              code, cloud = cur["weather_code"], cur["cloud_cover"]
+              storm = code >= 80
+              w_txt = "⚡ BADAI PETIR" if code >= 95 else ("🌧️ HUJAN LEBAT" if code >= 80 else f"☁️ AWAN {cloud}%")
+              data["sukabumi"] = {"temp": f"{cur[\"temperature_2m\"]}°C", "wind": f"{cur[\"wind_speed_10m\"]} km/j", "weather": w_txt, "storm": storm}
+              data["points"].append({"id": "sk", "type": "W", "title": "Sukabumi, Jabar (GPS)", "sub": f"{w_txt} • Suhu {cur[\"temperature_2m\"]}°C", "lat": -6.9237, "lng": 106.9287, "val": f"{round(cur[\"temperature_2m\"])}°", "lbl": "⚡PETIR" if storm else "CUACA", "storm": storm, "tsu": False, "mag": 0})
+          except Exception as e:
+              print("SK err:", e)
+
+          try:
+              g = json.load(open("bmkg.json"))["Infogempa"]["gempa"]
+              lat, lng = map(float, g["Coordinates"].split(","))
+              mag = float(g["Magnitude"])
+              tsu = "berpotensi tsunami" in g["Potensi"].lower()
+              if tsu: data["tsunami_count"] += 1
+              data["points"].insert(0, {"id": f"bmkg-{g[\"DateTime\"]}", "type": "Q", "title": f"[BMKG] {g[\"Wilayah\"]}", "sub": f"{g[\"Jam\"]} • {g[\"Kedalaman\"]}", "lat": lat, "lng": lng, "val": f"{mag:.1f}", "lbl": "BMKG", "storm": False, "tsu": tsu, "mag": mag})
+          except Exception as e:
+              print("BMKG err:", e)
+
+          try:
+              feats = json.load(open("usgs.json"))["features"][:20]
+              for f in feats:
+                  p, c = f["properties"], f["geometry"]["coordinates"]
+                  tsu = p.get("tsunami", 0) == 1
+                  if tsu: data["tsunami_count"] += 1
+                  data["points"].append({"id": f["id"], "type": "Q", "title": f"[DUNIA] {p[\"place\"]}", "sub": f"Kedalaman {round(c[2])} km", "lat": c[1], "lng": c[0], "val": f"{p[\"mag\"]:.1f}", "lbl": "TSUNAMI" if tsu else "USGS", "storm": False, "tsu": tsu, "mag": p["mag"]})
+          except Exception as e:
+              print("USGS err:", e)
+
+          with open("seismo.json", "w", encoding="utf-8") as out:
+              json.dump(data, out, indent=2, ensure_ascii=False)
+          print("TOTAL POINTS:", len(data["points"]))
+          '
 
       - name: Simpan data terbaru ke seismo.json
         run: |
