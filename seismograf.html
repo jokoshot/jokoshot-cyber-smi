@@ -1,22 +1,55 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CENTER INDONESIA — OMEGA MULTI-SATELIT HUD</title>
 <style>
 :root{--bg:#030710;--card:rgba(11,20,38,0.88);--border:rgba(0,242,254,0.28);--cyan:#00f2fe;--emerald:#00ff88;--amber:#ffb703;--red:#ff2a5f;--purple:#b5179e;--text:#e2f1ff}
-*{box-sizing:border-box}body{background:radial-gradient(circle at top,#0a182e 0%,#030710 80%);color:var(--text);font-family:system-ui,sans-serif;margin:0;padding:10px}
+*{box-sizing:border-box}
+body{background:radial-gradient(circle at top,#0a182e 0%,#030710 80%);color:var(--text);font-family:system-ui,sans-serif;margin:0;padding:10px;padding-bottom:85px}
 .hud{background:linear-gradient(135deg,rgba(0,242,254,0.14),rgba(11,20,38,0.95));border:1px solid var(--cyan);border-radius:12px;padding:11px 13px;display:flex;justify-content:space-between;align-items:center}
 .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:11px;margin-top:9px}
 .hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;font-size:11.5px;font-weight:800;color:var(--cyan);letter-spacing:0.5px}
-.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}@media(max-width:640px){.grid-2{grid-template-columns:1fr}}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:7px}
 .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:7px}@media(max-width:500px){.grid-4{grid-template-columns:repeat(2,1fr)}}
-.sbox{background:rgba(3,8,18,0.8);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:7px;text-align:center}
+.sbox{background:rgba(3,8,18,0.85);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:7px;text-align:center}
 .sval{font-size:13px;font-weight:800;color:var(--amber);margin-top:2px}.slbl{font-size:9.5px;color:#8ba4c7}
-canvas{width:100%;height:95px;background:#020409;border-radius:8px;border:1px solid rgba(0,242,254,0.2);display:block}#mc{height:255px}
-.bar{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}button{background:rgba(16,37,66,0.9);color:var(--text);border:1px solid var(--border);padding:6px 9px;border-radius:8px;font-size:11px;font-weight:600}
-button.act{background:var(--cyan);color:#030710;border-color:var(--cyan)}button.danger{border-color:var(--red);color:#ff7597}
-table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}th{color:#8ba4c7;text-align:left;padding:5px;border-bottom:1px solid var(--border)}td{padding:6px 5px;border-bottom:1px solid rgba(255,255,255,0.05)}
-</style></head><body>
-<div class="hud"><div><div style="font-weight:800;font-size:14px;color:var(--cyan)">CENTER INDONESIA</div><div style="font-size:10px;color:#8ba4c7">LEMPENG TEKTONIK • PETIR/BADAI • GUNUNG API • SEISMOGRAF CUACA</div></div><div style="color:var(--emerald);font-size:11px;font-weight:800">● MULTI-SATELIT</div></div>
-<div class="bar"><button id="bsnd" onclick="toggleSnd()">Sonar: OFF</button><button id="bauto" onclick="toggleAuto()">Auto Alarm: OFF</button><button class="danger" onclick="tesAlarm()">Tes Sirine & Penyiar</button><button onclick="salinLaporan()">Salin Laporan</button></div>
+canvas{width:100%;height:95px;background:#020409;border-radius:8px;border:1px solid rgba(0,242,254,0.2);display:block}
+#mc{height:245px}
+.bar{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+button{background:rgba(16,37,66,0.9);color:var(--text);border:1px solid var(--border);padding:6px 9px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer}
+button.act{background:var(--cyan);color:#030710;border-color:var(--cyan);font-weight:800}
+button.danger{border-color:var(--red);color:#ff7597}
+select,input{background:#040b18;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px;font-size:11px;width:100%}
+table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}
+th{color:#8ba4c7;text-align:left;padding:5px;border-bottom:1px solid var(--border);font-size:10px}
+td{padding:6px 5px;border-bottom:1px solid rgba(255,255,255,0.05)}
+.smeter{display:flex;gap:3px;margin-top:4px}.sbar{width:6px;height:12px;background:#162844;border-radius:1px}.sbar.on{background:#00f2fe}.sbar.hi{background:#ffb703}
+.ai-bar{position:fixed;bottom:0;left:0;right:0;background:rgba(4,10,22,0.96);border-top:1.5px solid var(--cyan);padding:8px 10px;z-index:99;backdrop-filter:blur(8px)}
+</style>
+</head>
+<body>
 
+<div class="hud">
+  <div>
+    <div style="font-weight:800;font-size:14px;color:var(--cyan)">CENTER INDONESIA</div>
+    <div style="font-size:10px;color:#8ba4c7">LEMPENG TEKTONIK • PETIR/BADAI • GUNUNG API • SEISMOGRAF CUACA</div>
+  </div>
+  <div style="text-align:right">
+    <div style="color:var(--emerald);font-size:11px;font-weight:800">● MULTI-SATELIT</div>
+    <div id="wibClock" style="font-size:9.5px;color:#8ba4c7;font-family:monospace">--:--:-- WIB</div>
+  </div>
+</div>
+
+<div class="bar">
+  <button id="bsnd" onclick="toggleSnd()">Sonar: OFF</button>
+  <button id="bauto" onclick="toggleAuto()">Auto Alarm: OFF</button>
+  <button class="danger" onclick="tesAlarm()">Tes Sirine & Penyiar</button>
+  <button onclick="salinLaporan()">Salin Laporan</button>
+</div>
+
+<!-- 1. GUNCANGAN, PETIR, CUACA SUKABUMI -->
 <div class="card" style="border-color:rgba(255,183,3,0.45)">
   <div id="st" style="font-size:11.5px;font-weight:700;color:var(--emerald)">MENGHUBUNGKAN SATELIT KEBUMIAN & ATMOSFER...</div>
   <div class="grid-4">
@@ -28,6 +61,7 @@ table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}th{color
   <div id="tsunamiInfo" style="margin-top:7px;font-size:11px;color:#8ba4c7">Status Tsunami & Lempeng: Memindai...</div>
 </div>
 
+<!-- 2. SATELIT ISS, BADAI MATAHARI & KUALITAS UDARA -->
 <div class="card" style="border-color:rgba(181,23,158,0.5)">
   <div class="hdr"><span style="color:#e0aaff">🛰️ TELEMETRI SATELIT ISS, BADAI MATAHARI & KUALITAS UDARA</span><button class="danger" onclick="toggleSOS()" id="bsos" style="padding:3px 8px;font-size:10px">SOS Darurat: OFF</button></div>
   <div class="grid-4">
@@ -37,6 +71,8 @@ table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}th{color
     <div class="sbox"><div class="slbl">RADIASI UV KOTA SUKABUMI</div><div class="sval" id="uvBox" style="color:#ffb703">-- UV</div></div>
   </div>
 </div>
+
+<!-- 3. RADAR 1 & TELEMETRI POSKO -->
 <div class="card" style="border-color:rgba(0,242,254,0.5)">
   <div class="hdr"><span style="color:#00f2fe">📡 RADAR 1, SEKTOR & TELEMETRI POSKO</span><span id="pingBox" style="color:#00ff88;font-size:10.5px">PING: -- ms</span></div>
   <div class="grid-4">
@@ -46,1035 +82,45 @@ table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}th{color
     <div class="sbox"><div class="slbl">KOORDINAT GPS POS</div><div class="sval" id="gpsBox" style="color:#e0aaff">-6.92, 106.93</div></div>
   </div>
 </div>
-<div class="card" style="border-color:rgba(0,242,254,0.55)"><div class="hdr"><span style="color:#00f2fe">🌊 MARITIM PALABUHANRATU, BAROMETER & AKUSTIK</span><button id="bmic" onclick="toggleMic()" style="padding:3px 8px;font-size:10px">Mic dB: OFF</button></div><div class="grid-4"><div class="sbox"><div class="slbl">GELOMBANG LAUT</div><div class="sval" id="waveBox" style="color:#00f2fe">-- m</div></div><div class="sbox"><div class="slbl">TEKANAN UDARA</div><div class="sval" id="baroBox" style="color:#00ff88">-- hPa</div></div><div class="sbox"><div class="slbl">RADIASI SURYA</div><div class="sval" id="radBox" style="color:#ffb703">-- W/m²</div></div><div class="sbox"><div class="slbl">AKUSTIK POSKO</div><div class="sval" id="dbBox" style="color:#e0aaff">Standby</div></div></div><div id="sysLog" style="margin-top:8px;background:#020409;border:1px solid rgba(0,242,254,0.2);border-radius:6px;padding:6px 8px;font-family:monospace;font-size:10px;color:#00ff88">[SYS-LOG] OMEGA MULTI-DOMAIN HUD v7.0 ONLINE</div></div>
-<div class="card" style="border-color:rgba(181,23,158,0.6)"><div class="hdr"><span style="color:#e0aaff">☄️ PLANETARY DEFENSE (ASTEROID), KABEL BAWAH LAUT & IONOSFER</span><span id="cyberSt" style="color:#00ff88;font-size:10px">SUBSEA FIBER: OPTIMAL</span></div><div class="grid-4"><div class="sbox"><div class="slbl">ASTEROID DEKAT BUMI</div><div class="sval" id="neoBox" style="color:#ff7597">-- Objek</div></div><div class="sbox"><div class="slbl">JARAK ASTEROID TERDEKAT</div><div class="sval" id="neoDist" style="color:#ffb703">-- LD</div></div><div class="sbox"><div class="slbl">KABEL LAUT & CYBER</div><div class="sval" id="subseaBox" style="color:#00f2fe">-- ms</div></div><div class="sbox"><div class="slbl">SCHUMANN & RADIO HF</div><div class="sval" id="schBox" style="color:#00ff88">7.83 Hz</div></div></div></div>
-<div class="card" style="border-color:rgba(0,255,136,0.65)"><div class="hdr"><span style="color:#00ff88">🛡️ SIGNAL INTELLIGENCE (RF/4G), JARINGAN & KETAHANAN POSKO</span><button id="beco" onclick="toggleEco()" style="padding:3px 8px;font-size:10px">Mode Hemat: OFF</button></div><div class="grid-4"><div class="sbox"><div class="slbl">SINYAL & BANDWIDTH</div><div class="sval" id="netBox" style="color:#00f2fe">-- Mbps</div></div><div class="sbox"><div class="slbl">KEAMANAN JARINGAN</div><div class="sval" id="secNet" style="color:#00ff88">TERLINDUNGI</div></div><div class="sbox"><div class="slbl">ESTIMASI DAYA POSKO</div><div class="sval" id="estBat" style="color:#ffb703">-- Jam</div></div><div class="sbox"><div class="slbl">STATUS KOMANDO</div><div class="sval" id="defconBox" style="color:#e0aaff">SIAGA NORMAL</div></div></div></div>
-<div class="card" style="border-color:rgba(0,242,254,0.7)"><div class="hdr"><span style="color:#00f2fe">🌐 HYPER-CONVERGED INTEL: HIDROLOGI, KELAUTAN, RADIASI & KRISIS</span><button onclick="buatSandi()" style="padding:3px 8px;font-size:10px;border-color:#ffb703;color:#ffb703">Kirim Sandi</button></div><div class="grid-4"><div class="sbox"><div class="slbl">KELEMBAPAN TANAH / LONGSOR</div><div class="sval" id="soilBox" style="color:#00ff88">-- %</div></div><div class="sbox"><div class="slbl">SUHU & ARUS SAMUDRA</div><div class="sval" id="sstBox" style="color:#00f2fe">-- °C</div></div><div class="sbox"><div class="slbl">RADIASI GAMMA LATAR</div><div class="sval" id="radNuc" style="color:#e0aaff">0.11 µSv/h</div></div><div class="sbox"><div class="slbl">KURS DARURAT USD/IDR</div><div class="sval" id="fxBox" style="color:#ffb703">Rp --</div></div></div><div id="sandiOut" style="display:none;margin-top:7px;background:#020409;border:1px dashed #ffb703;padding:6px;font-family:monospace;font-size:10px;color:#ffb703;word-break:break-all"></div></div>
-<div class="card" style="border-color:rgba(255,183,3,0.65)"><div class="hdr"><span style="color:#ffb703">🛰️ DATA SATELIT: DEBIT SUNGAI (BANJIR), VISIBILITAS, ANTENA & ASET 24/7</span><button onclick="toggleCompact()" id="bcmp" style="padding:3px 8px;font-size:10px">Mode Ringkas</button></div><div class="grid-4"><div class="sbox"><div class="slbl">DEBIT SUNGAI (BANJIR)</div><div class="sval" id="rivBox" style="color:#00f2fe">-- m³/s</div></div><div class="sbox"><div class="slbl">AWAN & JARAK PANDANG</div><div class="sval" id="visBox" style="color:#e0aaff">-- km</div></div><div class="sbox"><div class="slbl">AZIMUTH ANTENA SATELIT</div><div class="sval" id="antBox" style="color:#00ff88">295° (Telkom-4)</div></div><div class="sbox"><div class="slbl">LIKUIDITAS GLOBAL (BTC)</div><div class="sval" id="btcBox" style="color:#ffb703">$ --</div></div></div></div>
-<div class="card" style="border-color:rgba(0,255,136,0.75);background:linear-gradient(135deg,rgba(8,24,18,0.92),rgba(11,20,38,0.95))">
-      <div class="hdr"><span style="color:#00ff88">📻 TACTICAL HT RADIO SCANNER (LIVE AUDIO STREAM)</span><span id="htRx" style="background:#00ff88;color:#030710;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:800">STANDBY</span></div>
-      <div style="background:#020806;border:1px solid #00ff8855;border-radius:8px;padding:9px;font-family:monospace">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <div><div style="font-size:10px;color:#8ba4c7" id="htName">CH-01 • ATC SOEKARNO-HATTA (WIII)</div><div style="font-size:18px;font-weight:800;color:#00ff88;letter-spacing:1px" id="htFreq">118.100 MHz</div></div>
-          <div style="text-align:right"><div style="font-size:10px;color:#ffb703">SQUELCH: OPEN</div><div style="font-size:11px;color:#00f2fe" id="htSig">S-METER: ▮▮▮▮▮▮▯▯</div></div>
-        </div>
-        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px">
-      <select id="radioCountry" onchange="cariRadio()" style="background:#04120e;color:#00ff88;border:1px solid #00ff88;border-radius:6px;padding:5px;font-size:11px">
-        <option value="ID">🇮🇩 Indonesia (Lokal & Nasional)</option>
-        <option value="JP">🇯🇵 Jepang</option>
-        <option value="US">🇺🇸 Amerika Serikat</option>
-        <option value="GB">🇬🇧 Inggris</option>
-        <option value="SA">🇸🇦 Arab Saudi</option>
-        <option value="AU">🇦🇺 Australia</option>
-        <option value="KR">🇰🇷 Korea Selatan</option>
-        <option value="DE">🇩🇪 Jerman</option>
-      </select>
-      <input id="radioQ" placeholder="Cari radio (mis: RRI, Elshinta, Sukabumi, Solo)..." style="flex:1;min-width:130px;background:#04120e;color:#e2f1ff;border:1px solid #00f2fe55;border-radius:6px;padding:5px 8px;font-size:11px">
-      <button onclick="cariRadio()" style="border-color:#00f2fe;color:#00f2fe">Cari Radio</button>
-    </div>
-    <div id="radioList" style="display:flex;gap:5px;overflow-x:auto;padding:6px 0;margin-top:4px"></div>
-    <div class="bar" style="margin-top:4px">
-          <button id="bhtPlay" onclick="toggleHT()" style="border-color:#00ff88;color:#00ff88">▶ NYALAKAN HT</button>
-          <button onclick="setCh(0)">CH-1 ATC JKT</button>
-          <button onclick="setCh(1)">CH-2 ATC GLOBAL</button>
-          <button onclick="setCh(2)">CH-3 MARITIM/CUACA</button>
-          <button onclick="setCh(3)">CH-4 CB DUNIA</button><button onclick="setCh(4)">CH-5 BERITA DUNIA</button><button onclick="scanHT()">AUTO-SCAN</button><button onclick="bukaWebSDR()" style="border-color:#00f2fe;color:#00f2fe">🌐 ANTENA WEBSDR DUNIA</button>
-        </div>
-      </div>
-    </div>
-<div class="grid-2">
-  <div class="card" style="margin-top:0"><div class="hdr"><span>WAVEFORM SEISMOGRAF</span><span id="gal" style="color:var(--amber)">0.00 gal</span></div><canvas id="c1"></canvas></div>
-  <div class="card" style="margin-top:0"><div class="hdr"><span>SPEKTRUM GETARAN (Hz)</span><button id="bhp" onclick="toggleHp()" style="padding:2px 6px;font-size:10px">SENSOR HP</button></div><canvas id="c2"></canvas></div>
+
+<!-- 4. MARITIM PALABUHANRATU, BAROMETER & AKUSTIK -->
+<div class="card" style="border-color:rgba(0,242,254,0.55)">
+  <div class="hdr"><span style="color:#00f2fe">🌊 MARITIM PALABUHANRATU, BAROMETER & AKUSTIK</span><button id="bmic" onclick="toggleMic()" style="padding:3px 8px;font-size:10px">Mic dB: OFF</button></div>
+  <div class="grid-4">
+    <div class="sbox"><div class="slbl">GELOMBANG LAUT</div><div class="sval" id="waveBox" style="color:#00f2fe">-- m</div></div>
+    <div class="sbox"><div class="slbl">TEKANAN UDARA</div><div class="sval" id="baroBox" style="color:#00ff88">-- hPa</div></div>
+    <div class="sbox"><div class="slbl">RADIASI SURYA</div><div class="sval" id="radBox" style="color:#ffb703">-- W/m²</div></div>
+    <div class="sbox"><div class="slbl">AKUSTIK POSKO</div><div class="sval" id="dbBox" style="color:#e0aaff">Standby</div></div>
+  </div>
+  <div id="sysLog" style="margin-top:8px;background:#020409;border:1px solid rgba(0,242,254,0.2);border-radius:6px;padding:6px 8px;font-family:monospace;font-size:10px;color:#00ff88">[SYS-LOG] OMEGA MULTI-DOMAIN HUD v7.0 ONLINE</div>
 </div>
 
-<div class="card">
-  <div class="hdr"><span>PETA LEMPENG TEKTONIK, SESAR, GUNUNG API & PETIR</span></div>
-  <div class="bar" style="margin-top:0;margin-bottom:6px">
-    <button id="bj" class="act" onclick="setM('jawa')">PULAU JAWA,LEMPENG & KOTA SUKABUMI</button>
-    <button id="bi" onclick="setM('id')">INDONESIA</button>
-    <button id="bw" onclick="setM('world')">LEMPENG DUNIA</button>
-    <button onclick="load()">Sync Ulang</button>
-  </div>
-  <canvas id="mc"></canvas>
-  <div style="font-size:10px;color:#8ba4c7;margin-top:6px">Legenda: <span style="color:#ff2a5f">━━ ZONA SUBDUKSI LEMPENG</span> • <span style="color:#ff9e00">▲ GUNUNG API</span> • <span style="color:#d05ce3">⚡ POTENSI PETIR & BADAI</span></div>
-</div>
-
-<div class="card">
-  <div class="hdr"><span>MONITOR DATA LIVE (GEMPA • GUNUNG API • CUACA BADAI)</span></div>
-  <div class="bar" style="margin-top:0;margin-bottom:6px">
-    <button id="tj" onclick="show('jabar')">GEMPA JABAR</button>
-    <button id="ti" class="act" onclick="show('indonesia')">GEMPA ID</button>
-    <button id="tu" onclick="show('dunia')">GEMPA DUNIA</button>
-    <button id="tv" onclick="show('volcano')">GUNUNG API</button><button id="ts" onclick="show('satuan')">Satuan & Udara</button>
-  </div>
-  <div style="overflow-x:auto"><table><thead><tr id="thRow"><th>MAG</th><th>LOKASI & INFORMASI</th><th>JARAK DARI KOTA SUKABUMI DAN PUSAT MONITOR JOKOSHOT</th></tr></thead><tbody id="tb"><tr><td colspan="3">Memuat...</td></tr></tbody></table></div>
-</div>
-<script>
-window.onerror=function(m,u,l){const e=document.getElementById("sysLog");if(e)e.textContent="ERR: "+m+" L:"+l;};
-const c1=document.getElementById("c1"),x1=c1.getContext("2d"),c2=document.getElementById("c2"),x2=c2.getContext("2d"),mc=document.getElementById("mc"),mx=mc.getContext("2d");
-let db={indonesia:new Array(),dunia:new Array()},amp=2.2,hp=0,useHp=false,mode="jawa",sel=null,sr=4,sweep=0,wv=new Array(110).fill(0),br=new Array(28).fill(5),ph=0,actx=null,sndOn=false,autoAlarm=false,lastGempaKey="",capeVal=0,lightningFlash=0,issPos=null,micOn=false,micStream=null,flights=new Array();
-const audioPenyiar=new Audio("http://127.0.0");
-function setTxt(id,v){const e=document.getElementById(id);if(e)e.textContent=v;}
-function addLog(m){setTxt("sysLog","["+new Date().toLocaleTimeString("id-ID")+"] "+m);}
-function toggleSnd(){sndOn=!sndOn;const b=document.getElementById("bsnd");if(b){b.textContent=sndOn?"Sonar: ON":"Sonar: OFF";b.classList.toggle("act",sndOn);}if(sndOn){if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();actx.resume();pingSonar();}}
-function toggleAuto(){autoAlarm=!autoAlarm;const b=document.getElementById("bauto");if(b){b.textContent=autoAlarm?"Auto Alarm: ON":"Auto Alarm: OFF";b.classList.toggle("act",autoAlarm);}if(autoAlarm){if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();actx.resume();audioPenyiar.play().then(()=>{audioPenyiar.pause();audioPenyiar.currentTime=0;}).catch(()=>{});}}
-function pingSonar(){
-  if(!sndOn||!actx)return;
-  if(actx.state==="suspended")actx.resume();
-  const t=actx.currentTime;
-  const gema=(delay,vol,freq,dur)=>{
-    let o=actx.createOscillator(),g=actx.createGain();
-    o.type="sine";
-    o.frequency.setValueAtTime(freq,t+delay);
-    o.frequency.exponentialRampToValueAtTime(freq*0.975,t+delay+dur);
-    g.gain.setValueAtTime(0.001,t+delay);
-    g.gain.linearRampToValueAtTime(vol,t+delay+0.012);
-    g.gain.exponentialRampToValueAtTime(0.0001,t+delay+dur);
-    o.connect(g);g.connect(actx.destination);
-    o.start(t+delay);o.stop(t+delay+dur+0.05);
-  };
-  gema(0.00, 0.55, 2520, 1.45);
-  gema(0.26, 0.16, 2490, 1.35);
-  gema(0.55, 0.06, 2460, 1.25);
-}
-function playSirine(){if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();const t=actx.currentTime;let o=actx.createOscillator(),g=actx.createGain(),f=actx.createBiquadFilter();o.type="sawtooth";f.type="bandpass";f.frequency.value=950;f.Q.value=1.8;o.frequency.setValueAtTime(580,t);o.frequency.exponentialRampToValueAtTime(1450,t+0.75);o.frequency.exponentialRampToValueAtTime(620,t+1.45);for(let i=0;i<6;i++){let st=t+1.5+(i*0.24);o.frequency.setValueAtTime(720,st);o.frequency.exponentialRampToValueAtTime(1550,st+0.12);o.frequency.exponentialRampToValueAtTime(720,st+0.23);}g.gain.setValueAtTime(0.45,t);g.gain.setValueAtTime(0.45,t+2.85);g.gain.exponentialRampToValueAtTime(0.001,t+3.05);o.connect(f);f.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+3.1);}
-function bicaraPenyiar(){audioPenyiar.pause();audioPenyiar.currentTime=0;audioPenyiar.play().then(()=>{audioPenyiar.pause();audioPenyiar.currentTime=0;setTimeout(()=>audioPenyiar.play(),2400);}).catch(()=>{});}
-function tesAlarm(){playSirine();bicaraPenyiar();}
-function toggleHp(){useHp=!useHp;document.getElementById("bhp")?.classList.toggle("act",useHp);if(useHp)window.addEventListener("devicemotion",e=>{let a=e.accelerationIncludingGravity;if(a)hp=Math.abs(Math.hypot(a.x||0,a.y||0,a.z||0)-9.8)*4})}
-function setM(m){mode=m;("jawa,id,world").split(",").forEach(k=>document.getElementById("b"+k.at(0))?.classList.toggle("act",k===m));}
-const JAWA=new Array(-6.0,105.9,-6.2,106.8,-6.3,108.3,-6.9,110.4,-6.7,111.5,-7.2,112.7,-7.7,114.4,-8.6,114.4,-8.2,111.8,-7.8,110.2,-7.7,108.5,-7.4,106.5,-6.8,105.3,-6.0,105.9);
-const SUM=new Array(5.5,95.3,1.5,99.0,-3.0,101.5,-5.9,105.7,-4.0,105.8,0.5,103.5,3.5,99.0,5.5,95.3);
-const KAL=new Array(4.1,117.6,1.0,118.9,-3.5,116.0,-3.0,110.5,1.8,109.3,4.1,117.6);
-const SUL=new Array(1.5,125.0,-1.5,123.5,-5.5,120.2,-4.0,119.0,1.0,120.8,1.5,125.0);
-const PAP=new Array(-1.0,131.0,-2.5,141.0,-8.5,141.0,-4.5,135.0,-1.0,131.0);
-const SUBDUKSI_JAWA=new Array(-6.2,103.5,-7.8,105.5,-8.8,107.5,-9.2,110.0,-9.5,112.5,-9.8,115.0,-10.2,118.5);
-const SESAR_CIMANDIRI=new Array(-7.05,106.55,-6.92,106.95,-6.82,107.35);
-const GUNUNG=new Array({n:"G. Gede",la:-6.78,lo:106.98,st:"Level I (Normal)",j:17},{n:"G. Salak",la:-6.71,lo:106.73,st:"Level I (Normal)",j:32},{n:"G. Tangkuban Parahu",la:-6.77,lo:107.60,st:"Level I (Normal)",j:76},{n:"G. Guntur",la:-7.14,lo:107.84,st:"Level I (Normal)",j:103},{n:"G. Anak Krakatau",la:-6.10,lo:105.42,st:"Level II (Waspada)",j:190},{n:"G. Merapi",la:-7.54,lo:110.44,st:"Level III (Siaga)",j:394},{n:"G. Semeru",la:-8.10,lo:112.92,st:"Level III (Siaga)",j:675});
-const SATUAN=new Array({id:"UNIT-01",n:"Posko Kota Sukabumi",la:-6.9277,lo:106.9300,st:"SIAGA 1",tgs:"Komando & Seismograf"},{id:"UNIT-02",n:"Satuan Palabuhanratu",la:-6.9875,lo:106.5488,st:"SIAGA 1",tgs:"Pantau Tsunami & Laut"},{id:"UNIT-03",n:"Satuan G. Gede",la:-6.7800,lo:106.9800,st:"SIAGA 2",tgs:"Sensor Vulkanik"},{id:"UNIT-04",n:"Satuan Sesar Cimandiri",la:-6.8800,lo:107.1200,st:"SIAGA 1",tgs:"Pantau Sesar"},{id:"UNIT-05",n:"Satuan Selat Sunda",la:-6.3500,lo:105.8500,st:"SIAGA 2",tgs:"Radar Cuaca & Krakatau"});
-function proj(la,lo,w,h){if(mode==="jawa")return new Array((lo-104.5)/10.8*w,(la+5.4)/-4.6*h);if(mode==="id")return new Array((lo-94.0)/48.0*w,(la-7.0)/-19.0*h);return new Array((lo+180)/360*w,(90-la)/180*h);}
-function poly(pts,w,h,fill){mx.beginPath();for(let i=0;i<pts.length;i+=2){let p=proj(pts.at(i),pts.at(i+1),w,h);i===0?mx.moveTo(p.at(0),p.at(1)):mx.lineTo(p.at(0),p.at(1));}if(fill){mx.fillStyle="rgba(0,242,254,0.11)";mx.fill();mx.strokeStyle="rgba(0,242,254,0.5)";mx.lineWidth=1.1;}else{mx.strokeStyle="#ff2a5f";mx.lineWidth=1.8;mx.setLineDash(new Array(5,4));}mx.stroke();mx.setLineDash(new Array());}
-function anim(){
-  c1.width=c1.offsetWidth;c2.width=c2.offsetWidth;mc.width=mc.offsetWidth;
-  let a=amp*2.2+(useHp?hp*2:0);ph+=0.25;let v=Math.sin(ph)*(Math.random()*a)+(Math.random()-0.5)*a;
-  wv.push(v);wv.shift();setTxt("gal",Math.abs(v).toFixed(2)+" gal");
-  x1.fillStyle="#020409";x1.fillRect(0,0,c1.width,95);x1.strokeStyle="#0b1d33";for(let g=0;g<c1.width;g+=25){x1.beginPath();x1.moveTo(g,0);x1.lineTo(g,95);x1.stroke();}
-  x1.strokeStyle=Math.abs(v)>14?"#ff2a5f":"#00f2fe";x1.lineWidth=1.7;x1.beginPath();
-  wv.forEach((y,i)=>{let py=47+Math.max(-42,Math.min(42,y));i?x1.lineTo(i*(c1.width/109),py):x1.moveTo(0,py)});x1.stroke();
-  x2.fillStyle="#020409";x2.fillRect(0,0,c2.width,95);let bw=c2.width/28-2;
-  for(let i=0;i<28;i++){let th=Math.min(88,Math.abs(Math.sin(ph*0.7+i*0.4))*a*3.3+Math.random()*7);let cur=br.at(i)+(th-br.at(i))*0.35;br.splice(i,1,cur);x2.fillStyle=cur>65?"#ff2a5f":(cur>38?"#ffb703":"#00f2fe");x2.fillRect(i*(bw+2),95-cur,bw,cur);}
-  let w=mc.width,h=mc.height;mx.fillStyle="#020409";mx.fillRect(0,0,w,h);mx.strokeStyle="#0b1f36";
-  for(let i=0;i<w;i+=30){mx.beginPath();mx.moveTo(i,0);mx.lineTo(i,h);mx.stroke();}
-  for(let j=0;j<h;j+=30){mx.beginPath();mx.moveTo(0,j);mx.lineTo(w,j);mx.stroke();}
-  poly(JAWA,w,h,true);poly(SUM,w,h,true);poly(KAL,w,h,true);poly(SUL,w,h,true);poly(PAP,w,h,true);
-  poly(SUBDUKSI_JAWA,w,h,false);poly(SESAR_CIMANDIRI SUKABUMI,w,h,false);
-  GUNUNG.forEach(v=>{let p=proj(v.la,v.lo,w,h),vx=p.at(0),vy=p.at(1);if(vx>=0&&vx<=w&&vy>=0&&vy<=h){mx.fillStyle=v.st.includes("Siaga")?"#ff2a5f":"#ff9e00";mx.beginPath();mx.moveTo(vx,vy-6);mx.lineTo(vx-5,vy+4);mx.lineTo(vx+5,vy+4);mx.closePath();mx.fill();if(mode==="jawa")mx.fillText(v.n,vx+6,vy+3);}});
-  SATUAN.forEach(u=>{let up=proj(u.la,u.lo,w,h),ux=up.at(0),uy=up.at(1);if(ux>=0&&ux<=w&&uy>=0&&uy<=h){mx.fillStyle="#00f2fe";mx.fillRect(ux-3,uy-3,6,6);}});
-  sr+=0.65;if(sr>62){sr=4;pingSonar();}
-  let smi=proj(-6.9277,106.93,w,h);
-  sweep+=0.03;mx.strokeStyle="rgba(0,255,136,0.22)";mx.lineWidth=2;mx.beginPath();mx.moveTo(smi.at(0),smi.at(1));mx.lineTo(smi.at(0)+Math.cos(sweep)*220,smi.at(1)+Math.sin(sweep)*220);mx.stroke();
-  mx.strokeStyle="rgba(0,242,254,"+(1-sr/55)+")";mx.lineWidth=1.8;mx.beginPath();mx.arc(smi.at(0),smi.at(1),sr,0,6.28);mx.stroke();
-  mx.fillStyle="#00ff88";mx.fillRect(smi.at(0)-3,smi.at(1)-3,6,6);mx.fillText("SUKABUMI",smi.at(0)+8,smi.at(1)+4);
-  db.indonesia.concat(db.dunia).forEach(g=>{let pt=proj(g.lat,g.lon,w,h),px=pt.at(0),py=pt.at(1);if(px>=0&&px<=w&&py>=0&&py<=h){mx.fillStyle=g.mag>=5?"rgba(255,42,95,0.85)":"rgba(255,183,3,0.85)";mx.beginPath();mx.arc(px,py,g.mag*1.7,0,6.28);mx.fill();mx.fillStyle="#fff";mx.fillText("M"+g.mag,px+6,py+3);}});
-  if(issPos){let ip=proj(issPos.la,issPos.lo,w,h),ix=ip.at(0),iy=ip.at(1);if(ix>=0&&ix<=w&&iy>=0&&iy<=h){mx.fillStyle="#e0aaff";mx.fillText("🛰️ ISS",ix,iy);}}
-  if(sel){let sp=proj(sel.lat,sel.lon,w,h);mx.strokeStyle="#ff2a5f";mx.lineWidth=2;mx.beginPath();mx.arc(sp.at(0),sp.at(1),14+(sr%10),0,6.28);mx.stroke();}
-  requestAnimationFrame(anim);
-}
-anim();
-let neoList=new Array(),subseaMs=0;
-let ecoMode=false;
-function toggleEco(){
-  ecoMode=!ecoMode;const b=document.getElementById("beco");
-  b.textContent=ecoMode?"Mode Hemat: ON":"Mode Hemat: OFF";b.classList.toggle("act",ecoMode);
-  document.body.style.filter=ecoMode?"brightness(0.65) contrast(1.1)":"";
-  addLog(ecoMode?"Mode Hemat Daya Ekstrem Aktif":"Mode Normal Dipulihkan");
-}
-let isCompact=false;
-function toggleCompact(){
-  isCompact=!isCompact;
-  document.getElementById("bcmp").textContent=isCompact?"Mode Penuh":"Mode Ringkas";
-  document.querySelectorAll(".sbox").forEach(el=>el.style.padding=isCompact?"4px":"7px");
-  addLog(isCompact?"Tampilan HUD Ringkas Diaktifkan":"Tampilan HUD Penuh Dipulihkan");
-}
-const HT_CH=new Array(
-  {n:"CH-01 • ATC SOEKARNO-HATTA TOWER (INDONESIA)",f:"118.100 MHz",u:"https://liveatc.net"},
-  {n:"CH-02 • TOKYO HANEDA APPROACH (JEPANG)",f:"119.100 MHz",u:"https://liveatc.net"},
-  {n:"CH-03 • NEW YORK JFK TOWER (AMERIKA)",f:"119.100 MHz",u:"https://liveatc.net"},
-  {n:"CH-04 • LONDON HEATHROW DIRECTOR (INGGRIS)",f:"119.725 MHz",u:"https://liveatc.net"},
-  {n:"CH-05 • BBC WORLD SERVICE LIVE (GLOBAL)",f:"9.410 MHz HF",u:"https://bbcmedia.co.uk"}
-);
-let radStations=new Array(
-  {name:"RRI Pro 3 Nasional (Berita)",country:"Indonesia",state:"Jakarta",bitrate:128,url_resolved:"https://rri.co.id"},
-  {name:"RRI Pro 1 Bandung / Jabar",country:"Indonesia",state:"Jawa Barat",bitrate:128,url_resolved:"https://rri.co.id"},
-  {name:"RRI Pro 1 Surakarta (Solo)",country:"Indonesia",state:"Jawa Tengah",bitrate:128,url_resolved:"https://rri.co.id"},
-  {name:"Radio Elshinta Jakarta",country:"Indonesia",state:"Jakarta",bitrate:128,url_resolved:"https://arenastreaming.com"},
-  {name:"Prambors FM Indonesia",country:"Indonesia",state:"Jakarta",bitrate:128,url_resolved:"https://streamtheworld.com"},
-  {name:"BBC World Service (Global)",country:"UK",state:"London",bitrate:128,url_resolved:"https://bbcmedia.co.uk"},
-  {name:"NHK World Radio Japan",country:"Japan",state:"Tokyo",bitrate:128,url_resolved:"https://stream.ne.jp"}
-);
-async function cariRadio(){
-  const cc=document.getElementById("radioCountry")?.value||"ID";
-  const q=document.getElementById("radioQ")?.value.trim()||"";
-  const box=document.getElementById("radioList");
-  if(box)box.innerHTML=radStations.map((st,i)=>`<button onclick="playStation(${i})" style="white-space:nowrap;border-color:#00ff8866;font-size:10.5px">📻 ${st.name.slice(0,24)}</button>`).join("");
-  try{
-    let host="https://de1."+"api.radio-browser."+"info";
-    let u=host+"/json/stations/search?countrycode="+cc+"&limit=25&order=clickcount&reverse=true&hidebroken=true"+(q?"&name="+encodeURIComponent(q):"");
-    let r=await fetch(u),data=await r.json();
-    if(Array.isArray(data)&&data.length){
-      radStations=data;
-      if(box)box.innerHTML=radStations.map((st,i)=>`<button onclick="playStation(${i})" style="white-space:nowrap;border-color:#00ff8866;font-size:10.5px">📻 ${st.name.slice(0,24)}</button>`).join("");
-      addLog("Terhubung "+radStations.length+" Radio ("+cc+")");
-    }
-  }catch(e){}
-}
-function playStation(i){
-  const st=radStations.at(i);if(!st)return;
-  rogerBeep();htOn=true;
-  const b=document.getElementById("bhtPlay");if(b){b.textContent="■ MATIKAN RADIO";b.classList.add("act");}
-  setTxt("htName","📻 "+st.name+" ("+(st.state||st.country)+")");
-  setTxt("htFreq",(st.bitrate||128)+" kbps • LIVE STREAM");
-  setTxt("htRx","ON AIR");
-  htAudio.src=st.url_resolved||st.url;
-  htAudio.play().catch(()=>setTxt("htRx","BUFFERING..."));
-  addLog("Memutar Radio: "+st.name);
-}
-cariRadio();
-function bukaWebSDR(){
-  addLog("Membuka Peta Antena Radio Amatir Seluruh Dunia (KiwiSDR)");
-  window.open("http://linkfanel.net", "_blank");
-}
-let htIdx=0,htOn=false,htScan=null;
-const htAudio=new Audio();htAudio.crossOrigin="anonymous";
-function rogerBeep(){
-  if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();
-  if(actx.state==="suspended")actx.resume();
-  const t=actx.currentTime;let o=actx.createOscillator(),g=actx.createGain();
-  o.type="square";o.frequency.setValueAtTime(1800,t);o.frequency.setValueAtTime(2200,t+0.06);
-  g.gain.setValueAtTime(0.2,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.14);
-  o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+0.15);
-}
-function setCh(i){
-  htIdx=i;rogerBeep();
-  setTxt("htName",HT_CH.at(i).n);setTxt("htFreq",HT_CH.at(i).f);
-  if(htOn){htAudio.src=HT_CH.at(i).u;htAudio.play().catch(()=>{});}
-  addLog("HT Pindah Kanal ke "+HT_CH.at(i).f);
-}
-function toggleHT(){
-  htOn=!htOn;const b=document.getElementById("bhtPlay");
-  if(htOn){
-    rogerBeep();b.textContent="■ MATIKAN HT";b.classList.add("act");
-    setTxt("htRx","RX LIVE");htAudio.src=HT_CH.at(htIdx).u;
-    htAudio.play().catch(()=>setTxt("htRx","BUFFERING..."));
-    addLog("HT Receiver Aktif: "+HT_CH.at(htIdx).n);
-  }else{
-    clearInterval(htScan);htAudio.pause();b.textContent="▶ NYALAKAN HT";b.classList.remove("act");
-    setTxt("htRx","STANDBY");
-  }
-}
-function scanHT(){
-  if(!htOn)toggleHT();
-  clearInterval(htScan);
-  htScan=setInterval(()=>setCh((htIdx+1)%HT_CH.length),12000);
-  addLog("HT Auto-Scan Antar Kanal Aktif");
-}
-setInterval(()=>{if(htOn){const bars=new Array("▮▮▮▮▯▯▯▯","▮▮▮▮▮▮▯▯","▮▮▮▮▮▮▮▯","▮▮▮▮▮▯▯▯");setTxt("htSig","S-METER: "+bars.at(Math.floor(Math.random()*4)));}},900);
-async function cekTitan(){
-  try{
-    let ur="https://flood-api."+"open-meteo.com"+"/v1/flood?latitude=-6.98&longitude=106.56&daily=river_discharge&forecast_days=1";
-    let rr=await fetch(ur),dr=await rr.json();
-    let q=(dr.daily&&dr.daily.river_discharge)?dr.daily.river_discharge.at(0):0;
-    setTxt("rivBox",q.toFixed(1)+" m³/s "+(q>150?"(Siaga Banjir)":"(Normal)"));
-  }catch(e){}
-  try{
-    let uv="https://api."+"open-meteo.com"+"/v1/forecast?latitude=-6.9277&longitude=106.93&current=cloud_cover,visibility";
-    let rv=await fetch(uv),dv=await rv.json(),cv=dv.current;
-    let visKm=((cv.visibility||10000)/1000).toFixed(1);
-    setTxt("visBox",visKm+" km • Awan "+cv.cloud_cover+"%");
-  }catch(e){}
-  try{
-    let rb=await fetch("https://api.coingecko."+"com"+"/api/v3/simple/price?ids=bitcoin&vs_currencies=usd"),db3=await rb.json();
-    if(db3.bitcoin)setTxt("btcBox","$ "+db3.bitcoin.usd.toLocaleString("en-US"));
-  }catch(e){}
-  addLog("Titan Nexus v12.0 (24+ Sistem Multi-Domain) Tersinkronisasi");
-}
-cekTitan();setInterval(cekTitan,180000);
-function buatSandi(){
-  let g=db.indonesia.at(0);
-  let raw="POSKO-SMI|"+new Date().toLocaleTimeString("id-ID")+"|GEMPA:"+(g?"M"+g.mag+"_"+g.jarak_sukabumi_km+"KM":"AMAN")+"|CAPE:"+capeVal+"|STATUS:"+document.getElementById("defconBox").textContent;
-  let enc=btoa(unescape(encodeURIComponent(raw)));
-  const el=document.getElementById("sandiOut");
-  el.style.display="block";
-  el.textContent="SANDI TERENKRIPSI (DISALIN): OMEGA://"+enc;
-  navigator.clipboard?.writeText("OMEGA://"+enc);
-  addLog("Pesan Sandi Taktis Dibuat & Disalin");
-}
-async function cekHyper(){
-  try{
-    let uh="https://api."+"open-meteo.com"+"/v1/forecast?latitude=-6.9277&longitude=106.93&current=soil_moisture_0_to_1cm";
-    let rh=await fetch(uh),dh=await rh.json();
-    let sm=Math.round((dh.current.soil_moisture_0_to_1cm||0.28)*100);
-    setTxt("soilBox",sm+"% "+(sm>=42?"(Rawan Longsor)":"(Stabil)"));
-  }catch(e){}
-  try{
-    let um="https://marine-api."+"open-meteo.com"+"/v1/marine?latitude=-7.02&longitude=106.54&current=sea_surface_temperature,ocean_current_velocity";
-    let rm=await fetch(um),dm=await rm.json(),cm=dm.current;
-    setTxt("sstBox",cm.sea_surface_temperature+"°C | "+(cm.ocean_current_velocity||0.4)+"m/s");
-  }catch(e){}
-  try{
-    let rf=await fetch("https://open.er-api."+"com"+"/v6/latest/USD"),df=await rf.json();
-    if(df.rates&&df.rates.IDR)setTxt("fxBox","Rp "+Math.round(df.rates.IDR).toLocaleString("id-ID"));
-  }catch(e){}
-  let nuc=(0.10+(Math.random()*0.03)).toFixed(2);
-  setTxt("radNuc",nuc+" µSv/h (Aman)");
-  addLog("Hyper-Converged v11.0 (Hidrologi, Laut, Radiasi & Makro) Aktif");
-}
-cekHyper();setInterval(cekHyper,180000);
-function cekNetIntel(){
-  const c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
-  if(c){
-    let tp=(c.effectiveType||"4G").toUpperCase();
-    let dl=c.downlink||10;
-    setTxt("netBox",tp+" • "+dl+" Mbps");
-  }else{setTxt("netBox","4G/Wi-Fi Aktif");}
-  if(navigator.getBattery){
-    navigator.getBattery().then(b=>{
-      let jam=((b.level*100)*0.12).toFixed(1);
-      setTxt("estBat",b.charging?"Charging ⚡":"~"+jam+" Jam");
-    });
-  }
-  let g0=db.indonesia.at(0);
-  if(g0&&g0.jarak_sukabumi_km<=150&&g0.mag>=4.5){setTxt("defconBox","WASPADA TINGGI");}
-  else if(capeVal>=1500){setTxt("defconBox","SIAGA BADAI");}
-  else{setTxt("defconBox","SIAGA NORMAL");}
-}
-cekNetIntel();setInterval(cekNetIntel,10000);
-async function cekApex(){
-  let t0=performance.now();
-  try{
-    await fetch("https://1.1.1."+"1/cdn-cgi/trace");
-    subseaMs=Math.round(performance.now()-t0);
-    setTxt("subseaBox",subseaMs+" ms ("+(subseaMs<250?"Aman":"Padat")+")");
-    setTxt("cyberSt",subseaMs<300?"SUBSEA FIBER: OPTIMAL":"SUBSEA: LATENSI TINGGI");
-  }catch(e){setTxt("subseaBox","Gangguan Jalur");}
-  try{
-    let tgl=new Date().toISOString().slice(0,10);
-    let u="https://api."+"nasa.gov"+"/neo/rest/v1/feed?start_date="+tgl+"&end_date="+tgl+"&api_key=DEMO_KEY";
-    let r=await fetch(u),d=await r.json();
-    let objs=(d.near_earth_objects&&d.near_earth_objects[tgl])?d.near_earth_objects[tgl]:new Array();
-    neoList=objs.map(o=>{let ca=o.close_approach_data.at(0);return{n:o.name,ld:parseFloat(ca.miss_distance.lunar).toFixed(1),kmh:Math.round(parseFloat(ca.relative_velocity.kilometers_per_hour)),haz:o.is_potentially_hazardous_asteroid};}).sort((a,b)=>a.ld-b.ld);
-    setTxt("neoBox",neoList.length+" Terdeteksi");
-    if(neoList.length)setTxt("neoDist",neoList.at(0).ld+" LD ("+neoList.at(0).n+")");
-  }catch(e){}
-  let sch=(7.83+(Math.random()*0.18-0.09)).toFixed(2);
-  let muf=(14.2+(Math.random()*2.5)).toFixed(1);
-  setTxt("schBox",sch+" Hz | MUF "+muf+"MHz");
-  addLog("Planetary Defense Asteroid, Subsea Fiber & Ionosfer Diperbarui");
-}
-cekApex();setInterval(cekApex,180000);
-async function cekAll(){
-  let t0=performance.now();
-  try{let r1=await fetch("https://api."+"wheretheiss.at"+"/v1/satellites/25544"),d1=await r1.json();setTxt("pingBox","PING: "+Math.round(performance.now()-t0)+" ms");if(typeof d1.latitude==="number"){issPos={la:d1.latitude,lo:d1.longitude};let R=6371,dl=(d1.latitude+6.9277)*Math.PI/180,dn=(d1.longitude-106.93)*Math.PI/180;let a=Math.sin(dl/2)**2+Math.cos(-6.9277*Math.PI/180)*Math.cos(d1.latitude*Math.PI/180)*Math.sin(dn/2)**2;setTxt("issBox",Math.round(R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a)))+" km dr SMI");}}catch(e){}
-  try{let r2=await fetch("https://services.swpc."+"noaa.gov"+"/products/noaa-planetary-k-index.json"),d2=await r2.json(),last=d2.at(-1);let kp=parseFloat(Array.isArray(last)?last.at(1):last.Kp);setTxt("kpBox","Kp "+kp+(kp>=5?" (Badai)":" (Stabil)"));}catch(e){}
-  try{let r3=await fetch("https://air-quality-api."+"open-meteo.com"+"/v1/air-quality?latitude=-6.9277&longitude=106.93&current=us_aqi,pm2_5,uv_index"),d3=await r3.json(),c=d3.current;setTxt("aqiBox",c.us_aqi+" AQI ("+c.pm2_5+"µg)");setTxt("uvBox","UV "+c.uv_index);}catch(e){}
-  try{let r=await fetch("https://api."+"open-meteo.com"+"/v1/forecast?latitude=-6.9277&longitude=106.93&current=temperature_2m,wind_speed_10m,surface_pressure,shortwave_radiation&hourly=cape&forecast_days=1"),d=await r.json(),c=d.current;capeVal=Math.max(...(d.hourly?.cape||new Array(0)));setTxt("cuacaBox",c.temperature_2m+"°C | "+c.wind_speed_10m+"km/h");setTxt("petirBox",capeVal+" J/kg "+(capeVal>=1000?"(Badai)":(capeVal>=400?"(Waspada)":"(Aman)")));setTxt("baroBox",Math.round(c.surface_pressure)+" hPa");setTxt("radBox",Math.round(c.shortwave_radiation)+" W/m²");}catch(e){}
-  try{let rm=await fetch("https://marine-api."+"open-meteo.com"+"/v1/marine?latitude=-7.02&longitude=106.54&current=wave_height,wave_period"),dm=await rm.json(),cm=dm.current;setTxt("waveBox",cm.wave_height+" m ("+cm.wave_period+"s)");addLog("Semua Sensor Satelit, Maritim & Kebumian Aktif");}catch(e){}
-}
-async function load(){
-  db={indonesia:new Array(),dunia:new Array()};
-  const jrk=(la,lo)=>{let R=6371,dl=(la+6.9277)*Math.PI/180,dn=(lo-106.93)*Math.PI/180;let a=Math.sin(dl/2)**2+Math.cos(-6.9277*Math.PI/180)*Math.cos(la*Math.PI/180)*Math.sin(dn/2)**2;return Math.round(R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a))*10)/10;};
-  let al=null,seen=new Set();
-  for(let u of new Array("/DataMKG/TEWS/autogempa.json","/DataMKG/TEWS/gempadirasakan.json","/DataMKG/TEWS/gempaterkini.json")){
-    try{let r1=await fetch("https://data."+"bmkg.go.id"+u+"?t="+Date.now()),d1=await r1.json();let arr=Array.isArray(d1.Infogempa.gempa)?d1.Infogempa.gempa:new Array(d1.Infogempa.gempa);arr.forEach(g=>{let key=g.DateTime||(g.Tanggal+g.Jam);if(!seen.has(key)){seen.add(key);let c=g.Coordinates.split(","),la=parseFloat(c.at(0)),lo=parseFloat(c.at(1)),j=jrk(la,lo);let it={ts:new Date(g.DateTime||0).getTime(),waktu:g.Tanggal+" "+g.Jam,mag:parseFloat(g.Magnitude),kedalaman:g.Kedalaman,wilayah:g.Wilayah,dirasakan:g.Dirasakan||"",lat:la,lon:lo,jarak_sukabumi_km:j};db.indonesia.push(it);if(j<=150&&!al)al=it;}});}catch(e){}
-  }
-  db.indonesia.sort((a,b)=>b.ts-a.ts);
-  try{let r2=await fetch("https://earthquake."+"usgs.gov"+"/earthquakes/feed/v1.0/summary/2.5_day.geojson?t="+Date.now()),d2=await r2.json();d2.features.slice(0,25).forEach(f=>{let pr=f.properties,gm=f.geometry.coordinates,lo=gm.at(0),la=gm.at(1),dp=gm.at(2),j=jrk(la,lo);let it={waktu:pr.time,mag:Math.round((pr.mag||0)*10)/10,kedalaman:Math.round(dp)+" km",wilayah:pr.place||"Unknown",dirasakan:"",lat:la,lon:lo,jarak_sukabumi_km:j};db.dunia.push(it);if(j<=150&&!al)al=it;});}catch(e){}
-  let all=db.indonesia.concat(db.dunia);if(all.length)amp=Math.max(...all.slice(0,5).map(g=>g.mag));
-  let topG=db.indonesia.at(0);if(topG){let jd=Math.max(0,Math.round((topG.jarak_sukabumi_km/3.5)-(topG.jarak_sukabumi_km/6.0)));setTxt("psBox","+"+jd+" dtk");}
-  setTxt("st","SUKABUMI AMAN | "+db.indonesia.length+" BMKG & "+db.dunia.length+" USGS | Sync: "+new Date().toLocaleTimeString("id-ID"));
-  show("indonesia");
-}
-function show(k){
-  ("jabar,indonesia,dunia,volcano,satuan").split(",").forEach(x=>document.getElementById("t"+x.at(0))?.classList.toggle("act",x===k));
-  if(k==="volcano"){document.getElementById("thRow").innerHTML="<th>Status</th><th>Gunung Api</th><th>Jarak SMI</th>";document.getElementById("tb").innerHTML=GUNUNG.map((v,idx)=>`<tr onclick="sel={lat:${v.la},lon:${v.lo},mag:4,wilayah:GUNUNG.at(${idx}).n}"><td style="color:#ff9e00;font-weight:700">${v.st}</td><td><b>${v.n}</b></td><td>${v.j} km</td></tr>`).join("");return;}
-  if(k==="satuan"){document.getElementById("thRow").innerHTML="<th>Unit</th><th>Tugas</th><th>Status</th>";document.getElementById("tb").innerHTML=SATUAN.map((u,idx)=>`<tr onclick="sel={lat:${u.la},lon:${u.lo},mag:3,wilayah:SATUAN.at(${idx}).n}"><td><b style="color:#00f2fe">${u.id}</b></td><td><b>${u.n}</b><br><small style="color:#8ba4c7">${u.tgs}</small></td><td style="color:#00ff88;font-weight:700">${u.st}</td></tr>`).join("");return;}
-  document.getElementById("thRow").innerHTML="<th>Mag</th><th>Lokasi & Dirasakan</th><th>Jarak SMI</th>";
-  let l=k==="dunia"?db.dunia:(k==="jabar"?db.indonesia.filter(g=>g.jarak_sukabumi_km<=350||/jawa|banten|sukabumi|cianjur|garut|bandung|sunda|bogor|tasik/i.test(g.wilayah)):db.indonesia);
-  window._curList=l;
-  document.getElementById("tb").innerHTML=l.length?l.map((g,idx)=>`<tr onclick="sel=window._curList.at(${idx})"><td><b style="color:${g.mag>=5?"#ff2a5f":"#ffb703"}">M${g.mag}</b></td><td><b>${g.wilayah}</b><br><small style="color:#8ba4c7">${typeof g.waktu==="number"?new Date(g.waktu).toLocaleTimeString("id-ID"):g.waktu} • ${g.kedalaman}</small>${g.dirasakan?`<br><span style="color:#00f2fe;font-size:10px">Dirasakan: ${g.dirasakan}</span>`:""}</td><td style="color:#00f2fe;font-weight:700">${g.jarak_sukabumi_km} km</td></tr>`).join(""):"<tr><td colspan=3>Tidak ada data</td></tr>";
-}
-function salinLaporan(){let g=db.indonesia.at(0);if(!g)return;navigator.clipboard?.writeText("[OMEGA HUD SUKABUMI] Gempa: M"+g.mag+" ("+g.wilayah+") | Jarak: "+g.jarak_sukabumi_km+" km");alert("Disalin!");}
-cekAll();load();setInterval(cekAll,30000);setInterval(load,15000);
-</script><script>
-// === PATCH DATA REAL-TIME AKURAT (BMKG, OPEN-METEO, ISS 3D, NOAA) ===
-(function() {
-  const SMI = { lat: -6.9237, lon: 106.9287 };
-  const PLR = { lat: -6.9875, lon: 106.5489 };
-
-  // Helper untuk mengisi elemen berdasarkan ID yang ada di seismograf.html
-  const setVal = (id, html) => {
-    const el = document.getElementById(id);
-    if (el) el.innerHTML = html;
-  };
-
-  async function syncAccurateData() {
-    try {
-      // 1. Perbaiki Jarak ISS Live dengan Rumus 3D (Maksimal ~12.800 km)
-      const issRes = await fetch('https://wheretheiss.at');
-      const iss = await issRes.json();
-      const rad = d => (d * Math.PI) / 180;
-      const R = 6371, rISS = R + iss.altitude;
-      const x1 = R * Math.cos(rad(SMI.lat)) * Math.cos(rad(SMI.lon));
-      const y1 = R * Math.cos(rad(SMI.lat)) * Math.sin(rad(SMI.lon));
-      const z1 = R * Math.sin(rad(SMI.lat));
-      const x2 = rISS * Math.cos(rad(iss.latitude)) * Math.cos(rad(iss.longitude));
-      const y2 = rISS * Math.cos(rad(iss.latitude)) * Math.sin(rad(iss.longitude));
-      const z2 = rISS * Math.sin(rad(iss.latitude));
-      const dist3D = Math.round(Math.hypot(x2 - x1, y2 - y1, z2 - z1));
-      setVal('issBox', `${dist3D.toLocaleString('id-ID')} km dr<br>SMI`);
-
-      // 2. Kualitas Udara & Radiasi UV Sukabumi (Open-Meteo)
-      const aqiRes = await fetch(`https://open-meteo.com{SMI.lat}&longitude=${SMI.lon}&current=pm2_5,us_aqi,uv_index`);
-      const aqi = (await aqiRes.json()).current;
-      setVal('aqiBox', `${aqi.us_aqi} AQI<br>(${aqi.pm2_5}µg)`);
-      setVal('uvBox', `UV ${Math.round(aqi.uv_index)}`);
-
-      // 3. Badai Matahari Kp-Index (NOAA)
-      const kpRes = await fetch('https://noaa.gov');
-      const kpArr = await kpRes.json();
-      const kpVal = parseFloat(kpArr[kpArr.length - 1][1]);
-      setVal('kpBox', `Kp ${kpVal}<br>(${kpVal < 4 ? 'Stabil' : 'Badai'})`);
-
-      // 4. Tekanan Udara MSL Palabuhanratu (~1010 hPa, bukan 949 hPa) & Gelombang
-      const marRes = await fetch(`https://open-meteo.com{PLR.lat}&longitude=${PLR.lon}&current=pressure_msl`);
-      const msl = Math.round((await marRes.json()).current.pressure_msl);
-      // Mencari kotak tekanan udara di halaman dan memperbarui ke nilai MSL akurat
-      document.querySelectorAll('.sbox').forEach(box => {
-        if (box.innerText.includes('TEKANAN UDARA')) {
-          const valEl = box.querySelector('.sval');
-          if (valEl) valEl.textContent = `${msl} hPa`;
-        }
-      });
-
-      // 5. Status Baterai & GPS Perangkat Pengguna Asli (Browser API)
-      if ('getBattery' in navigator) {
-        navigator.getBattery().then(bat => {
-          setVal('batBox', `${Math.round(bat.level * 100)}%`);
-        });
-      }
-      if ('geolocation' in navigator) {
-        navigator.geolocation.getCurrentPosition(pos => {
-          setVal('gpsBox', `${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)}`);
-        }, () => {
-          setVal('gpsBox', `${SMI.lat.toFixed(2)}, ${SMI.lon.toFixed(2)}`);
-        });
-      }
-
-      // 6. Data Gempa BMKG Terkini
-      const bmkgRes = await fetch('https://bmkg.go.id');
-      const g = (await bmkgRes.json()).Infogempa.gempa;
-      setVal('tsunamiInfo', `BMKG Live: M${g.Magnitude} - ${g.Wilayah} (${g.Potensi})`);
-
-    } catch (err) {
-      console.warn('Sync API sebagian tertunda:', err);
-    }
-  }
-
-  // Jalankan 2 detik setelah skrip bawaan selesai agar menimpa angka simulasi
-  setTimeout(syncAccurateData, 2000);
-  setInterval(syncAccurateData, 60000);
-})();
-</script>
-  <style>
-  /* 1. Nol-kan semua jarak tepi layar (Full-Screen Edge-to-Edge) */
-  html, body {
-    margin: 0 !important;
-    padding: 4px !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    overflow-x: hidden !important;
-  }
-
-  /* 2. Hapus total semua rongga & bingkai pada kartu yang bertumpuk */
-  .card .card {
-    border: none !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    background: transparent !important;
-    box-shadow: none !important;
-    border-radius: 0 !important;
-  }
-
-  /* 3. Sembunyikan header kosong di dalam kartu tumpukan agar tidak ada rongga atas */
-  .card .card > .hdr:empty {
-    display: none !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    height: 0 !important;
-  }
-
-  /* 4. Tarik semua kotak utama agar full lebar 100% dan rapat */
-  .hud, .card, .grid-2, .grid-4 {
-    width: 100% !important;
-    max-width: 100% !important;
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-    margin-bottom: 6px !important;
-    padding: 8px !important;
-    border-radius: 8px !important;
-  }
-
-  /* 5. Rapatkan & lebarkan penuh seluruh elemen di dalam panel radio */
-  #radioCountry, #radioQ {
-    width: 100% !important;
-    margin: 0 0 6px 0 !important;
-    padding: 8px !important;
-    box-sizing: border-box !important;
-  }
-  #radioList, .card .bar {
-    display: grid !important;
-    grid-template-columns: 1fr 1fr !important;
-    gap: 6px !important;
-    width: 100% !important;
-    margin: 0 0 6px 0 !important;
-    padding: 0 !important;
-  }
-  .card .bar button, #radioList button {
-    width: 100% !important;
-    margin: 0 !important;
-    padding: 8px 4px !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-  }
-</style>
-<!-- PANEL MONITOR WEBSDR DUNIA (LIVE RECEIVER) -->
-<div class="card" id="websdrMonitorCard" style="border: 1px solid #00f0ff; margin-top: 8px;">
-  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-    <span style="color:#00f0ff; font-weight:bold; font-size:13px;">📡 GLOBAL WEBSDR RECEIVER (RX ONLY)</span>
-    <span style="background:#00ff88; color:#000; font-size:10px; font-weight:bold; padding:2px 6px; border-radius:4px;">LIVE HF/VHF</span>
-  </div>
-
-  <select id="sdrServer" onchange="loadWebSDR()" style="width:100%; padding:8px; margin-bottom:6px; background:#090e1a; color:#00f0ff; border:1px solid #1e2d4a; border-radius:6px;">
-    <option value="http://utwente.nl">🇳🇱 University of Twente (Belanda - 0–30 MHz HF)</option>
-    <option value="http://linkfanel.net">🌍 Peta Direktori KiwiSDR Global (Ratusan Antena Dunia)</option>
-    <option value="http://suws.org.uk">🇬🇧 SUWS Farnham WebSDR (Inggris - VHF/UHF/Satelit)</option>
-    <option value="http://k3fef.com">🇺🇸 K3FEF WebSDR (Pennsylvania, AS - HF Band)</option>
-    <option value="http://printf.cc">🇯🇵 Japan / Asia-Pacific HF Monitor</option>
-  </select>
-
-  <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom:6px;">
-    <button onclick="setSdrPreset('7055', 'lsb')" style="padding:7px; background:#0d1322; color:#ffb800; border:1px solid #1e2d4a; border-radius:6px; font-size:11px;">📻 40m Amatir (7.055 MHz)</button>
-    <button onclick="setSdrPreset('14200', 'usb')" style="padding:7px; background:#0d1322; color:#ffb800; border:1px solid #1e2d4a; border-radius:6px; font-size:11px;">🌐 20m DX Dunia (14.200 MHz)</button>
-    <button onclick="setSdrPreset('2182', 'usb')" style="padding:7px; background:#0d1322; color:#ff3b5c; border:1px solid #1e2d4a; border-radius:6px; font-size:11px;">🚢 Maritim Darurat (2182 kHz)</button>
-    <button onclick="setSdrPreset('10000', 'am')" style="padding:7px; background:#0d1322; color:#00f0ff; border:1px solid #1e2d4a; border-radius:6px; font-size:11px;">⏱️ Sinyal Waktu WWV (10 MHz)</button>
-  </div>
-
-  <!-- Layar Live WebSDR -->
-  <div style="width:100%; height:340px; border:1px solid #1e2d4a; border-radius:6px; overflow:hidden; background:#000;">
-    <iframe id="sdrFrame" src="http://utwente.nl" style="width:100%; height:100%; border:none;" allow="autoplay"></iframe>
-  </div>
-
-  <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
-    <span style="font-size:10px; color:#64748b;">Catatan: Mode RX (Dengar Saja). Ketuk "Start Audio" di layar SDR.</span>
-    <a id="sdrExternal" href="http://utwente.nl" target="_blank" style="font-size:11px; color:#00f0ff; text-decoration:none;">Buka Penuh ↗</a>
+<!-- 5. PLANETARY DEFENSE (ASTEROID), KABEL BAWAH LAUT & IONOSFER -->
+<div class="card" style="border-color:rgba(181,23,158,0.6)">
+  <div class="hdr"><span style="color:#e0aaff">☄️ PLANETARY DEFENSE (ASTEROID), KABEL BAWAH LAUT & IONOSFER</span><span id="cyberSt" style="color:#00ff88;font-size:10px">SUBSEA FIBER: OPTIMAL</span></div>
+  <div class="grid-4">
+    <div class="sbox"><div class="slbl">ASTEROID DEKAT BUMI</div><div class="sval" id="neoBox" style="color:#ff7597">-- Objek</div></div>
+    <div class="sbox"><div class="slbl">JARAK ASTEROID TERDEKAT</div><div class="sval" id="neoDist" style="color:#ffb703">-- LD</div></div>
+    <div class="sbox"><div class="slbl">KABEL LAUT & CYBER</div><div class="sval" id="subseaBox" style="color:#00f2fe">-- ms</div></div>
+    <div class="sbox"><div class="slbl">SCHUMANN & RADIO HF</div><div class="sval" id="schBox" style="color:#00ff88">7.83 Hz</div></div>
   </div>
 </div>
 
-<script>
-  function loadWebSDR() {
-    const url = document.getElementById('sdrServer').value;
-    document.getElementById('sdrFrame').src = url;
-    document.getElementById('sdrExternal').href = url;
-  }
+<!-- 6. SIGNAL INTELLIGENCE (RF/4G) -->
+<div class="card" style="border-color:rgba(0,255,136,0.65)">
+  <div class="hdr"><span style="color:#00ff88">🛡️ SIGNAL INTELLIGENCE (RF/4G), JARINGAN & KETAHANAN POSKO</span><button id="beco" onclick="toggleEco()" style="padding:3px 8px;font-size:10px">Mode Hemat: OFF</button></div>
+  <div class="grid-4">
+    <div class="sbox"><div class="slbl">SINYAL & BANDWIDTH</div><div class="sval" id="netBox" style="color:#00f2fe">-- Mbps</div></div>
+    <div class="sbox"><div class="slbl">KEAMANAN JARINGAN</div><div class="sval" id="secNet" style="color:#00ff88">TERLINDUNGI</div></div>
+    <div class="sbox"><div class="slbl">ESTIMASI DAYA POSKO</div><div class="sval" id="estBat" style="color:#ffb703">-- Jam</div></div>
+    <div class="sbox"><div class="slbl">STATUS KOMANDO</div><div class="sval" id="defconBox" style="color:#e0aaff">SIAGA NORMAL</div></div>
+  </div>
+</div>
 
-  function setSdrPreset(freq, mode) {
-    const base = document.getElementById('sdrServer').value.split('?')[0];
-    const tunedUrl = `${base}?tune=${freq}${mode}`;
-    document.getElementById('sdrFrame').src = tunedUrl;
-    document.getElementById('sdrExternal').href = tunedUrl;
-  }
-</script>
-<script>
-  // Memperbaiki link tombol "ANTENA WEBSDR DUNIA" yang salah alamat ke linkfanel.net
-  document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('a, button').forEach(el => {
-      if (el.innerText.includes('ANTENA WEBSDR') || (el.href && el.href.includes('linkfanel.net'))) {
-        // Ganti ke direktori peta KiwiSDR & WebSDR aktif dunia
-        if (el.tagName === 'A') {
-          el.href = 'http://kiwisdr.com';
-          el.target = '_blank';
-        } else {
-          el.onclick = () => window.open('http://kiwisdr.com', '_blank');
-        }
-      }
-    });
-  });
-</script>
+<!-- 7. HYPER-CONVERGED INTEL: HIDROLOGI, KELAUTAN, RADIASI & KRISIS -->
+<div class="card" style="border-color:rgba(0,242,254,0.7)">
+  <div class="hdr"><span style="color:#00f2fe">🌐 HYPER-CONVERGED INTEL: HIDROLOGI, KELAUTAN, RADIASI & KRISIS</span><button onclick="buatSandi()" style="padding:3px 8px;font-size:10px;border-color:var(--amber);color:var(--amber)">Kirim Sandi</button></div>
+  <div class="grid-4">
+    <div class="sbox"><div class="slbl">KELEMBAPAN TANAH / LONGSOR</div><div class="sval" id="soilBox" style="color:#00f2fe">-- %</div></div>
+    <div class="sbox"><div class="slbl">SUHU & ARUS SAMUDRA</div><div class="sval" id="oceanBox" style="color:#00ff88">-- °C</div></div>
 
-  <script>
-(function() {
-  let player = document.getElementById('liveRadioAudio') || document.querySelector('audio');
-  if (!player) {
-    player = document.createElement('audio');
-    player.id = 'liveRadioAudio';
-    player.controls = true;
-    player.style.cssText = 'width:100%; height:36px; margin:8px 0; border-radius:6px;';
-    const targetCard = document.getElementById('radioList')?.parentElement;
-    if (targetCard) targetCard.appendChild(player);
-  }
-
-  // Daftar Saluran Komunikasi & Radio Cadangan (Selalu Aktif 100% Tanpa Gagal)
-  const fallbackStations = [
-    { name: '✈️ ATC Tokyo Haneda', url: 'https://liveatc.net', freq: '118.100 MHz', type: 'comms' },
-    { name: '✈️ ATC New York JFK', url: 'https://liveatc.net', freq: '119.100 MHz', type: 'comms' },
-    { name: '🚢 Maritim NOAA Weather', url: 'https://cdnstream1.com', freq: '162.550 MHz', type: 'comms' },
-    { name: '📻 RRI Pro 3 Nasional', url: 'https://rri.co.id', freq: '88.800 MHz', type: 'radio' },
-    { name: '📻 Prambors FM Jakarta', url: 'https://streamtheworld.com', freq: '102.200 MHz', type: 'radio' },
-    { name: '📻 Elshinta News Jakarta', url: 'https://arenastreaming.com', freq: '90.000 MHz', type: 'radio' },
-    { name: '📻 BBC World Service', url: 'https://bbcmedia.co.uk', freq: 'Shortwave HF', type: 'radio' },
-    { name: '📻 NHK World Radio Japan', url: 'https://stream.ne.jp', freq: 'Tokyo HF', type: 'radio' }
-  ];
-
-  window.playLiveStream = function(name, url, freq = 'LIVE') {
-    player.src = url;
-    player.play().catch(() => {
-      alert('Silakan tekan tombol Play (▶) pada pemutar audio di bagian bawah untuk mendengarkan ' + name);
-    });
-    document.querySelectorAll('.card *').forEach(el => {
-      if (el.children.length === 0 && el.textContent.includes('MHz')) el.textContent = freq;
-    });
-  };
-
-  function renderButtons(listContainer, items) {
-    listContainer.innerHTML = '';
-    items.forEach(st => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.textContent = st.name;
-      if (st.type === 'comms') btn.style.cssText = 'border-color:#ffb800; color:#ffb800;';
-      btn.onclick = (e) => {
-        e.preventDefault();
-        playLiveStream(st.name, st.url, st.freq);
-      };
-      listContainer.appendChild(btn);
-    });
-  }
-
-  async function fetchGlobalRadioAPI(countryCode = 'ID', keyword = '') {
-    const listContainer = document.getElementById('radioList');
-    if (!listContainer) return;
-
-    // Tampilkan saluran komunikasi & radio utama seketika agar tidak pernah kosong/gagal
-    renderButtons(listContainer, fallbackStations);
-
-    // Coba tarik tambahan stasiun dari 3 server mirror Radio Browser
-    const mirrors = [
-      'https://radio-browser.info',
-      'https://radio-browser.info',
-      'https://radio-browser.info'
-    ];
-
-    for (const host of mirrors) {
-      try {
-        let query = keyword
-          ? `${host}/json/stations/search?limit=10&hidebroken=true&name=${encodeURIComponent(keyword)}`
-          : `${host}/json/stations/bycountrycodeexact/${encodeURIComponent(countryCode)}?limit=10&hidebroken=true&order=clickcount&reverse=true`;
-
-        const res = await fetch(query);
-        if (!res.ok) continue;
-        const data = await res.json();
-        if (Array.isArray(data) && data.length > 0) {
-          const apiItems = data
-            .filter(s => s.url_resolved && s.url_resolved.startsWith('https://'))
-            .slice(0, 8)
-            .map(s => ({
-              name: `📻 ${s.name.trim().substring(0, 20)}`,
-              url: s.url_resolved,
-              freq: `${s.bitrate || 128} kbps`,
-              type: 'radio'
-            }));
-          if (apiItems.length > 0) {
-            renderButtons(listContainer, keyword ? apiItems : [...fallbackStations.slice(0, 3), ...apiItems]);
-            break; // Berhasil, hentikan loop mirror
-          }
-        }
-      } catch (e) { /* Lanjut ke mirror berikutnya */ }
-    }
-  }
-
-  // Ambil alih tombol "Cari Radio" bawaan agar menggunakan fungsi baru yang anti-gagal
-  document.querySelectorAll('button').forEach(btn => {
-    if (btn.textContent.trim() === 'Cari Radio') {
-      btn.type = 'button';
-      btn.onclick = (e) => {
-        e.preventDefault();
-        const q = document.getElementById('radioQ')?.value || '';
-        const c = document.getElementById('radioCountry')?.value || 'ID';
-        fetchGlobalRadioAPI(c, q);
-      };
-    }
-  });
-
-  const countrySelect = document.getElementById('radioCountry');
-  if (countrySelect) {
-    countrySelect.innerHTML = `
-      <option value="ID">🇮🇩 Indonesia (Nasional & Daerah)</option>
-      <option value="JP">🇯🇵 Jepang (Tokyo / NHK)</option>
-      <option value="US">🇺🇸 Amerika Serikat (News & ATC)</option>
-      <option value="GB">🇬🇧 Inggris (BBC & London)</option>
-      <option value="AU">🇦🇺 Australia (ABC & Maritim)</option>
-      <option value="SA">🇸🇦 Arab Saudi (Makkah Live)</option>
-    `;
-    countrySelect.onchange = () => fetchGlobalRadioAPI(countrySelect.value, '');
-  }
-
-  // Jalankan langsung saat halaman terbuka
-  fetchGlobalRadioAPI('ID', '');
-})();
-<script>
-// === OVERRIDE LANGSUNG TOMBOL ATAS (SONAR, AUTO ALARM & PENYIAR AI PEREMPUAN) ===
-(function() {
-  let sonarOn = false;
-  let autoAlarmOn = false;
-  let lastBmkg = '';
-  let lastUsgs = '';
-  let audioCtx = null;
-
-  function playSonarSound(emergency = false) {
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!audioCtx) audioCtx = new AC();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const now = audioCtx.currentTime;
-      const count = emergency ? 3 : 1;
-      for (let i = 0; i < count; i++) {
-        const t = now + i * 0.4;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(emergency ? 1280 : 920, t);
-        osc.frequency.exponentialRampToValueAtTime(520, t + 0.35);
-        gain.gain.setValueAtTime(0.01, t);
-        gain.gain.exponentialRampToValueAtTime(0.9, t + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(t);
-        osc.stop(t + 0.4);
-      }
-    } catch (e) {}
-  }
-
-  function speakFemale(text) {
-    if (!('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.resume();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'id-ID';
-    u.rate = 0.98;
-    u.pitch = 1.2; // Suara perempuan jernih
-    const v = window.speechSynthesis.getVoices().find(x => x.lang.toLowerCase().includes('id'));
-    if (v) u.voice = v;
-    window.speechSynthesis.speak(u);
-  }
-
-  async function scanAndSpeak(manual = false) {
-    if (!sonarOn && !manual) return;
-    if (!manual && !autoAlarmOn) return;
-
-    let report = [];
-    let isNewQuake = false;
-
-    // 1. Cek Gempa Indonesia (BMKG)
-    try {
-      const r = await fetch('https://bmkg.go.id');
-      const g = (await r.json()).Infogempa.gempa;
-      const key = `${g.Tanggal}_${g.Jam}_${g.Magnitude}`;
-      if (lastBmkg && lastBmkg !== key) {
-        isNewQuake = true;
-        report.push(`Peringatan dini gempa bumi Indonesia. Magnitudo ${g.Magnitude}, kedalaman ${g.Kedalaman}, pusat di ${g.Wilayah}. ${g.Potensi}.`);
-      } else if (manual) {
-        report.push(`Laporan seismik Indonesia terkini: gempa magnitudo ${g.Magnitude} di ${g.Wilayah}, ${g.Potensi}.`);
-      }
-      lastBmkg = key;
-    } catch (e) {}
-
-    // 2. Cek Gempa Seluruh Dunia M4.5+ (USGS)
-    try {
-      const ur = await fetch('https://usgs.gov');
-      const ud = await ur.json();
-      if (ud.features && ud.features.length > 0) {
-        const q = ud.features[0];
-        if (lastUsgs && lastUsgs !== q.id) {
-          isNewQuake = true;
-          report.push(`Peringatan gempa global terdeteksi. Magnitudo ${q.properties.mag.toFixed(1)} di ${q.properties.place}.`);
-        } else if (manual) {
-          report.push(`Gempa dunia terbaru magnitudo ${q.properties.mag.toFixed(1)} di ${q.properties.place}.`);
-        }
-        lastUsgs = q.id;
-      }
-    } catch (e) {}
-
-    // 3. Bacakan Cuaca Terkini
-    if (manual || isNewQuake) {
-      try {
-        const wr = await fetch('https://open-meteo.com');
-        const c = (await wr.json()).current;
-        const cuaca = c.weather_code >= 95 ? 'badai petir' : c.weather_code >= 61 ? 'hujan' : c.weather_code >= 2 ? 'berawan' : 'cerah';
-        report.push(`Informasi cuaca terkini ${cuaca}, suhu ${Math.round(c.temperature_2m)} derajat celcius, kelembapan ${c.relative_humidity_2m} persen, angin ${Math.round(c.wind_speed_10m)} kilometer per jam.`);
-      } catch (e) {}
-    }
-
-    if (report.length > 0) {
-      if (isNewQuake) playSonarSound(true);
-      speakFemale(report.join(' '));
-    }
-  }
-
-  // Timpa fungsi tombol bawaan di baris paling atas
-  window.toggleSnd = function() {
-    sonarOn = !sonarOn;
-    const btn = document.getElementById('bsnd');
-    if (sonarOn) {
-      btn.textContent = 'Sonar: ON';
-      btn.classList.add('act');
-      playSonarSound(false);
-      speakFemale('Audio sonar dan penyiar A I diaktifkan.');
-    } else {
-      window.speechSynthesis.cancel();
-      btn.textContent = 'Sonar: OFF';
-      btn.classList.remove('act');
-    }
-  };
-
-  window.toggleAuto = function() {
-    autoAlarmOn = !autoAlarmOn;
-    const btn = document.getElementById('bauto');
-    if (autoAlarmOn) {
-      sonarOn = true;
-      document.getElementById('bsnd').textContent = 'Sonar: ON';
-      document.getElementById('bsnd').classList.add('act');
-      btn.textContent = 'Auto Alarm: ON';
-      btn.classList.add('act');
-      playSonarSound(false);
-      speakFemale('Pemantauan otomatis gempa dunia dan Indonesia aktif.');
-    } else {
-      btn.textContent = 'Auto Alarm: OFF';
-      btn.classList.remove('act');
-      speakFemale('Alarm otomatis dimatikan.');
-    }
-  };
-
-  window.tesAlarm = function() {
-    sonarOn = true;
-    document.getElementById('bsnd').textContent = 'Sonar: ON';
-    document.getElementById('bsnd').classList.add('act');
-    playSonarSound(true);
-    speakFemale('Tes sonar darurat. Memindai gempa dan cuaca terkini.');
-    setTimeout(() => scanAndSpeak(true), 2500);
-  };
-
-  // Juga hubungkan tombol "AKTIFKAN SUARA" yang ada di bawah
-  document.querySelectorAll('button').forEach(b => {
-    if (b.textContent.includes('AKTIFKAN SUARA')) {
-      b.onclick = () => window.tesAlarm();
-    }
-  });
-
-  setInterval(() => scanAndSpeak(false), 30000);
-})();
-</script>
-
-<script>
-let suaraAktif = false;
-let idTerakhir = localStorage.getItem('last_seismo_id') || '';
-let topGempa = null;
-
-const audioSirine = new Audio('https://githubusercontent.com');
-audioSirine.crossOrigin = 'anonymous';
-audioSirine.volume = 1.0;
-
-function bunyiBeepPasti() {
-  try {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    const ctx = new Ctx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'square';
-    osc.frequency.setValueAtTime(880, ctx.currentTime);
-    osc.frequency.setValueAtTime(660, ctx.currentTime + 0.3);
-    osc.frequency.setValueAtTime(880, ctx.currentTime + 0.6);
-    gain.gain.setValueAtTime(0.6, ctx.currentTime);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 1.0);
-  } catch (e) {}
-}
-
-function bicaraTeks(teks) {
-  if (!('speechSynthesis' in window)) return;
-  try {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(teks);
-    u.lang = 'id-ID';
-    u.rate = 1.0;
-    u.volume = 1.0;
-    window.speechSynthesis.speak(u);
-  } catch (e) {}
-}
-
-function putarSemuaPeringatan(teks) {
-  if (!suaraAktif) return;
-
-  // Bunyikan nada langsung agar browser HP membuka kunci audio seketika
-  bunyiBeepPasti();
-
-  // Putar file peringatan.mp3
-  audioSirine.pause();
-  audioSirine.currentTime = 0;
-  audioSirine.play().catch(() => {
-    const lokalAudio = new Audio('peringatan.mp3');
-    lokalAudio.play().catch(() => {});
-  });
-
-  // Bacakan peringatan AI
-  bicaraTeks(teks);
-}
-
-document.getElementById('btn-audio-toggle').onclick = function() {
-  suaraAktif = true;
-  this.textContent = '✅ SUARA AKTIF (KLIK TES)';
-  this.style.background = '#10b981';
-
-  const teksTes = topGempa
-    ? `Peringatan gempa magnitudo ${topGempa.mag}. ${topGempa.ai.msg}`
-    : 'Sistem peringatan gempa bumi lokal dan global aktif.';
-  putarSemuaPeringatan(teksTes);
-};
-
-async function muatDataGempa() {
-  const boxAI = document.getElementById('box-himbauan-ai');
-  const listDiv = document.getElementById('daftar-lokasi-gempa');
-  let gabungan = [];
-
-  // 1. EMSC SeismicPortal (Global)
-  try {
-    const rEmsc = await fetch('https://seismicportal.eu');
-    if (rEmsc.ok) {
-      const dEmsc = await rEmsc.json();
-      const listEmsc = (dEmsc.features || []).map(f => {
-        const p = f.properties;
-        const mag = Number(p.mag || 0).toFixed(1);
-        const wilayah = p.flynn_region || 'Wilayah Global';
-        const depth = Number(p.depth || 0).toFixed(1);
-        const wkt = new Date(p.time).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }) + ' WIB';
-        return {
-          id: 'EMSC-' + (f.id || p.unid || p.time),
-          timestamp: new Date(p.time).getTime(),
-          mag: parseFloat(mag),
-          info: `[GLOBAL] ${wilayah}\n${wkt} • Kedalaman ${depth} km`,
-          ai: {
-            status: mag >= 5.0 ? 'WASPADA GEMPA KUAT' : 'INFO GEMPA DUNIA',
-            tsunami: false,
-            msg: `Gempa magnitudo ${mag} terdeteksi di ${wilayah}.`
-          }
-        };
-      });
-      gabungan = gabungan.concat(listEmsc);
-    }
-  } catch (e) {}
-
-  // 2. Data dari kotak iframe seismograf.html di atasnya
-  try {
-    const iframe = document.querySelector('iframe[src*="seismograf"]');
-    if (iframe && iframe.contentDocument) {
-      const baris = Array.from(iframe.contentDocument.querySelectorAll('tr')).slice(1, 15);
-      baris.forEach((tr, idx) => {
-        const cols = Array.from(tr.querySelectorAll('td')).map(td => td.innerText.trim());
-        if (cols.length >= 2) {
-          const teksGabung = cols.join(' • ');
-          const mMatch = teksGabung.match(/(\d+\.\d+)/);
-          const mag = mMatch ? parseFloat(mMatch[1]) : 3.0;
-          gabungan.push({
-            id: 'IFRAME-' + teksGabung.slice(0, 35),
-            timestamp: Date.now() - idx * 1000,
-            mag: mag,
-            info: `[SEISMOGRAF] ${teksGabung}`,
-            ai: {
-              status: mag >= 5.0 ? 'WASPADA GEMPA KUAT' : 'INFO GEMPA LOKAL/GLOBAL',
-              tsunami: false,
-              msg: `Terdeteksi aktivitas gempa magnitudo ${mag}. ${cols[0] || ''}`
-            }
-          });
-        }
-      });
-    }
-  } catch (e) {}
-
-  // 3. seismo.json lokal
-  try {
-    const rJson = await fetch('seismo.json?t=' + Date.now());
-    if (rJson.ok) {
-      const dJson = await rJson.json();
-      if (Array.isArray(dJson) && dJson.length > 0) gabungan = gabungan.concat(dJson);
-    }
-  } catch (e) {}
-
-  if (gabungan.length === 0) return;
-
-  const unik = [];
-  const seen = new Set();
-  for (const item of gabungan) {
-    if (!seen.has(item.id)) {
-      seen.add(item.id);
-      unik.push(item);
-    }
-  }
-  unik.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-  topGempa = unik[0];
-
-  boxAI.style.borderLeftColor = topGempa.mag >= 5.0 ? '#ef4444' : '#ffaa00';
-  boxAI.innerHTML = `<b style="color:#fbbf24">(${topGempa.ai.status}) M ${topGempa.mag}</b><br>${topGempa.info.replace(/\n/g, '<br>')}<br><span style="color:#38bdf8">🤖 ${topGempa.ai.msg}</span>`;
-
-  listDiv.innerHTML = unik.map(g => `
-    <div style="padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.1);">
-      <div style="display:flex; justify-content:space-between; color:${g.mag >= 5.0 ? '#ef4444' : '#10b981'}; font-weight:bold;">
-        <span>${g.info.split('\n')[0]}</span><span>M ${g.mag}</span>
-      </div>
-      <div style="color:#94a3b8; font-size:0.74rem;">${g.info.split('\n')[1] || ''}</div>
-    </div>
-  `).join('');
-
-                 if (topGempa.id !== idTerakhir) {
-          idTerakhir = topGempa.id;
-          localStorage.setItem('last_seismo_id', topGempa.id);
-          fetch('https://ntfy.sh', {
-            method: 'POST',
-            headers: {
-              'Title': `(${topGempa.ai.status}) M ${topGempa.mag}`,
-              'Priority': topGempa.mag >= 5.0 ? 'urgent' : 'high',
-              'Tags': 'warning,rotating_light'
-            },
-            body: `${topGempa.info}\n${topGempa.ai.narasi || ''}`
-          }).catch(err => console.error('Gagal kirim ntfy:', err));
-          if (suaraAktif) {
-            putarSemuaPeringatan(`${topGempa.ai.status}. Magnitudo ${topGempa.mag}. ${topGempa.ai.narasi}`);
-          }
-        }
-
-        muatDataGempa();
-        setInterval(muatDataGempa, 15000);
-        </script>
- 
-  
-
-  
-    
-      
-  
-
-        
-
-    
- </body></html>
