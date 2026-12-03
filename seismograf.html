@@ -3,316 +3,221 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SATELIT INATEWS & CUACA 3D // Live 24 Jam</title>
+  <title>SATELIT INATEWS & CUACA 3D</title>
   <link href="https://googleapis.com" rel="stylesheet">
   <script src="https://unpkg.com"></script>
   <style>
-    :root {
-      --bg-dark: #030812;
-      --panel-bg: rgba(8, 19, 36, 0.94);
-      --cyan: #00f3ff;
-      --cyan-dim: rgba(0, 243, 255, 0.25);
-      --amber: #ffaa00;
-      --red: #ff2a4b;
-      --green: #00ff88;
-      --lightning: #ffe600;
-      --text-main: #d8f3ff;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      background-color: var(--bg-dark);
-      color: var(--text-main);
-      font-family: 'Share Tech Mono', monospace;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
-    }
-
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--cyan);
-      background: #040c18;
-      z-index: 20;
-      gap: 8px;
-    }
-
-    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .brand-dot {
-      width: 9px; height: 9px;
-      background: var(--green); border-radius: 50%;
-      box-shadow: 0 0 10px var(--green);
-      animation: blink 1.2s infinite;
-      flex-shrink: 0;
-    }
-
-    h1 {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.82rem;
-      letter-spacing: 0.8px;
-      color: var(--cyan);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .status-bar { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    #clock { font-size: 0.72rem; color: #8ab4c9; }
-
-    .live-badge {
-      padding: 3px 8px;
-      border: 1px solid var(--green);
-      color: var(--green);
-      background: rgba(0, 255, 136, 0.12);
-      font-size: 0.65rem;
-      font-weight: bold;
-      white-space: nowrap;
-    }
-
-    .live-badge.danger {
-      border-color: var(--red);
-      color: #fff;
-      background: var(--red);
-      animation: pulse-danger 0.8s infinite;
-    }
-
-    .dashboard {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      padding: 10px;
-      width: 100%;
-    }
-
-    .panel {
-      background: var(--panel-bg);
-      border: 1px solid var(--cyan-dim);
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      border-radius: 4px;
-    }
-
-    .panel-header {
-      padding: 7px 10px;
-      background: rgba(0, 243, 255, 0.08);
-      border-bottom: 1px solid var(--cyan-dim);
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.66rem;
-      letter-spacing: 0.7px;
-      color: var(--cyan);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .radar-container {
-      height: 58vh;
-      min-height: 360px;
-      max-height: 540px;
-      background: #01040a;
-    }
-
-    #globeViz { width: 100%; height: 100%; touch-action: none; }
-
-    .radar-hud {
-      position: absolute;
-      top: 35px;
-      left: 10px;
-      right: 10px;
-      pointer-events: none;
-      z-index: 5;
-    }
-
-    .hud-box {
-      display: inline-block;
-      background: rgba(3, 8, 20, 0.82);
-      border-left: 2px solid var(--cyan);
-      padding: 5px 8px;
-      font-size: 0.65rem;
-      line-height: 1.45;
-      backdrop-filter: blur(3px);
-      max-width: 100%;
-    }
-
-    .controls {
-      position: absolute;
-      bottom: 10px;
-      left: 10px;
-      right: 10px;
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 6px;
-      z-index: 6;
-    }
-
-    button {
-      background: rgba(4, 16, 32, 0.92);
-      border: 1px solid var(--cyan);
-      color: var(--cyan);
-      padding: 8px 4px;
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 0.68rem;
-      cursor: pointer;
-      border-radius: 3px;
-      text-align: center;
-      white-space: nowrap;
-    }
-    button:active { background: var(--cyan); color: #000; }
-
-    .detail-content { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
-    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
-    .stat-box { background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(0, 243, 255, 0.15); padding: 7px 8px; }
-    .stat-box span { display: block; font-size: 0.62rem; color: #7ca5b8; }
-    .stat-box strong { font-family: 'Orbitron', sans-serif; font-size: 0.8rem; color: var(--cyan); }
-
-    .alert-box {
-      padding: 9px;
-      border: 1px solid var(--green);
-      background: rgba(0, 255, 136, 0.08);
-      text-align: center;
-      font-size: 0.73rem;
-      line-height: 1.4;
-    }
-    .alert-box.danger {
-      border-color: var(--red);
-      background: rgba(255, 42, 75, 0.24);
-      color: #ffb3c1;
-    }
-
-    #waveCanvas { width: 100%; height: 90px; display: block; }
-
-    .feed-list { max-height: 380px; overflow-y: auto; }
-    .feed-item {
-      padding: 10px;
-      border-bottom: 1px solid rgba(0, 243, 255, 0.1);
-      cursor: pointer;
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
-    .feed-item.active { background: rgba(0, 243, 255, 0.16); border-left: 3px solid var(--cyan); }
-
-    .badge-box {
-      width: 50px; height: 44px;
-      border: 1px solid var(--cyan);
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      font-family: 'Orbitron', sans-serif;
-      flex-shrink: 0;
-    }
-    .badge-box.warn { border-color: var(--amber); color: var(--amber); }
-    .badge-box.danger { border-color: var(--red); color: var(--red); }
-    .badge-box.weather { border-color: var(--lightning); color: var(--lightning); }
-    .badge-val { font-size: 0.86rem; font-weight: 700; }
-    .badge-lbl { font-size: 0.52rem; }
-
-    .feed-info { min-width: 0; flex: 1; }
-    .feed-info h4 { font-size: 0.78rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .feed-info p { font-size: 0.67rem; color: #8ab4c9; margin-top: 2px; }
-
-    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
-    @keyframes pulse-danger { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.015); } }
-
-    @media (min-width: 900px) {
-      .dashboard {
-        display: grid;
-        grid-template-columns: 330px 1fr 320px;
-        grid-template-rows: 1fr 135px;
-        height: calc(100vh - 46px);
-      }
-      .feed-panel { grid-column: 1; grid-row: 1 / 3; }
-      .feed-list { max-height: none; flex: 1; }
-      .radar-container { grid-column: 2; grid-row: 1; height: 100%; max-height: none; }
-      .detail-panel { grid-column: 3; grid-row: 1; }
-      .wave-panel { grid-column: 2 / 4; grid-row: 2; }
-    }
+    :root { --bg:#030812; --panel:rgba(8,19,36,.94); --cyan:#00f3ff; --dim:rgba(0,243,255,.25); --amber:#ffaa00; --red:#ff2a4b; --green:#00ff88; --bolt:#ffe600; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:#d8f3ff; font-family:'Share Tech Mono',monospace; overflow-x:hidden; }
+    header { display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border-bottom:1px solid var(--cyan); background:#040c18; gap:6px; }
+    .brand { display:flex; align-items:center; gap:6px; min-width:0; }
+    .dot { width:8px; height:8px; background:var(--green); border-radius:50%; box-shadow:0 0 8px var(--green); flex-shrink:0; }
+    h1 { font-family:'Orbitron',sans-serif; font-size:0.74rem; color:var(--cyan); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .badge { padding:2px 6px; border:1px solid var(--green); color:var(--green); font-size:0.6rem; white-space:nowrap; }
+    .badge.danger { border-color:var(--red); background:var(--red); color:#fff; }
+    .dashboard { display:flex; flex-direction:column; gap:8px; padding:8px; }
+    .panel { background:var(--panel); border:1px solid var(--dim); border-radius:4px; overflow:hidden; position:relative; }
+    .p-head { padding:6px 8px; background:rgba(0,243,255,.08); border-bottom:1px solid var(--dim); font-family:'Orbitron',sans-serif; font-size:0.62rem; color:var(--cyan); display:flex; justify-content:space-between; }
+    .radar { height:340px; background:#01040a; }
+    #globeViz { width:100%; height:100%; }
+    .hud { position:absolute; top:30px; left:8px; right:8px; pointer-events:none; z-index:5; }
+    .hud-box { display:inline-block; background:rgba(3,8,20,.82); border-left:2px solid var(--cyan); padding:4px 7px; font-size:0.62rem; line-height:1.4; }
+    .ctrls { position:absolute; bottom:8px; left:8px; right:8px; display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:4px; z-index:6; }
+    button { background:rgba(4,16,32,.92); border:1px solid var(--cyan); color:var(--cyan); padding:7px 2px; font-family:'Share Tech Mono',monospace; font-size:0.6rem; border-radius:3px; cursor:pointer; white-space:nowrap; }
+    button:active { background:var(--cyan); color:#000; }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:6px; padding:8px; }
+    .box { background:rgba(0,0,0,.45); border:1px solid rgba(0,243,255,.15); padding:6px; }
+    .box span { display:block; font-size:0.58rem; color:#7ca5b8; }
+    .box strong { font-family:'Orbitron',sans-serif; font-size:0.74rem; color:var(--cyan); }
+    .alert { margin:0 8px 8px; padding:7px; border:1px solid var(--green); background:rgba(0,255,136,.08); text-align:center; font-size:0.68rem; }
+    #waveCanvas { width:100%; height:75px; display:block; }
+    .feed { max-height:300px; overflow-y:auto; }
+    .item { padding:8px; border-bottom:1px solid rgba(0,243,255,.1); display:flex; gap:8px; align-items:center; cursor:pointer; }
+    .item.active { background:rgba(0,243,255,.15); border-left:3px solid var(--cyan); }
+    .mag { width:44px; height:40px; border:1px solid var(--cyan); display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:'Orbitron',sans-serif; flex-shrink:0; font-size:0.78rem; font-weight:700; }
+    .mag.warn { border-color:var(--amber); color:var(--amber); }
+    .mag.danger { border-color:var(--red); color:var(--red); }
+    .mag.weather { border-color:var(--bolt); color:var(--bolt); }
+    .mag small { font-size:0.48rem; font-weight:400; }
+    .info { min-width:0; flex:1; }
+    .info h4 { font-size:0.72rem; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .info p { font-size:0.62rem; color:#8ab4c9; margin-top:2px; }
   </style>
 </head>
 <body>
-
+  <audio id="alarmAudio" src="peringatan.mp3" preload="auto"></audio>
   <header>
-    <div class="brand">
-      <div class="brand-dot"></div>
-      <h1>SATELIT INATEWS & CUACA 3D</h1>
-    </div>
-    <div class="status-bar">
-      <span id="clock">00:00</span>
-      <div id="syncBadge" class="live-badge">API 24J: AKTIF</div>
-    </div>
+    <div class="brand"><div class="dot"></div><h1>INATEWS & CUACA 3D</h1></div>
+    <div id="syncBadge" class="badge">LIVE 24J</div>
   </header>
-
   <div class="dashboard">
-    <!-- 1. Globe 3D Terpadu -->
-    <div class="panel radar-container" id="globeContainer">
-      <div class="panel-header">
-        <span>GLOBE 3D GEMPA, TSUNAMI & AWAN PETIR</span>
-        <span id="lastUpdate">LIVE FEED</span>
-      </div>
-      <div class="radar-hud">
-        <div class="hud-box">
-          <div>FOKUS GPS: <strong id="hudCoords">-6.92°, 106.92° (SUKABUMI)</strong></div>
-          <div>INFO: <strong id="hudTitle">Menghubungkan satelit...</strong></div>
-          <div><span style="color:#ffaa00">━ LEMPENG AKTIF</span> | <span style="color:#00ff88">☁ AWAN 3D BERGERAK</span></div>
-        </div>
-      </div>
+    <div class="panel radar" id="globeBox">
+      <div class="p-head"><span>GLOBE 3D GEMPA, TSUNAMI & AWAN PETIR</span><span>LIVE</span></div>
+      <div class="hud"><div class="hud-box">
+        <div>GPS: <strong id="hudCoords">-6.92°, 106.92°</strong></div>
+        <div>INFO: <strong id="hudTitle">Menarik data satelit...</strong></div>
+        <div><span style="color:#ffaa00">━ LEMPENG AKTIF</span> | <span style="color:#00ff88">☁ AWAN 3D</span></div>
+      </div></div>
       <div id="globeViz"></div>
-      <div class="controls">
-        <button onclick="focusSukabumi()">📍 SUKABUMI</button>
-        <button onclick="focusIndonesia()">🇮🇩 INDONESIA</button>
-        <button onclick="fetchAllLiveData()">🔄 SYNC DATA</button>
+      <div class="ctrls">
+        <button onclick="focusSk()">📍 SUKABUMI</button>
+        <button onclick="focusId()">🇮🇩 INDONESIA</button>
+        <button onclick="toggleAudio()" id="btnAudio">🔊 SUARA</button>
+        <button onclick="loadData()">🔄 SYNC</button>
       </div>
     </div>
-
-    <!-- 2. Telemetri Cuaca Sukabumi & Status Tsunami -->
-    <div class="panel detail-panel">
-      <div class="panel-header"><span>TELEMETRI CUACA SUKABUMI & GEMPA</span></div>
-      <div class="detail-content">
-        <div class="stat-grid">
-          <div class="stat-box"><span>SUHU / ANGIN SUKABUMI</span><strong id="skTemp">MEMUAT...</strong></div>
-          <div class="stat-box"><span>AWAN / PETIR SUKABUMI</span><strong id="skWeather">MEMUAT...</strong></div>
-          <div class="stat-box"><span>GEMPA TERBARU</span><strong id="latestMag">MEMUAT...</strong></div>
-          <div class="stat-box"><span>STATUS TSUNAMI DUNIA</span><strong id="tsunamiCount">0 PERINGATAN</strong></div>
-        </div>
-        <div id="mainAlertBox" class="alert-box">
-          <strong>PEMANTAUAN REAL-TIME 24 JAM</strong><br>
-          Sumber: BMKG Indonesia, USGS Global & Open-Meteo Satelit.
-        </div>
+    <div class="panel">
+      <div class="p-head"><span>TELEMETRI SUKABUMI & GEMPA</span></div>
+      <div class="grid2">
+        <div class="box"><span>SUHU / ANGIN SUKABUMI</span><strong id="skTemp">MEMUAT...</strong></div>
+        <div class="box"><span>CUACA / PETIR SUKABUMI</span><strong id="skWeather">MEMUAT...</strong></div>
+        <div class="box"><span>GEMPA TERBARU</span><strong id="latestMag">MEMUAT...</strong></div>
+        <div class="box"><span>TSUNAMI DUNIA</span><strong id="tsuCount">0 AKTIF</strong></div>
       </div>
+      <div id="alertBox" class="alert">Pemantauan otomatis BMKG, USGS Dunia & Cuaca Sukabumi aktif 24 jam.</div>
     </div>
-
-    <!-- 3. Grafik Gelombang Seismik & Petir -->
-    <div class="panel wave-panel">
-      <div class="panel-header">
-        <span>MONITOR GELOMBANG SEISMIK & DETEKTOR PETIR</span>
-        <span>AUTO-SYNC 60D</span>
-      </div>
+    <div class="panel">
+      <div class="p-head"><span>GRAFIK SEISMIK & DETEKTOR PETIR</span><span>LIVE</span></div>
       <canvas id="waveCanvas"></canvas>
     </div>
-
-    <!-- 4. Daftar Live Gempa Dunia, Indonesia & Cuaca -->
-    <div class="panel feed-panel">
-      <div class="panel-header">
-        <span>FEED LIVE BMKG, USGS & CUACA</span>
-        <span id="feedCount">0 DATA</span>
-      </div>
-      <div id="feedListContainer" class="feed-list"></div>
+    <div class="panel">
+      <div class="p-head"><span>FEED LIVE BMKG, USGS & CUACA</span><span id="fCount">0</span></div>
+      <div id="feedList" class="feed"></div>
     </div>
   </div>
-
   <script>
-    function updateClock() {
-      const now = new Date();
-      document.getElementById('clock').innerText = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' WIB';
-    }
-    setInterval(updateClock, 1000);
-    updateClock();
+    const plates = [
+      { coords: [[5.5,94],[2,96.5],[-2.5,99.5],[-6.5,103.5],[-8.8,107.5],[-9.5,113],[-10.2,118.5],[-9.2,124]] },
+      { coords: [[-9.2,124],[-7.2,129.5],[-4.5,131],[-1.5,128],[1.5,126.5],[4.5,126.8]] },
+      { coords: [[1.5,126.5],[-0.5,132],[-2.2,138],[-4,144],[-6,150]] },
+      { coords: [[4.5,126.8],[10,126.5],[18,122.5],[25,123],[34,138],[42,145]] }
+    ];
+    let points = [], active = null, amp = 10, audioOn = false;
+    const box = document.getElementById('globeBox');
+    const world = Globe()(document.getElementById('globeViz'))
+      .width(box.clientWidth).height(box.clientHeight - 26)
+      .globeImageUrl('https://unpkg.com')
+      .backgroundColor('rgba(0,0,0,0)')
+      .atmosphereColor('#00f3ff').atmosphereAltitude(0.15)
+      .pathsData(plates).pathPoints('coords')
+      .pathPointLat(p => p[0]).pathPointLng(p => p[1])
+      .pathColor(() => 'rgba(255,170,0,0.85)').pathStroke(2)
+      .pathDashLength(0.05).pathDashGap(0.02).pathDashAnimateTime(7000);
+    world.controls().autoRotate = true;
+    world.controls().autoRotateSpeed = 0.45;
 
+    function toggleAudio() {
+      const a = document.getElementById('alarmAudio');
+      audioOn = !audioOn;
+      document.getElementById('btnAudio').innerText = audioOn ? '🔇 MUTE' : '🔊 SUARA';
+      if (audioOn) { a.play().catch(() => {}); } else { a.pause(); a.currentTime = 0; }
+    }
+
+    function wDesc(c, cl) {
+      if (c >= 95) return { t: "⚡ BADAI PETIR", s: true };
+      if (c >= 80) return { t: "🌧️ HUJAN LEBAT", s: true };
+      if (c >= 61) return { t: "🌦️ HUJAN", s: false };
+      return { t: "☁️ AWAN " + cl + "%", s: false };
+    }
+
+    async function loadData() {
+      document.getElementById('syncBadge').innerText = 'SYNC...';
+      let list = [], tsu = 0;
+      const locs = [
+        { n: "Sukabumi, Jabar (GPS)", lat: -6.9237, lng: 106.9287, p: true },
+        { n: "Palabuhanratu, Sukabumi", lat: -7.0222, lng: 106.5489 },
+        { n: "Jakarta & Laut Jawa", lat: -6.1751, lng: 106.8650 }
+      ];
+      for (const l of locs) {
+        try {
+          const r = await fetch("https://open-meteo.com" + l.lat + "&longitude=" + l.lng + "&current=temperature_2m,weather_code,cloud_cover,wind_speed_10m");
+          const d = (await r.json()).current;
+          const w = wDesc(d.weather_code, d.cloud_cover);
+          if (l.p) {
+            document.getElementById('skTemp').innerText = d.temperature_2m + "°C / " + d.wind_speed_10m + " km/j";
+            document.getElementById('skWeather').innerText = w.t;
+          }
+          list.push({ id: l.n, type: 'W', title: l.n, sub: w.t + " • " + d.temperature_2m + "°C", lat: l.lat, lng: l.lng, val: Math.round(d.temperature_2m) + '°', lbl: w.s ? '⚡PETIR' : 'CUACA', storm: w.s, tsu: false, mag: 0 });
+        } catch(e) {}
+      }
+      try {
+        const r = await fetch('https://allorigins.win' + encodeURIComponent('https://bmkg.go.id'));
+        const g = JSON.parse((await r.json()).contents).Infogempa.gempa;
+        const [lat, lng] = g.Coordinates.split(',').map(Number);
+        const mag = parseFloat(g.Magnitude);
+        const isT = g.Potensi.toLowerCase().includes('berpotensi tsunami');
+        if (isT) tsu++;
+        document.getElementById('latestMag').innerText = mag + " SR (BMKG)";
+        list.unshift({ id: 'bmkg', type: 'Q', title: "[BMKG] " + g.Wilayah, sub: g.Jam + " • " + g.Kedalaman, lat, lng, val: mag.toFixed(1), lbl: 'BMKG', storm: false, tsu: isT, mag });
+      } catch(e) {}
+      try {
+        const r = await fetch('https://usgs.gov');
+        const fs = (await r.json()).features.slice(0, 12);
+        if (document.getElementById('latestMag').innerText === 'MEMUAT...' && fs[0]) {
+          document.getElementById('latestMag').innerText = fs[0].properties.mag.toFixed(1) + " SR";
+        }
+        fs.forEach(f => {
+          const p = f.properties, c = f.geometry.coordinates, isT = p.tsunami === 1;
+          if (isT) tsu++;
+          list.push({ id: f.id, type: 'Q', title: "[DUNIA] " + p.place, sub: "Kedalaman " + Math.round(c[2]) + " km", lat: c[1], lng: c[0], val: p.mag.toFixed(1), lbl: isT ? 'TSUNAMI' : 'USGS', storm: false, tsu: isT, mag: p.mag });
+        });
+      } catch(e) {}
+
+      points = list;
+      document.getElementById('tsuCount').innerText = tsu + " AKTIF";
+      document.getElementById('fCount').innerText = points.length + " LIVE";
+      document.getElementById('syncBadge').innerText = tsu > 0 ? '⚠️ TSUNAMI' : 'API 24J: LIVE';
+      document.getElementById('syncBadge').className = tsu > 0 ? 'badge danger' : 'badge';
+
+      if (tsu > 0 && audioOn) { document.getElementById('alarmAudio').play().catch(() => {}); }
+
+      world.pointsData(points).pointLat('lat').pointLng('lng')
+        .pointColor(d => d.tsu ? '#ff2a4b' : (d.type === 'W' ? (d.storm ? '#ffe600' : '#00ff88') : '#00f3ff'))
+        .pointAltitude(d => d.type === 'W' ? 0.08 : (d.tsu ? 0.16 : d.mag * 0.015))
+        .pointRadius(d => d.type === 'W' ? 0.45 : d.mag * 0.14)
+        .ringsData(points).ringLat('lat').ringLng('lng')
+        .ringColor(d => d.tsu ? ['#ff2a4b','rgba(255,42,75,0)'] : ['#00f3ff','rgba(0,243,255,0)'])
+        .ringMaxRadius(d => d.tsu ? 14 : 6).ringPropagationSpeed(2.5).ringRepeatPeriod(900);
+
+      document.getElementById('feedList').innerHTML = points.map((it, i) =>
+        '<div class="item ' + (active && it.id === active.id ? 'active' : '') + '" onclick="pick(' + i + ')">' +
+        '<div class="mag ' + (it.tsu ? 'danger' : (it.type === 'W' ? 'weather' : (it.mag >= 5.5 ? 'warn' : ''))) + '">' +
+        it.val + '<small>' + it.lbl + '</small></div>' +
+        '<div class="info"><h4>' + it.title + '</h4><p>' + it.sub + '</p></div></div>'
+      ).join('');
+      if (!active && points[0]) pick(0, false);
+    }
+
+    function pick(i, cam = true) {
+      active = points[i];
+      if (!active) return;
+      amp = active.tsu ? 36 : (active.storm ? 26 : 12);
+      document.getElementById('hudCoords').innerText = active.lat.toFixed(2) + "°, " + active.lng.toFixed(2) + "°";
+      document.getElementById('hudTitle').innerText = active.title;
+      if (cam) world.pointOfView({ lat: active.lat, lng: active.lng, altitude: 1.1 }, 900);
+    }
+
+    function focusSk() { world.pointOfView({ lat: -6.9237, lng: 106.9287, altitude: 0.85 }, 1000); }
+    function focusId() { world.pointOfView({ lat: -2.5, lng: 118.0, altitude: 1.6 }, 1000); }
+
+    const cv = document.getElementById('waveCanvas'), ctx = cv.getContext('2d');
+    let wd = new Array(90).fill(0);
+    function draw() {
+      cv.width = cv.parentElement.clientWidth; cv.height = 75;
+      ctx.clearRect(0,0,cv.width,75);
+      wd.shift(); wd.push((Math.random() - 0.5) * amp);
+      ctx.strokeStyle = (active && active.tsu) ? '#ff2a4b' : '#00f3ff';
+      ctx.beginPath();
+      wd.forEach((v, i) => { const x = (i / 89) * cv.width, y = 37.5 + v; i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); });
+      ctx.stroke();
+      requestAnimationFrame(draw);
+    }
+
+    loadData();
+    setInterval(loadData, 60000);
+    draw();
+  </script>
+</body>
+</html>
 
