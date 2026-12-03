@@ -249,22 +249,26 @@
                 hour: '2-digit',
                 minute: '2-digit'
               });
-              data.points.push({
-                id: f.id,
-                type: "Q",
-                val: parseFloat(p.mag).toFixed(1),
-                lbl: "SR",
-                title: `[DUNIA] ${(p.place || "Global").toUpperCase()}`,
-                sub: `${jamWIB} WIB • Kedalaman ${Math.round(depth)} km • ${isTsu ? "⚠️ POTENSI TSUNAMI" : "Tidak berpotensi tsunami"}`,
-                lat: lat,
-                lng: lng,
-                tsu: isTsu
-              });
-            }
-          });
-        }
 
-        // C. Proses Data Cuaca Sukabumi Real-Time
+                  function getWeatherUI(code) {
+      if (code === 0) return { icon: "☀️", text: "CERAH" };
+      if (code <= 3) return { icon: "☁️", text: "BERAWAN" };
+      if (code <= 48) return { icon: "🌫️", text: "KABUT" };
+      if (code <= 67) return { icon: "🌧️", text: "HUJAN RINGAN" };
+      if (code <= 82) return { icon: "⛈️", text: "HUJAN DERAS" };
+      return { icon: "⚡", text: "BADAI PETIR" };
+    }
+
+    async function loadJson() {
+      let data = {
+        sukabumi: null,
+        tsunami_count: 0,
+        points: []
+      };
+
+      // 1. Tarik Cuaca Sukabumi Real-Time (Bebas CORS)
+      try {
+        const wRes = await fetch(`https://open-meteo.com`);
         if (wRes.ok) {
           const wJson = await wRes.json();
           const cur = wJson.current;
@@ -290,25 +294,84 @@
             tsu: false
           });
         }
+      } catch (e) {}
 
-        data.tsunami_count = tsuCount;
+      let tsuCount = 0;
 
-      } catch (err) {
-        // Fallback otomatis ke seismo.json jika internet/API terganggu
-        try {
-          const res = await fetch("seismo.json?t=" + Date.now());
-          data = await res.json();
-        } catch (e) {}
-      }
+      // 2. Tarik Gempa Indonesia dari BMKG lewat Proksi Anti-CORS
+      try {
+        const bmkgUrl = encodeURIComponent(`https://bmkg.go.id{Date.now()}`);
+        const proxyRes = await fetch(`https://allorigins.win{bmkgUrl}`);
+        if (proxyRes.ok) {
+          const proxyJson = await proxyRes.json();
+          const bmkgData = JSON.parse(proxyJson.contents);
+          const list = bmkgData.Infogempa.gempa || [];
 
-      // Render ke Tampilan Radar & Telemetri
+          list.slice(0, 10).forEach(g => {
+            const [lat, lng] = g.Coordinates.split(',').map(Number);
+            const isTsu = (g.Potensi || "").toLowerCase().includes("berpotensi tsunami");
+            if (isTsu) tsuCount++;
+
+            data.points.push({
+              id: g.DateTime || `${g.Tanggal}-${g.Jam}`,
+              type: "Q",
+              val: parseFloat(g.Magnitude).toFixed(1),
+              lbl: "SR",
+              title: `[BMKG] ${g.Wilayah}`,
+              sub: `${g.Tanggal} ${g.Jam} • Kedalaman ${g.Kedalaman} • ${g.Potensi}`,
+              lat: lat,
+              lng: lng,
+              tsu: isTsu
+            });
+          });
+        }
+      } catch (e) {}
+
+      // 3. Tarik Gempa ASEAN & Dunia Real-Time dari USGS (Bebas CORS)
+      try {
+        const usgsRes = await fetch(`https://usgs.gov`);
+        if (usgsRes.ok) {
+          const usgsJson = await usgsRes.json();
+          (usgsJson.features || []).forEach(f => {
+            const p = f.properties;
+            const [lng, lat, depth] = f.geometry.coordinates;
+            const isTsu = p.tsunami === 1;
+            if (isTsu) tsuCount++;
+
+            const isDup = data.points.some(pt =>
+              pt.type === "Q" && Math.abs(pt.lat - lat) < 0.6 && Math.abs(pt.lng - lng) < 0.6
+            );
+
+            if (!isDup) {
+              const jamWIB = new Date(p.time).toLocaleTimeString('id-ID', {
+                timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit'
+              });
+              data.points.push({
+                id: f.id,
+                type: "Q",
+                val: parseFloat(p.mag).toFixed(1),
+                lbl: "SR",
+                title: `[DUNIA] ${(p.place || "Global").toUpperCase()}`,
+                sub: `${jamWIB} WIB • Kedalaman ${Math.round(depth)} km`,
+                lat: lat,
+                lng: lng,
+                tsu: isTsu
+              });
+            }
+          });
+        }
+      } catch (e) {}
+
+      data.tsunami_count = tsuCount;
+
+      // Update Tampilan Layar
       if (data.sukabumi) {
         document.getElementById('skTemp').innerText = data.sukabumi.temp + " / " + data.sukabumi.wind;
         document.getElementById('skWeather').innerText = data.sukabumi.weather;
       }
-      document.getElementById('tsuCount').innerText = (data.tsunami_count || 0) + " AKTIF";
+      document.getElementById('tsuCount').innerText = tsuCount + " AKTIF";
 
-      if (data.points && data.points.length > 0) {
+      if (data.points.length > 0) {
         points = data.points;
         const q = points.find(p => p.type === "Q");
         if (q) {
@@ -318,10 +381,6 @@
             a.currentTime = 0;
             a.play().catch(() => {});
             a.onended = () => announceQuake(q.title, q.val, q.tsu);
-            setTimeout(() => {
-              if (!a.paused) { a.pause(); a.currentTime = 0; }
-              announceQuake(q.title, q.val, q.tsu);
-            }, 3500);
           }
           lastQuakeId = q.id;
         }
@@ -331,7 +390,6 @@
       }
     }
 
-    
 
       // Render ke UI (Sesuai logika asli Anda)
       if (data.sukabumi) {
