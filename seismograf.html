@@ -1,126 +1,409 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CENTER INDONESIA — OMEGA MULTI-SATELIT HUD</title>
-<style>
-:root{--bg:#030710;--card:rgba(11,20,38,0.88);--border:rgba(0,242,254,0.28);--cyan:#00f2fe;--emerald:#00ff88;--amber:#ffb703;--red:#ff2a5f;--purple:#b5179e;--text:#e2f1ff}
-*{box-sizing:border-box}
-body{background:radial-gradient(circle at top,#0a182e 0%,#030710 80%);color:var(--text);font-family:system-ui,sans-serif;margin:0;padding:10px;padding-bottom:85px}
-.hud{background:linear-gradient(135deg,rgba(0,242,254,0.14),rgba(11,20,38,0.95));border:1px solid var(--cyan);border-radius:12px;padding:11px 13px;display:flex;justify-content:space-between;align-items:center}
-.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:11px;margin-top:9px}
-.hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;font-size:11.5px;font-weight:800;color:var(--cyan);letter-spacing:0.5px}
-.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:7px}
-.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:7px}@media(max-width:500px){.grid-4{grid-template-columns:repeat(2,1fr)}}
-.sbox{background:rgba(3,8,18,0.85);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:7px;text-align:center}
-.sval{font-size:13px;font-weight:800;color:var(--amber);margin-top:2px}.slbl{font-size:9.5px;color:#8ba4c7}
-canvas{width:100%;height:95px;background:#020409;border-radius:8px;border:1px solid rgba(0,242,254,0.2);display:block}
-#mc{height:245px}
-.bar{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
-button{background:rgba(16,37,66,0.9);color:var(--text);border:1px solid var(--border);padding:6px 9px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer}
-button.act{background:var(--cyan);color:#030710;border-color:var(--cyan);font-weight:800}
-button.danger{border-color:var(--red);color:#ff7597}
-select,input{background:#040b18;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px;font-size:11px;width:100%}
-table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}
-th{color:#8ba4c7;text-align:left;padding:5px;border-bottom:1px solid var(--border);font-size:10px}
-td{padding:6px 5px;border-bottom:1px solid rgba(255,255,255,0.05)}
-.smeter{display:flex;gap:3px;margin-top:4px}.sbar{width:6px;height:12px;background:#162844;border-radius:1px}.sbar.on{background:#00f2fe}.sbar.hi{background:#ffb703}
-.ai-bar{position:fixed;bottom:0;left:0;right:0;background:rgba(4,10,22,0.96);border-top:1.5px solid var(--cyan);padding:8px 10px;z-index:99;backdrop-filter:blur(8px)}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INATEWS // Sistem Pemantauan Gempa & Tsunami</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #040914;
+      --panel-bg: rgba(10, 22, 40, 0.85);
+      --cyan: #00f3ff;
+      --cyan-dim: rgba(0, 243, 255, 0.2);
+      --amber: #ffaa00;
+      --red: #ff2a4b;
+      --green: #00ff88;
+      --text-main: #d8f3ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Share Tech Mono', monospace;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background-image: 
+        radial-gradient(circle at 50% 50%, rgba(0, 243, 255, 0.06) 0%, transparent 70%),
+        linear-gradient(rgba(0, 243, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 243, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 30px 30px, 30px 30px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 24px;
+      border-bottom: 1px solid var(--cyan);
+      background: rgba(4, 12, 24, 0.95);
+      box-shadow: 0 0 20px rgba(0, 243, 255, 0.15);
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      background: var(--cyan);
+      border-radius: 50%;
+      box-shadow: 0 0 12px var(--cyan);
+      animation: blink 1.5s infinite;
+    }
+
+    h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.2rem;
+      letter-spacing: 2px;
+      color: var(--cyan);
+    }
+
+    .status-bar {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      font-size: 0.9rem;
+    }
+
+    .alert-badge {
+      padding: 5px 14px;
+      border: 1px solid var(--green);
+      color: var(--green);
+      background: rgba(0, 255, 136, 0.1);
+      font-weight: bold;
+      letter-spacing: 1px;
+      transition: all 0.3s;
+    }
+
+    .alert-badge.danger {
+      border-color: var(--red);
+      color: #fff;
+      background: var(--red);
+      box-shadow: 0 0 20px var(--red);
+      animation: pulse-danger 0.8s infinite;
+    }
+
+    /* Main Grid */
+    .dashboard {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 320px 1fr 340px;
+      grid-template-rows: 1fr 160px;
+      gap: 12px;
+      padding: 12px;
+      height: calc(100vh - 58px);
+    }
+
+    .panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--cyan-dim);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      backdrop-filter: blur(6px);
+      overflow: hidden;
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; width: 10px; height: 10px;
+      border-top: 2px solid var(--cyan);
+      border-left: 2px solid var(--cyan);
+    }
+
+    .panel::after {
+      content: "";
+      position: absolute;
+      bottom: 0; right: 0; width: 10px; height: 10px;
+      border-bottom: 2px solid var(--cyan);
+      border-right: 2px solid var(--cyan);
+    }
+
+    .panel-header {
+      padding: 8px 14px;
+      background: rgba(0, 243, 255, 0.08);
+      border-bottom: 1px solid var(--cyan-dim);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 1.5px;
+      color: var(--cyan);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Left Panel: List Gempa */
+    .quake-list {
+      grid-row: 1 / 3;
+      overflow-y: auto;
+    }
+
+    .quake-item {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(0, 243, 255, 0.1);
+      cursor: pointer;
+      transition: background 0.2s;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .quake-item:hover, .quake-item.active {
+      background: rgba(0, 243, 255, 0.15);
+      border-left: 3px solid var(--cyan);
+    }
+
+    .mag-box {
+      width: 52px;
+      height: 52px;
+      border: 1px solid var(--cyan);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Orbitron', sans-serif;
+      flex-shrink: 0;
+    }
+
+    .mag-box.warn { border-color: var(--amber); color: var(--amber); }
+    .mag-box.danger { border-color: var(--red); color: var(--red); box-shadow: inset 0 0 10px rgba(255, 42, 75, 0.4); }
+
+    .mag-val { font-size: 1.15rem; font-weight: 700; }
+    .mag-lbl { font-size: 0.6rem; opacity: 0.8; }
+
+    .quake-info h4 {
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+      color: #fff;
+    }
+
+    .quake-info p {
+      font-size: 0.75rem;
+      color: #8ab4c9;
+    }
+
+    /* Center Panel: Radar Map */
+    .radar-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #radarCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .radar-overlay-info {
+      position: absolute;
+      top: 42px;
+      left: 16px;
+      pointer-events: none;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: rgba(0, 243, 255, 0.8);
+    }
+
+    .controls {
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      background: rgba(0, 243, 255, 0.12);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      padding: 6px 12px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background: var(--cyan);
+      color: #000;
+    }
+
+    button.btn-danger {
+      border-color: var(--red);
+      color: var(--red);
+      background: rgba(255, 42, 75, 0.12);
+    }
+
+    button.btn-danger:hover {
+      background: var(--red);
+      color: #fff;
+    }
+
+    /* Right Panel: Detail & Tsunami Sonar */
+    .detail-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .detail-content {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(0, 243, 255, 0.15);
+      padding: 8px;
+    }
+
+    .stat-box span {
+      display: block;
+      font-size: 0.7rem;
+      color: #7ca5b8;
+    }
+
+    .stat-box strong {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1rem;
+      color: var(--cyan);
+    }
+
+    .tsunami-box {
+      padding: 10px;
+      border: 1px solid var(--green);
+      background: rgba(0, 255, 136, 0.08);
+      text-align: center;
+    }
+
+    .tsunami-box.warning {
+      border-color: var(--red);
+      background: rgba(255, 42, 75, 0.2);
+      color: #ff8fa3;
+    }
+
+    .sonar-wrapper {
+      height: 170px;
+      border-top: 1px solid var(--cyan-dim);
+      position: relative;
+    }
+
+    #sonarCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Bottom Panel: Seismograf */
+    .seismo-panel {
+      grid-column: 2 / 4;
+    }
+
+    #seismoCanvas {
+      width: 100%;
+      height: calc(100% - 32px);
+      display: block;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.2; }
+    }
+
+    @keyframes pulse-danger {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    @media (max-width: 1024px) {
+      body { overflow-y: auto; height: auto; }
+      .dashboard {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto;
+        height: auto;
+      }
+      .quake-list, .seismo-panel { grid-column: auto; grid-row: auto; }
+      .radar-container { height: 420px; }
+      .seismo-panel { height: 180px; }
+    }
+  </style>
 </head>
 <body>
 
-<div class="hud">
-  <div>
-    <div style="font-weight:800;font-size:14px;color:var(--cyan)">CENTER INDONESIA</div>
-    <div style="font-size:10px;color:#8ba4c7">LEMPENG TEKTONIK • PETIR/BADAI • GUNUNG API • SEISMOGRAF CUACA</div>
-  </div>
-  <div style="text-align:right">
-    <div style="color:var(--emerald);font-size:11px;font-weight:800">● MULTI-SATELIT</div>
-    <div id="wibClock" style="font-size:9.5px;color:#8ba4c7;font-family:monospace">--:--:-- WIB</div>
-  </div>
-</div>
+  <header>
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <h1>INATEWS // RADAR SEISMIK & TSUNAMI</h1>
+    </div>
+    <div class="status-bar">
+      <span id="clock">00:00:00 WIB</span>
+      <div id="globalStatus" class="alert-badge">STATUS: NORMAL</div>
+    </div>
+  </header>
 
-<div class="bar">
-  <button id="bsnd" onclick="toggleSnd()">Sonar: OFF</button>
-  <button id="bauto" onclick="toggleAuto()">Auto Alarm: OFF</button>
-  <button class="danger" onclick="tesAlarm()">Tes Sirine & Penyiar</button>
-  <button onclick="salinLaporan()">Salin Laporan</button>
-</div>
+  <main class="dashboard">
+    <!-- Panel Kiri: Daftar Titik Gempa -->
+    <section class="panel quake-list">
+      <div class="panel-header">
+        <span>LOG DETEKSI GEMPA</span>
+        <span id="quakeCount">4 AKTIF</span>
+      </div>
+      <div id="quakeListContainer"></div>
+    </section>
 
-<!-- 1. GUNCANGAN, PETIR, CUACA SUKABUMI -->
-<div class="card" style="border-color:rgba(255,183,3,0.45)">
-  <div id="st" style="font-size:11.5px;font-weight:700;color:var(--emerald)">MENGHUBUNGKAN SATELIT KEBUMIAN & ATMOSFER...</div>
-  <div class="grid-4">
-    <div class="sbox"><div class="slbl">GUNCANGAN SMI</div><div class="sval" id="mmiBox">I MMI (Aman)</div></div>
-    <div class="sbox"><div class="slbl">ENERGI PETIR/BADAI</div><div class="sval" id="petirBox">-- J/kg</div></div>
-    <div class="sbox"><div class="slbl">ANGIN & CUACA KOTA SUKABUMI</div><div class="sval" id="cuacaBox">-- °C</div></div>
-    <div class="sbox"><div class="slbl">JEDA GEL. S</div><div class="sval" id="psBox">-- dtk</div></div>
-  </div>
-  <div id="tsunamiInfo" style="margin-top:7px;font-size:11px;color:#8ba4c7">Status Tsunami & Lempeng: Memindai...</div>
-</div>
+    <!-- Panel Tengah: Peta Radar & Gelombang P/S -->
+    <section class="panel radar-container">
+      <div class="panel-header" style="width:100%; position:absolute; top:0; z-index:2;">
+        <span>RADAR EPISENTRUM & GELOMBANG SEISMIK</span>
+        <span>SCAN: 360° LIVE</span>
+      </div>
+      <div class="radar-overlay-info">
+        <div>LAT/LON: <span id="hudCoord">-6.92° LS, 106.12° BT</span></div>
+        <div>P-WAVE VEL: 6.2 km/s</div>
+        <div>S-WAVE VEL: 3.5 km/s</div>
+        <div>BUOY SONAR: ONLINE (14 SENSOR)</div>
+      </div>
+      <canvas id="radarCanvas"></canvas>
+      <div class="controls">
+        <button onclick="addRandomQuake()">+ SIMULASI GEMPA BARU</button>
+        <button class="btn-danger" onclick="triggerTsunamiAlert()">! SIMULASI TSUNAMI</button>
+      </div>
+    </section>
 
-<!-- 2. SATELIT ISS, BADAI MATAHARI & KUALITAS UDARA -->
-<div class="card" style="border-color:rgba(181,23,158,0.5)">
-  <div class="hdr"><span style="color:#e0aaff">🛰️ TELEMETRI SATELIT ISS, BADAI MATAHARI & KUALITAS UDARA</span><button class="danger" onclick="toggleSOS()" id="bsos" style="padding:3px 8px;font-size:10px">SOS Darurat: OFF</button></div>
-  <div class="grid-4">
-    <div class="sbox"><div class="slbl">POSISI ISS LIVE</div><div class="sval" id="issBox" style="color:#e0aaff">-- km</div></div>
-    <div class="sbox"><div class="slbl">BADAI MATAHARI</div><div class="sval" id="kpBox" style="color:#00ff88">Kp --</div></div>
-    <div class="sbox"><div class="slbl">UDARA & PM2.5 KOTA SUKABUMI</div><div class="sval" id="aqiBox" style="color:#00f2fe">-- AQI</div></div>
-    <div class="sbox"><div class="slbl">RADIASI UV KOTA SUKABUMI</div><div class="sval" id="uvBox" style="color:#ffb703">-- UV</div></div>
-  </div>
-</div>
-
-<!-- 3. RADAR 1 & TELEMETRI POSKO -->
-<div class="card" style="border-color:rgba(0,242,254,0.5)">
-  <div class="hdr"><span style="color:#00f2fe">📡 RADAR 1, SEKTOR & TELEMETRI POSKO</span><span id="pingBox" style="color:#00ff88;font-size:10.5px">PING: -- ms</span></div>
-  <div class="grid-4">
-    <div class="sbox"><div class="slbl">SATUAN AKTIF</div><div class="sval" id="unitBox" style="color:#00ff88">5/5 SIAGA</div></div>
-    <div class="sbox"><div class="slbl">SEKTOR FOKUS</div><div class="sval" id="secBox" style="color:#00f2fe">ALFA-SMI</div></div>
-    <div class="sbox"><div class="slbl">DAYA BATERAI POS</div><div class="sval" id="batBox" style="color:#ffb703">-- %</div></div>
-    <div class="sbox"><div class="slbl">KOORDINAT GPS POS</div><div class="sval" id="gpsBox" style="color:#e0aaff">-6.92, 106.93</div></div>
-  </div>
-</div>
-
-<!-- 4. MARITIM PALABUHANRATU, BAROMETER & AKUSTIK -->
-<div class="card" style="border-color:rgba(0,242,254,0.55)">
-  <div class="hdr"><span style="color:#00f2fe">🌊 MARITIM PALABUHANRATU, BAROMETER & AKUSTIK</span><button id="bmic" onclick="toggleMic()" style="padding:3px 8px;font-size:10px">Mic dB: OFF</button></div>
-  <div class="grid-4">
-    <div class="sbox"><div class="slbl">GELOMBANG LAUT</div><div class="sval" id="waveBox" style="color:#00f2fe">-- m</div></div>
-    <div class="sbox"><div class="slbl">TEKANAN UDARA</div><div class="sval" id="baroBox" style="color:#00ff88">-- hPa</div></div>
-    <div class="sbox"><div class="slbl">RADIASI SURYA</div><div class="sval" id="radBox" style="color:#ffb703">-- W/m²</div></div>
-    <div class="sbox"><div class="slbl">AKUSTIK POSKO</div><div class="sval" id="dbBox" style="color:#e0aaff">Standby</div></div>
-  </div>
-  <div id="sysLog" style="margin-top:8px;background:#020409;border:1px solid rgba(0,242,254,0.2);border-radius:6px;padding:6px 8px;font-family:monospace;font-size:10px;color:#00ff88">[SYS-LOG] OMEGA MULTI-DOMAIN HUD v7.0 ONLINE</div>
-</div>
-
-<!-- 5. PLANETARY DEFENSE (ASTEROID), KABEL BAWAH LAUT & IONOSFER -->
-<div class="card" style="border-color:rgba(181,23,158,0.6)">
-  <div class="hdr"><span style="color:#e0aaff">☄️ PLANETARY DEFENSE (ASTEROID), KABEL BAWAH LAUT & IONOSFER</span><span id="cyberSt" style="color:#00ff88;font-size:10px">SUBSEA FIBER: OPTIMAL</span></div>
-  <div class="grid-4">
-    <div class="sbox"><div class="slbl">ASTEROID DEKAT BUMI</div><div class="sval" id="neoBox" style="color:#ff7597">-- Objek</div></div>
-    <div class="sbox"><div class="slbl">JARAK ASTEROID TERDEKAT</div><div class="sval" id="neoDist" style="color:#ffb703">-- LD</div></div>
-    <div class="sbox"><div class="slbl">KABEL LAUT & CYBER</div><div class="sval" id="subseaBox" style="color:#00f2fe">-- ms</div></div>
-    <div class="sbox"><div class="slbl">SCHUMANN & RADIO HF</div><div class="sval" id="schBox" style="color:#00ff88">7.83 Hz</div></div>
-  </div>
-</div>
-
-<!-- 6. SIGNAL INTELLIGENCE (RF/4G) -->
-<div class="card" style="border-color:rgba(0,255,136,0.65)">
-  <div class="hdr"><span style="color:#00ff88">🛡️ SIGNAL INTELLIGENCE (RF/4G), JARINGAN & KETAHANAN POSKO</span><button id="beco" onclick="toggleEco()" style="padding:3px 8px;font-size:10px">Mode Hemat: OFF</button></div>
-  <div class="grid-4">
-    <div class="sbox"><div class="slbl">SINYAL & BANDWIDTH</div><div class="sval" id="netBox" style="color:#00f2fe">-- Mbps</div></div>
-    <div class="sbox"><div class="slbl">KEAMANAN JARINGAN</div><div class="sval" id="secNet" style="color:#00ff88">TERLINDUNGI</div></div>
-    <div class="sbox"><div class="slbl">ESTIMASI DAYA POSKO</div><div class="sval" id="estBat" style="color:#ffb703">-- Jam</div></div>
-    <div class="sbox"><div class="slbl">STATUS KOMANDO</div><div class="sval" id="defconBox" style="color:#e0aaff">SIAGA NORMAL</div></div>
-  </div>
-</div>
-
-<!-- 7. HYPER-CONVERGED INTEL: HIDROLOGI, KELAUTAN, RADIASI & KRISIS -->
-<div class="card" style="border-color:rgba(0,242,254,0.7)">
-  <div class="hdr"><span style="color:#00f2fe">🌐 HYPER-CONVERGED INTEL: HIDROLOGI, KELAUTAN, RADIASI & KRISIS</span><button onclick="buatSandi()" style="padding:3px 8px;font-size:10px;border-color:var(--amber);color:var(--amber)">Kirim Sandi</button></div>
-  <div class="grid-4">
-    <div class="sbox"><div class="slbl">KELEMBAPAN TANAH / LONGSOR</div><div class="sval" id="soilBox" style="color:#00f2fe">-- %</div></div>
-    <div class="sbox"><div class="slbl">SUHU & ARUS SAMUDRA</div><div class="sval" id="oceanBox" style="color:#00ff88">-- °C</div></div>
+    <!-- Panel Kanan: Detail & Sonar Laut -->
+    <section class="panel detail-panel">
+      <div>
+        <div class="panel-header">
+          <span>ANALISIS EPISENTRUM</span>
+          <span id="detailId">#EQ-01</span>
+        </div>
+        <div class="detail-content">
+          <h3 id="detailLocation" style="color:#fff; font-size:1.05rem;">Selat Sunda, Banten</h3>
+          <div class="stat-grid">
+            <div class="stat-box">
+              <span>MAGNITUDO</span>
 
