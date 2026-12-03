@@ -18,7 +18,7 @@ table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}th{color
 <div class="bar"><button id="bsnd" onclick="toggleSnd()">Sonar: OFF</button><button id="bauto" onclick="toggleAuto()">Auto Alarm: OFF</button><button class="danger" onclick="tesAlarm()">Tes Sirine & Penyiar</button><button onclick="salinLaporan()">Salin Laporan</button></div>
 
 <div class="card" style="border-color:rgba(255,183,3,0.45)">
-  <div id="st" style="font-size:11.5px;font-weight:700;color:var(--emerald)">Menghubungkan satelit kebumian & atmosfer...</div>
+  <div id="st" style="font-size:11.5px;font-weight:700;color:var(--emerald)">MENGHUBUNGKAN SATELIT KEBUMIAN & ATMOSFER...</div>
   <div class="grid-4">
     <div class="sbox"><div class="slbl">GUNCANGAN SMI</div><div class="sval" id="mmiBox">I MMI (Aman)</div></div>
     <div class="sbox"><div class="slbl">ENERGI PETIR/BADAI</div><div class="sval" id="petirBox">-- J/kg</div></div>
@@ -33,12 +33,12 @@ table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}th{color
   <div class="grid-4">
     <div class="sbox"><div class="slbl">POSISI ISS LIVE</div><div class="sval" id="issBox" style="color:#e0aaff">-- km</div></div>
     <div class="sbox"><div class="slbl">BADAI MATAHARI</div><div class="sval" id="kpBox" style="color:#00ff88">Kp --</div></div>
-    <div class="sbox"><div class="slbl">UDARA & PM2.5 SMI</div><div class="sval" id="aqiBox" style="color:#00f2fe">-- AQI</div></div>
-    <div class="sbox"><div class="slbl">RADIASI UV SMI</div><div class="sval" id="uvBox" style="color:#ffb703">-- UV</div></div>
+    <div class="sbox"><div class="slbl">UDARA & PM2.5 KOTA SUKABUMI</div><div class="sval" id="aqiBox" style="color:#00f2fe">-- AQI</div></div>
+    <div class="sbox"><div class="slbl">RADIASI UV KOTA SUKABUMI</div><div class="sval" id="uvBox" style="color:#ffb703">-- UV</div></div>
   </div>
 </div>
 <div class="card" style="border-color:rgba(0,242,254,0.5)">
-  <div class="hdr"><span style="color:#00f2fe">📡 RADAR SATUAN TAKTIS, SEKTOR & TELEMETRI POSKO</span><span id="pingBox" style="color:#00ff88;font-size:10.5px">PING: -- ms</span></div>
+  <div class="hdr"><span style="color:#00f2fe">📡 RADAR 1, SEKTOR & TELEMETRI POSKO</span><span id="pingBox" style="color:#00ff88;font-size:10.5px">PING: -- ms</span></div>
   <div class="grid-4">
     <div class="sbox"><div class="slbl">SATUAN AKTIF</div><div class="sval" id="unitBox" style="color:#00ff88">5/5 SIAGA</div></div>
     <div class="sbox"><div class="slbl">SEKTOR FOKUS</div><div class="sval" id="secBox" style="color:#00f2fe">ALFA-SMI</div></div>
@@ -50,7 +50,7 @@ table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}th{color
 <div class="card" style="border-color:rgba(181,23,158,0.6)"><div class="hdr"><span style="color:#e0aaff">☄️ PLANETARY DEFENSE (ASTEROID), KABEL BAWAH LAUT & IONOSFER</span><span id="cyberSt" style="color:#00ff88;font-size:10px">SUBSEA FIBER: OPTIMAL</span></div><div class="grid-4"><div class="sbox"><div class="slbl">ASTEROID DEKAT BUMI</div><div class="sval" id="neoBox" style="color:#ff7597">-- Objek</div></div><div class="sbox"><div class="slbl">JARAK ASTEROID TERDEKAT</div><div class="sval" id="neoDist" style="color:#ffb703">-- LD</div></div><div class="sbox"><div class="slbl">KABEL LAUT & CYBER</div><div class="sval" id="subseaBox" style="color:#00f2fe">-- ms</div></div><div class="sbox"><div class="slbl">SCHUMANN & RADIO HF</div><div class="sval" id="schBox" style="color:#00ff88">7.83 Hz</div></div></div></div>
 <div class="card" style="border-color:rgba(0,255,136,0.65)"><div class="hdr"><span style="color:#00ff88">🛡️ SIGNAL INTELLIGENCE (RF/4G), JARINGAN & KETAHANAN POSKO</span><button id="beco" onclick="toggleEco()" style="padding:3px 8px;font-size:10px">Mode Hemat: OFF</button></div><div class="grid-4"><div class="sbox"><div class="slbl">SINYAL & BANDWIDTH</div><div class="sval" id="netBox" style="color:#00f2fe">-- Mbps</div></div><div class="sbox"><div class="slbl">KEAMANAN JARINGAN</div><div class="sval" id="secNet" style="color:#00ff88">TERLINDUNGI</div></div><div class="sbox"><div class="slbl">ESTIMASI DAYA POSKO</div><div class="sval" id="estBat" style="color:#ffb703">-- Jam</div></div><div class="sbox"><div class="slbl">STATUS KOMANDO</div><div class="sval" id="defconBox" style="color:#e0aaff">SIAGA NORMAL</div></div></div></div>
 <div class="card" style="border-color:rgba(0,242,254,0.7)"><div class="hdr"><span style="color:#00f2fe">🌐 HYPER-CONVERGED INTEL: HIDROLOGI, KELAUTAN, RADIASI & KRISIS</span><button onclick="buatSandi()" style="padding:3px 8px;font-size:10px;border-color:#ffb703;color:#ffb703">Kirim Sandi</button></div><div class="grid-4"><div class="sbox"><div class="slbl">KELEMBAPAN TANAH / LONGSOR</div><div class="sval" id="soilBox" style="color:#00ff88">-- %</div></div><div class="sbox"><div class="slbl">SUHU & ARUS SAMUDRA</div><div class="sval" id="sstBox" style="color:#00f2fe">-- °C</div></div><div class="sbox"><div class="slbl">RADIASI GAMMA LATAR</div><div class="sval" id="radNuc" style="color:#e0aaff">0.11 µSv/h</div></div><div class="sbox"><div class="slbl">KURS DARURAT USD/IDR</div><div class="sval" id="fxBox" style="color:#ffb703">Rp --</div></div></div><div id="sandiOut" style="display:none;margin-top:7px;background:#020409;border:1px dashed #ffb703;padding:6px;font-family:monospace;font-size:10px;color:#ffb703;word-break:break-all"></div></div>
-<div class="card" style="border-color:rgba(255,183,3,0.65)"><div class="hdr"><span style="color:#ffb703">🛰️ TITAN NEXUS: DEBIT SUNGAI (BANJIR), VISIBILITAS, ANTENA & ASET 24/7</span><button onclick="toggleCompact()" id="bcmp" style="padding:3px 8px;font-size:10px">Mode Ringkas</button></div><div class="grid-4"><div class="sbox"><div class="slbl">DEBIT SUNGAI (BANJIR)</div><div class="sval" id="rivBox" style="color:#00f2fe">-- m³/s</div></div><div class="sbox"><div class="slbl">AWAN & JARAK PANDANG</div><div class="sval" id="visBox" style="color:#e0aaff">-- km</div></div><div class="sbox"><div class="slbl">AZIMUTH ANTENA SATELIT</div><div class="sval" id="antBox" style="color:#00ff88">295° (Telkom-4)</div></div><div class="sbox"><div class="slbl">LIKUIDITAS GLOBAL (BTC)</div><div class="sval" id="btcBox" style="color:#ffb703">$ --</div></div></div></div>
+<div class="card" style="border-color:rgba(255,183,3,0.65)"><div class="hdr"><span style="color:#ffb703">🛰️ DATA SATELIT: DEBIT SUNGAI (BANJIR), VISIBILITAS, ANTENA & ASET 24/7</span><button onclick="toggleCompact()" id="bcmp" style="padding:3px 8px;font-size:10px">Mode Ringkas</button></div><div class="grid-4"><div class="sbox"><div class="slbl">DEBIT SUNGAI (BANJIR)</div><div class="sval" id="rivBox" style="color:#00f2fe">-- m³/s</div></div><div class="sbox"><div class="slbl">AWAN & JARAK PANDANG</div><div class="sval" id="visBox" style="color:#e0aaff">-- km</div></div><div class="sbox"><div class="slbl">AZIMUTH ANTENA SATELIT</div><div class="sval" id="antBox" style="color:#00ff88">295° (Telkom-4)</div></div><div class="sbox"><div class="slbl">LIKUIDITAS GLOBAL (BTC)</div><div class="sval" id="btcBox" style="color:#ffb703">$ --</div></div></div></div>
 <div class="card" style="border-color:rgba(0,255,136,0.75);background:linear-gradient(135deg,rgba(8,24,18,0.92),rgba(11,20,38,0.95))">
       <div class="hdr"><span style="color:#00ff88">📻 TACTICAL HT RADIO SCANNER (LIVE AUDIO STREAM)</span><span id="htRx" style="background:#00ff88;color:#030710;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:800">STANDBY</span></div>
       <div style="background:#020806;border:1px solid #00ff8855;border-radius:8px;padding:9px;font-family:monospace">
@@ -84,30 +84,30 @@ table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}th{color
     </div>
 <div class="grid-2">
   <div class="card" style="margin-top:0"><div class="hdr"><span>WAVEFORM SEISMOGRAF</span><span id="gal" style="color:var(--amber)">0.00 gal</span></div><canvas id="c1"></canvas></div>
-  <div class="card" style="margin-top:0"><div class="hdr"><span>SPEKTRUM GETARAN (Hz)</span><button id="bhp" onclick="toggleHp()" style="padding:2px 6px;font-size:10px">Sensor HP</button></div><canvas id="c2"></canvas></div>
+  <div class="card" style="margin-top:0"><div class="hdr"><span>SPEKTRUM GETARAN (Hz)</span><button id="bhp" onclick="toggleHp()" style="padding:2px 6px;font-size:10px">SENSOR HP</button></div><canvas id="c2"></canvas></div>
 </div>
 
 <div class="card">
   <div class="hdr"><span>PETA LEMPENG TEKTONIK, SESAR, GUNUNG API & PETIR</span></div>
   <div class="bar" style="margin-top:0;margin-bottom:6px">
-    <button id="bj" class="act" onclick="setM('jawa')">Jawa, Lempeng & SMI</button>
-    <button id="bi" onclick="setM('id')">Indonesia</button>
-    <button id="bw" onclick="setM('world')">Lempeng Dunia</button>
+    <button id="bj" class="act" onclick="setM('jawa')">PULAU JAWA,LEMPENG & KOTA SUKABUMI</button>
+    <button id="bi" onclick="setM('id')">INDONESIA</button>
+    <button id="bw" onclick="setM('world')">LEMPENG DUNIA</button>
     <button onclick="load()">Sync Ulang</button>
   </div>
   <canvas id="mc"></canvas>
-  <div style="font-size:10px;color:#8ba4c7;margin-top:5px">Legenda: <span style="color:#ff2a5f">━━ Zona Subduksi Lempeng</span> • <span style="color:#ff9e00">▲ Gunung Api</span> • <span style="color:#d05ce3">⚡ Potensi Petir/Badai</span></div>
+  <div style="font-size:10px;color:#8ba4c7;margin-top:6px">Legenda: <span style="color:#ff2a5f">━━ ZONA SUBDUKSI LEMPENG</span> • <span style="color:#ff9e00">▲ GUNUNG API</span> • <span style="color:#d05ce3">⚡ POTENSI PETIR & BADAI</span></div>
 </div>
 
 <div class="card">
   <div class="hdr"><span>MONITOR DATA LIVE (GEMPA • GUNUNG API • CUACA BADAI)</span></div>
   <div class="bar" style="margin-top:0;margin-bottom:6px">
-    <button id="tj" onclick="show('jabar')">Gempa Jabar</button>
-    <button id="ti" class="act" onclick="show('indonesia')">Gempa ID</button>
-    <button id="tu" onclick="show('dunia')">Gempa Dunia</button>
-    <button id="tv" onclick="show('volcano')">Gunung Api</button><button id="ts" onclick="show('satuan')">Satuan & Udara</button>
+    <button id="tj" onclick="show('jabar')">GEMPA JABAR</button>
+    <button id="ti" class="act" onclick="show('indonesia')">GEMPA ID</button>
+    <button id="tu" onclick="show('dunia')">GEMPA DUNIA</button>
+    <button id="tv" onclick="show('volcano')">GUNUNG API</button><button id="ts" onclick="show('satuan')">Satuan & Udara</button>
   </div>
-  <div style="overflow-x:auto"><table><thead><tr id="thRow"><th>Mag</th><th>Lokasi & Info</th><th>Jarak SMI</th></tr></thead><tbody id="tb"><tr><td colspan="3">Memuat...</td></tr></tbody></table></div>
+  <div style="overflow-x:auto"><table><thead><tr id="thRow"><th>MAG</th><th>LOKASI & INFORMASI</th><th>JARAK DARI KOTA SUKABUMI DAN PUSAT MONITOR JOKOSHOT</th></tr></thead><tbody id="tb"><tr><td colspan="3">Memuat...</td></tr></tbody></table></div>
 </div>
 <script>
 window.onerror=function(m,u,l){const e=document.getElementById("sysLog");if(e)e.textContent="ERR: "+m+" L:"+l;};
@@ -166,7 +166,7 @@ function anim(){
   for(let i=0;i<w;i+=30){mx.beginPath();mx.moveTo(i,0);mx.lineTo(i,h);mx.stroke();}
   for(let j=0;j<h;j+=30){mx.beginPath();mx.moveTo(0,j);mx.lineTo(w,j);mx.stroke();}
   poly(JAWA,w,h,true);poly(SUM,w,h,true);poly(KAL,w,h,true);poly(SUL,w,h,true);poly(PAP,w,h,true);
-  poly(SUBDUKSI_JAWA,w,h,false);poly(SESAR_CIMANDIRI,w,h,false);
+  poly(SUBDUKSI_JAWA,w,h,false);poly(SESAR_CIMANDIRI SUKABUMI,w,h,false);
   GUNUNG.forEach(v=>{let p=proj(v.la,v.lo,w,h),vx=p.at(0),vy=p.at(1);if(vx>=0&&vx<=w&&vy>=0&&vy<=h){mx.fillStyle=v.st.includes("Siaga")?"#ff2a5f":"#ff9e00";mx.beginPath();mx.moveTo(vx,vy-6);mx.lineTo(vx-5,vy+4);mx.lineTo(vx+5,vy+4);mx.closePath();mx.fill();if(mode==="jawa")mx.fillText(v.n,vx+6,vy+3);}});
   SATUAN.forEach(u=>{let up=proj(u.la,u.lo,w,h),ux=up.at(0),uy=up.at(1);if(ux>=0&&ux<=w&&uy>=0&&uy<=h){mx.fillStyle="#00f2fe";mx.fillRect(ux-3,uy-3,6,6);}});
   sr+=0.65;if(sr>62){sr=4;pingSonar();}
