@@ -17,9 +17,9 @@ jobs:
 
       - name: Tarik data via curl & Python
         run: |
-          curl -sL "https://open-meteo.com" -o sk.json
-          curl -sL -A "Mozilla/5.0" "https://bmkg.go.id" -o bmkg.json
-          curl -sL "https://usgs.gov" -o usgs.json
+          curl -sL --max-time 10 "https://open-meteo.com" -o sk.json || echo "{}" > sk.json
+          curl -sL --max-time 10 -A "Mozilla/5.0" "https://bmkg.go.id" -o bmkg.json || echo "{}" > bmkg.json
+          curl -sL --max-time 10 "https://usgs.gov" -o usgs.json || echo "{}" > usgs.json
           python3 seismo_worker.py
 
       - name: Simpan seismo.json
