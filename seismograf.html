@@ -485,23 +485,91 @@
       requestAnimationFrame(drawRadarMap);
     }
 
-    const cv = document.getElementById('waveCanvas'), ctx = cv.getContext('2d');
-    let wd = new Array(90).fill(0);
+        // --- GRAFIK SEISMOGRAF & DETEKTOR PETIR DINAMIS ---
+    let waveHistory = new Array(140).fill(0);
+    let quakeDecay = 0;
+
+    // Panggil fungsi ini setiap kali gempa baru terdeteksi atau diklik
+    function triggerSeismicWave(mag) {
+      quakeDecay = Math.min(26, Math.max(6, parseFloat(mag) * 4.2));
+    }
+
     function drawWave() {
-      cv.width = cv.parentElement.clientWidth || 300; cv.height = 60;
-      ctx.clearRect(0,0,cv.width,60);
-      wd.shift(); wd.push((Math.random() - 0.5) * amp);
-      ctx.strokeStyle = (active && active.tsu) ? '#ff2a4b' : '#00f3ff';
-      ctx.beginPath();
-      wd.forEach((v, i) => { const x = (i / 89) * cv.width, y = 30 + v; i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); });
-      ctx.stroke();
+      const wCanvas = document.getElementById('waveCanvas');
+      if (!wCanvas) return;
+      const wCtx = wCanvas.getContext('2d');
+
+      // Sesuaikan resolusi canvas agar tajam di layar HP
+      if (wCanvas.width !== wCanvas.clientWidth || wCanvas.height !== wCanvas.clientHeight) {
+        wCanvas.width = wCanvas.clientWidth;
+        wCanvas.height = wCanvas.clientHeight;
+      }
+
+      const w = wCanvas.width;
+      const h = wCanvas.height;
+      const midY = h / 2;
+
+      // Hitung amplitudo dasar dari titik aktif (amp) + efek peluruhan gelombang gempa
+      const baseNoise = (Math.random() - 0.5) * 3.5;
+      const activeAmp = (amp ? amp * 0.35 : 4) + quakeDecay;
+      let signal = baseNoise + (Math.sin(Date.now() * 0.04) * (Math.random() * activeAmp));
+
+      // Tambahkan lonjakan petir (spike tajam) jika cuaca Sukabumi terdeteksi PETIR / BADAI
+      const weatherText = (document.getElementById('skWeather')?.innerText || "").toUpperCase();
+      const hasLightning = weatherText.includes("PETIR") || weatherText.includes("BADAI");
+      if (hasLightning && Math.random() < 0.06) {
+        signal = (Math.random() > 0.5 ? 1 : -1) * (h * 0.44);
+      }
+
+      // Peluruhan bertahap setelah gelombang gempa besar
+      if (quakeDecay > 0.1) quakeDecay *= 0.985;
+
+      waveHistory.push(signal);
+      waveHistory.shift();
+
+      // Bersihkan layar & gambar garis grid tipis
+      wCtx.fillStyle = "#01040a";
+      wCtx.fillRect(0, 0, w, h);
+
+      wCtx.strokeStyle = "rgba(0, 243, 255, 0.1)";
+      wCtx.lineWidth = 1;
+      wCtx.beginPath();
+      wCtx.moveTo(0, midY);
+      wCtx.lineTo(w, midY);
+      wCtx.stroke();
+
+      // Tentukan warna gelombang (Merah = Bahaya/Tsunami, Kuning = Petir/Waspada, Cyan = Normal)
+      let waveColor = "#00f3ff";
+      if (active && active.tsu) waveColor = "#ff2a4b";
+      else if (hasLightning || (active && parseFloat(active.val) >= 5.5)) waveColor = "#ffe600";
+
+      // Gambar garis seismograf
+      wCtx.strokeStyle = waveColor;
+      wCtx.lineWidth = 1.6;
+      wCtx.shadowBlur = 6;
+      wCtx.shadowColor = waveColor;
+      wCtx.beginPath();
+
+      const step = w / (waveHistory.length - 1);
+      for (let i = 0; i < waveHistory.length; i++) {
+        const x = i * step;
+        const y = Math.max(4, Math.min(h - 4, midY + waveHistory[i]));
+        if (i === 0) wCtx.moveTo(x, y);
+        else wCtx.lineTo(x, y);
+      }
+      wCtx.stroke();
+      wCtx.shadowBlur = 0;
+
       requestAnimationFrame(drawWave);
     }
 
+    // Jalankan animasi seismograf otomatis
+    drawWave();
     loadJson();
     setInterval(loadJson, 30000);
     drawRadarMap();
-    drawWave();
+
+    
   </script>
 </body>
 </html>
