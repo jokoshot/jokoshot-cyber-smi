@@ -168,89 +168,7 @@
       }
     }
 
-            function getWeatherUI(code) {
-      if (code === 0) return { icon: "☀️", text: "CERAH" };
-      if (code <= 3) return { icon: "☁️", text: "BERAWAN" };
-      if (code <= 48) return { icon: "🌫️", text: "KABUT" };
-      if (code <= 67) return { icon: "🌧️", text: "HUJAN RINGAN" };
-      if (code <= 82) return { icon: "⛈️", text: "HUJAN DERAS" };
-      return { icon: "⚡", text: "BADAI PETIR" };
-    }
-
-    async function loadJson() {
-      let data = {
-        sukabumi: { temp: "24°C", wind: "5 km/j", weather: "☁️ BERAWAN" },
-        tsunami_count: 0,
-        points: []
-      };
-
-      try {
-        // 1. Tarik Cuaca Sukabumi (-6.92, 106.92), BMKG Indonesia, dan USGS Global secara paralel
-        const [wRes, autoRes, terkiniRes, usgsRes] = await Promise.all([
-          fetch(`https://open-meteo.com`),
-          fetch(`https://bmkg.go.id{Date.now()}`),
-          fetch(`https://bmkg.go.id{Date.now()}`),
-          fetch(`https://usgs.gov`)
-        ]);
-
-        let tsuCount = 0;
-
-        // A. Proses Data Gempa BMKG (Prioritas Utama)
-        const bmkgList = [];
-        if (autoRes.ok) {
-          const autoJson = await autoRes.json();
-          bmkgList.push(autoJson.Infogempa.gempa);
-        }
-        if (terkiniRes.ok) {
-          const terkiniJson = await terkiniRes.json();
-          (terkiniJson.Infogempa.gempa || []).forEach(g => {
-            if (!bmkgList.some(x => x.DateTime === g.DateTime)) bmkgList.push(g);
-          });
-        }
-
-        bmkgList.forEach(g => {
-          const [lat, lng] = g.Coordinates.split(',').map(Number);
-          const isTsu = (g.Potensi || "").toLowerCase().includes("berpotensi tsunami");
-          if (isTsu) tsuCount++;
-
-          data.points.push({
-            id: g.DateTime || `${g.Tanggal}-${g.Jam}`,
-            type: "Q",
-            val: parseFloat(g.Magnitude).toFixed(1),
-            lbl: "SR",
-            title: `[BMKG] ${g.Wilayah}`,
-            sub: `${g.Tanggal} ${g.Jam} • Kedalaman ${g.Kedalaman} • ${g.Potensi}`,
-            lat: lat,
-            lng: lng,
-            tsu: isTsu
-          });
-        });
-
-        // B. Proses Data Gempa ASEAN & Dunia dari USGS (M 4.5+ 24 Jam Terakhir)
-        if (usgsRes.ok) {
-          const usgsJson = await usgsRes.json();
-          (usgsJson.features || []).forEach(f => {
-            const p = f.properties;
-            const [lng, lat, depth] = f.geometry.coordinates;
-            const isTsu = p.tsunami === 1;
-            if (isTsu) tsuCount++;
-
-            // Hindari duplikasi jika lokasi & magnitudo sangat mirip dengan data BMKG
-            const isDup = data.points.some(pt =>
-              pt.type === "Q" &&
-              Math.abs(pt.lat - lat) < 0.6 &&
-              Math.abs(pt.lng - lng) < 0.6 &&
-              Math.abs(parseFloat(pt.val) - p.mag) < 0.4
-            );
-
-            if (!isDup) {
-              const jamWIB = new Date(p.time).toLocaleTimeString('id-ID', {
-                timeZone: 'Asia/Jakarta',
-                hour: '2-digit',
-                minute: '2-digit'
-              });
-
-                  function getWeatherUI(code) {
+        function getWeatherUI(code) {
       if (code === 0) return { icon: "☀️", text: "CERAH" };
       if (code <= 3) return { icon: "☁️", text: "BERAWAN" };
       if (code <= 48) return { icon: "🌫️", text: "KABUT" };
@@ -381,37 +299,6 @@
             a.currentTime = 0;
             a.play().catch(() => {});
             a.onended = () => announceQuake(q.title, q.val, q.tsu);
-          }
-          lastQuakeId = q.id;
-        }
-        document.getElementById('fCount').innerText = points.length + " LIVE";
-        renderList();
-        if (!active) pick(0, false);
-      }
-    }
-
-
-      // Render ke UI (Sesuai logika asli Anda)
-      if (data.sukabumi) {
-        document.getElementById('skTemp').innerText = data.sukabumi.temp + " / " + data.sukabumi.wind;
-        document.getElementById('skWeather').innerText = data.sukabumi.weather;
-      }
-      document.getElementById('tsuCount').innerText = (data.tsunami_count || 0) + " AKTIF";
-
-      if (data.points && data.points.length > 0) {
-        points = data.points;
-        const q = points.find(p => p.type === "Q");
-        if (q) {
-          document.getElementById('latestMag').innerText = q.val + " SR";
-          if (lastQuakeId && q.id !== lastQuakeId && audioOn) {
-            const a = document.getElementById('alarmAudio');
-            a.currentTime = 0;
-            a.play().catch(() => {});
-            a.onended = () => announceQuake(q.title, q.val, q.tsu);
-            setTimeout(() => {
-              if (!a.paused) { a.pause(); a.currentTime = 0; }
-              announceQuake(q.title, q.val, q.tsu);
-            }, 3500);
           }
           lastQuakeId = q.id;
         }
