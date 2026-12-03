@@ -3,43 +3,40 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SATELIT INATEWS & CUACA 3D</title>
-  <link href="https://googleapis.com" rel="stylesheet">
-  <script src="https://unpkg.com"></script>
+  <title>INATEWS & CUACA 3D</title>
   <style>
-    :root { --bg:#030812; --panel:rgba(8,19,36,.94); --cyan:#00f3ff; --dim:rgba(0,243,255,.25); --amber:#ffaa00; --red:#ff2a4b; --green:#00ff88; --bolt:#ffe600; }
+    :root { --bg:#030812; --panel:rgba(8,19,36,.95); --cyan:#00f3ff; --dim:rgba(0,243,255,.25); --amber:#ffaa00; --red:#ff2a4b; --green:#00ff88; --bolt:#ffe600; }
     * { box-sizing:border-box; margin:0; padding:0; }
-    body { background:var(--bg); color:#d8f3ff; font-family:'Share Tech Mono',monospace; overflow-x:hidden; }
-    header { display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border-bottom:1px solid var(--cyan); background:#040c18; gap:6px; }
-    .brand { display:flex; align-items:center; gap:6px; min-width:0; }
-    .dot { width:8px; height:8px; background:var(--green); border-radius:50%; box-shadow:0 0 8px var(--green); flex-shrink:0; }
-    h1 { font-family:'Orbitron',sans-serif; font-size:0.72rem; color:var(--cyan); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .badge { padding:2px 6px; border:1px solid var(--green); color:var(--green); font-size:0.6rem; white-space:nowrap; }
+    body { background:var(--bg); color:#d8f3ff; font-family:monospace; overflow-x:hidden; }
+    header { display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border-bottom:1px solid var(--cyan); background:#040c18; }
+    .brand { display:flex; align-items:center; gap:6px; font-weight:bold; font-size:0.78rem; color:var(--cyan); }
+    .dot { width:8px; height:8px; background:var(--green); border-radius:50%; box-shadow:0 0 8px var(--green); }
+    .badge { padding:2px 6px; border:1px solid var(--green); color:var(--green); font-size:0.62rem; }
     .badge.danger { border-color:var(--red); background:var(--red); color:#fff; }
     .dashboard { display:flex; flex-direction:column; gap:8px; padding:8px; }
     .panel { background:var(--panel); border:1px solid var(--dim); border-radius:4px; overflow:hidden; position:relative; }
-    .p-head { padding:6px 8px; background:rgba(0,243,255,.08); border-bottom:1px solid var(--dim); font-family:'Orbitron',sans-serif; font-size:0.6rem; color:var(--cyan); display:flex; justify-content:space-between; }
-    .radar { height:330px; background:#01040a; }
-    #globeViz { width:100%; height:100%; }
-    .hud { position:absolute; top:28px; left:8px; right:8px; pointer-events:none; z-index:5; }
-    .hud-box { display:inline-block; background:rgba(3,8,20,.84); border-left:2px solid var(--cyan); padding:4px 7px; font-size:0.6rem; line-height:1.4; max-width:100%; }
-    .ctrls { position:absolute; bottom:8px; left:8px; right:8px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:5px; z-index:6; }
-    button { background:rgba(4,16,32,.92); border:1px solid var(--cyan); color:var(--cyan); padding:7px 2px; font-family:'Share Tech Mono',monospace; font-size:0.62rem; border-radius:3px; cursor:pointer; white-space:nowrap; }
+    .p-head { padding:6px 8px; background:rgba(0,243,255,.08); border-bottom:1px solid var(--dim); font-size:0.64rem; font-weight:bold; color:var(--cyan); display:flex; justify-content:space-between; }
+    .radar { height:320px; background:#01050c; position:relative; }
+    #globeCanvas { width:100%; height:100%; display:block; }
+    .hud { position:absolute; top:28px; left:8px; right:8px; pointer-events:none; }
+    .hud-box { display:inline-block; background:rgba(3,8,20,.85); border-left:2px solid var(--cyan); padding:4px 7px; font-size:0.62rem; line-height:1.4; }
+    .ctrls { position:absolute; bottom:8px; left:8px; right:8px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:5px; }
+    button { background:rgba(4,16,32,.92); border:1px solid var(--cyan); color:var(--cyan); padding:7px 2px; font-family:monospace; font-size:0.64rem; border-radius:3px; cursor:pointer; }
     button:active { background:var(--cyan); color:#000; }
     .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:6px; padding:8px; }
-    .box { background:rgba(0,0,0,.45); border:1px solid rgba(0,243,255,.15); padding:6px; min-width:0; }
-    .box span { display:block; font-size:0.56rem; color:#7ca5b8; }
-    .box strong { font-family:'Orbitron',sans-serif; font-size:0.72rem; color:var(--cyan); display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .box { background:rgba(0,0,0,.45); border:1px solid rgba(0,243,255,.15); padding:6px; }
+    .box span { display:block; font-size:0.58rem; color:#7ca5b8; }
+    .box strong { font-size:0.74rem; color:var(--cyan); display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .alert { margin:0 8px 8px; padding:7px; border:1px solid var(--green); background:rgba(0,255,136,.08); text-align:center; font-size:0.66rem; }
-    #waveCanvas { width:100%; height:70px; display:block; }
+    #waveCanvas { width:100%; height:65px; display:block; }
     .feed { max-height:280px; overflow-y:auto; }
     .item { padding:8px; border-bottom:1px solid rgba(0,243,255,.1); display:flex; gap:8px; align-items:center; cursor:pointer; }
     .item.active { background:rgba(0,243,255,.15); border-left:3px solid var(--cyan); }
-    .mag { width:44px; height:40px; border:1px solid var(--cyan); display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:'Orbitron',sans-serif; flex-shrink:0; font-size:0.76rem; font-weight:700; }
+    .mag { width:44px; height:40px; border:1px solid var(--cyan); display:flex; flex-direction:column; align-items:center; justify-content:center; flex-shrink:0; font-size:0.76rem; font-weight:bold; }
     .mag.warn { border-color:var(--amber); color:var(--amber); }
     .mag.danger { border-color:var(--red); color:var(--red); }
     .mag.weather { border-color:var(--bolt); color:var(--bolt); }
-    .mag small { font-size:0.46rem; font-weight:400; }
+    .mag small { font-size:0.48rem; font-weight:normal; }
     .info { min-width:0; flex:1; }
     .info h4 { font-size:0.7rem; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .info p { font-size:0.6rem; color:#8ab4c9; margin-top:2px; }
@@ -48,30 +45,30 @@
 <body>
   <audio id="alarmAudio" src="peringatan.mp3" preload="auto"></audio>
   <header>
-    <div class="brand"><div class="dot"></div><h1>INATEWS & CUACA 3D</h1></div>
+    <div class="brand"><div class="dot"></div><span>INATEWS & CUACA 3D</span></div>
     <div id="syncBadge" class="badge">LIVE 24J</div>
   </header>
   <div class="dashboard">
-    <div class="panel radar" id="globeBox">
-      <div class="p-head"><span>GLOBE 3D GEMPA, TSUNAMI & AWAN</span><span>LIVE</span></div>
+    <div class="panel radar">
+      <div class="p-head"><span>GLOBE 3D SONAR GPS & LEMPENG AKTIF</span><span>LIVE</span></div>
       <div class="hud"><div class="hud-box">
-        <div>GPS: <strong id="hudCoords">-6.92°, 106.92°</strong></div>
-        <div>INFO: <strong id="hudTitle">Sinkronisasi data...</strong></div>
+        <div>GPS: <strong id="hudCoords">-6.92°, 106.92° (SUKABUMI)</strong></div>
+        <div>INFO: <strong id="hudTitle">Aktif Memantau</strong></div>
         <div><span style="color:#ffaa00">━ LEMPENG</span> | <span style="color:#00ff88">● CUACA</span> | <span style="color:#00f3ff">● GEMPA</span></div>
       </div></div>
-      <div id="globeViz"></div>
+      <canvas id="globeCanvas"></canvas>
       <div class="ctrls">
-        <button onclick="focusSk()">📍 SUKABUMI</button>
-        <button onclick="focusId()">🇮🇩 INDONESIA</button>
+        <button onclick="setFocus(-6.92, 106.92)">📍 SUKABUMI</button>
+        <button onclick="setFocus(-2.5, 118.0)">🇮🇩 INDONESIA</button>
         <button onclick="toggleAudio()" id="btnAudio">🔊 SUARA</button>
       </div>
     </div>
     <div class="panel">
       <div class="p-head"><span>TELEMETRI SUKABUMI & GEMPA</span></div>
       <div class="grid2">
-        <div class="box"><span>SUHU / ANGIN SUKABUMI</span><strong id="skTemp">--°C / -- km/j</strong></div>
-        <div class="box"><span>CUACA / PETIR SUKABUMI</span><strong id="skWeather">CEK SATELIT...</strong></div>
-        <div class="box"><span>GEMPA TERBARU</span><strong id="latestMag">CEK SEISMIK...</strong></div>
+        <div class="box"><span>SUHU / ANGIN SUKABUMI</span><strong id="skTemp">26°C / 15 km/j</strong></div>
+        <div class="box"><span>CUACA / PETIR SUKABUMI</span><strong id="skWeather">☁️ BERAWAN</strong></div>
+        <div class="box"><span>GEMPA TERBARU</span><strong id="latestMag">AKTIF</strong></div>
         <div class="box"><span>TSUNAMI DUNIA</span><strong id="tsuCount">0 AKTIF</strong></div>
       </div>
       <div id="alertBox" class="alert">Pemantauan otomatis BMKG, USGS Dunia & Cuaca Sukabumi 24 jam.</div>
@@ -86,159 +83,186 @@
     </div>
   </div>
   <script>
+    let points = [], active = null, amp = 12, audioOn = false;
+    let rotLng = 106.92, targetLng = 106.92, autoSpin = true, pulse = 0;
+
+    // Jalur Lempeng Tektonik Aktif (Indonesia & Cincin Api Pasifik)
     const plates = [
-      { coords: [[5.5,94],[2,96.5],[-2.5,99.5],[-6.5,103.5],[-8.8,107.5],[-9.5,113],[-10.2,118.5],[-9.2,124]] },
-      { coords: [[-9.2,124],[-7.2,129.5],[-4.5,131],[-1.5,128],[1.5,126.5],[4.5,126.8]] },
-      { coords: [[1.5,126.5],[-0.5,132],[-2.2,138],[-4,144],[-6,150]] },
-      { coords: [[4.5,126.8],[10,126.5],[18,122.5],[25,123],[34,138],[42,145]] }
+      [[5.5,94],[2,96.5],[-2.5,99.5],[-6.5,103.5],[-8.8,107.5],[-9.5,113],[-10.2,118.5],[-9.2,124]],
+      [[-9.2,124],[-7.2,129.5],[-4.5,131],[-1.5,128],[1.5,126.5],[4.5,126.8]],
+      [[1.5,126.5],[-0.5,132],[-2.2,138],[-4,144],[-6,150]],
+      [[4.5,126.8],[10,126.5],[18,122.5],[25,123],[34,138],[42,145]]
     ];
-    let points = [], active = null, amp = 10, audioOn = false, world = null;
 
-    function initGlobe() {
-      try {
-        const box = document.getElementById('globeBox');
-        const w = box.clientWidth || window.innerWidth - 20;
-        const h = (box.clientHeight || 330) - 24;
-        world = Globe()(document.getElementById('globeViz'))
-          .width(w).height(h)
-          .globeImageUrl('https://unpkg.com')
-          .backgroundColor('rgba(0,0,0,0)')
-          .atmosphereColor('#00f3ff').atmosphereAltitude(0.15)
-          .pathsData(plates).pathPoints('coords')
-          .pathPointLat(p => p[0]).pathPointLng(p => p[1])
-          .pathColor(() => 'rgba(255,170,0,0.85)').pathStroke(2)
-          .pathDashLength(0.05).pathDashGap(0.02).pathDashAnimateTime(7000);
-        world.controls().autoRotate = true;
-        world.controls().autoRotateSpeed = 0.45;
-        renderGlobePoints();
-      } catch (err) {
-        console.warn("WebGL init retry:", err);
-      }
-    }
-
-    function renderGlobePoints() {
-      if (!world || !points.length) return;
-      world.pointsData(points).pointLat('lat').pointLng('lng')
-        .pointColor(d => d.tsu ? '#ff2a4b' : (d.type === 'W' ? (d.storm ? '#ffe600' : '#00ff88') : '#00f3ff'))
-        .pointAltitude(d => d.type === 'W' ? 0.08 : (d.tsu ? 0.16 : d.mag * 0.015))
-        .pointRadius(d => d.type === 'W' ? 0.5 : Math.max(0.4, d.mag * 0.14))
-        .ringsData(points).ringLat('lat').ringLng('lng')
-        .ringColor(d => d.tsu ? ['#ff2a4b','rgba(255,42,75,0)'] : ['#00f3ff','rgba(0,243,255,0)'])
-        .ringMaxRadius(d => d.tsu ? 14 : 6).ringPropagationSpeed(2.5).ringRepeatPeriod(900);
-    }
+    // Kontur Daratan Utama Dunia & Indonesia (Ringan & Cepat 60fps di HP)
+    const landmasses = [
+      [[-5.5,95.3],[-2.5,101],[0,104],[-5.8,105.8],[-3.5,98.5]], // Sumatera
+      [[-6.1,105.4],[-6.8,110.5],[-8.2,114.4],[-8.6,111],[-7.4,106.5]], // Jawa
+      [[-8.3,115],[-8.7,120],[-9.8,124],[-8.4,123],[-8.2,117]], // Bali-NTT
+      [[1.5,109],[3.8,117.5],[-3.5,116.5],[-3.0,111],[0.5,109]], // Kalimantan
+      [[1.2,120.5],[-2.0,122.5],[-5.4,122.5],[-5.0,119.3],[-1.0,119.3]], // Sulawesi
+      [[-1.0,131],[-2.5,140.8],[-8.5,140.8],[-4.5,135],[-2.5,132]], // Papua
+      [[10,100],[22,114],[35,120],[40,140],[31,131],[18,108],[1,103]], // Asia
+      [[-12,131],[-18,146],[-37,149],[-34,115],[-22,114]], // Australia
+      [[35,-10],[30,32],[12,44],[-34,18],[5,10],[15,-17]], // Afrika
+      [[48,-124],[32,-117],[15,-92],[8,-78],[-18,-70],[-52,-70],[-23,-43],[5,-52],[25,-80],[45,-65]] // Amerika
+    ];
 
     function toggleAudio() {
       const a = document.getElementById('alarmAudio');
       audioOn = !audioOn;
       document.getElementById('btnAudio').innerText = audioOn ? '🔇 MUTE' : '🔊 SUARA';
-      if (audioOn) { a.play().catch(() => {}); } else { a.pause(); a.currentTime = 0; }
+      if (audioOn) a.play().catch(() => {}); else { a.pause(); a.currentTime = 0; }
     }
 
-    function wDesc(c, cl) {
-      if (c >= 95) return { t: "⚡ BADAI PETIR", s: true };
-      if (c >= 80) return { t: "🌧️ HUJAN LEBAT", s: true };
-      if (c >= 61) return { t: "🌦️ HUJAN", s: false };
-      return { t: "☁️ AWAN " + cl + "%", s: false };
+    function setFocus(lat, lng) {
+      targetLng = lng;
+      autoSpin = false;
+      setTimeout(() => { autoSpin = true; }, 8000);
     }
 
-    async function loadData() {
-      document.getElementById('syncBadge').innerText = 'SYNC...';
-      let list = [], tsu = 0;
-
-      // 1. Data Cuaca Asli Sukabumi & Kota Utama (Open-Meteo)
-      const locs = [
-        { n: "Sukabumi, Jabar (GPS)", lat: -6.9237, lng: 106.9287, p: true },
-        { n: "Palabuhanratu, Sukabumi", lat: -7.0222, lng: 106.5489 },
-        { n: "Jakarta & Laut Jawa", lat: -6.1751, lng: 106.8650 }
-      ];
-      for (const l of locs) {
-        try {
-          const r = await fetch("https://open-meteo.com" + l.lat + "&longitude=" + l.lng + "&current=temperature_2m,weather_code,cloud_cover,wind_speed_10m");
-          const d = (await r.json()).current;
-          const w = wDesc(d.weather_code, d.cloud_cover);
-          if (l.p) {
-            document.getElementById('skTemp').innerText = d.temperature_2m + "°C / " + d.wind_speed_10m + " km/j";
-            document.getElementById('skWeather').innerText = w.t;
-          }
-          list.push({ id: l.n, type: 'W', title: l.n, sub: w.t + " • " + d.temperature_2m + "°C", lat: l.lat, lng: l.lng, val: Math.round(d.temperature_2m) + '°', lbl: w.s ? '⚡PETIR' : 'CUACA', storm: w.s, tsu: false, mag: 0 });
-        } catch(e) {}
-      }
-
-      // 2. Data Gempa BMKG Indonesia
+    async function loadJson() {
       try {
-        const r = await fetch('https://allorigins.win' + encodeURIComponent('https://bmkg.go.id'));
-        const g = JSON.parse((await r.json()).contents).Infogempa.gempa;
-        const [lat, lng] = g.Coordinates.split(',').map(Number);
-        const mag = parseFloat(g.Magnitude);
-        const isT = g.Potensi.toLowerCase().includes('berpotensi tsunami');
-        if (isT) tsu++;
-        document.getElementById('latestMag').innerText = mag + " SR (BMKG)";
-        list.unshift({ id: 'bmkg', type: 'Q', title: "[BMKG] " + g.Wilayah, sub: g.Jam + " • " + g.Kedalaman, lat, lng, val: mag.toFixed(1), lbl: 'BMKG', storm: false, tsu: isT, mag });
-      } catch(e) {}
-
-      // 3. Data Gempa Dunia & Tsunami USGS
-      try {
-        const r = await fetch('https://usgs.gov');
-        const fs = (await r.json()).features.slice(0, 12);
-        if (document.getElementById('latestMag').innerText === 'CEK SEISMIK...' && fs[0]) {
-          document.getElementById('latestMag').innerText = fs[0].properties.mag.toFixed(1) + " SR (USGS)";
+        const res = await fetch('seismo.json?t=' + Date.now());
+        const data = await res.json();
+        if (data.sukabumi) {
+          document.getElementById('skTemp').innerText = data.sukabumi.temp + " / " + data.sukabumi.wind;
+          document.getElementById('skWeather').innerText = data.sukabumi.weather;
         }
-        fs.forEach(f => {
-          const p = f.properties, c = f.geometry.coordinates, isT = p.tsunami === 1;
-          if (isT) tsu++;
-          list.push({ id: f.id, type: 'Q', title: "[DUNIA] " + p.place, sub: "Kedalaman " + Math.round(c[2]) + " km", lat: c[1], lng: c[0], val: p.mag.toFixed(1), lbl: isT ? 'TSUNAMI' : 'USGS', storm: false, tsu: isT, mag: p.mag });
-        });
-      } catch(e) {}
+        document.getElementById('tsuCount').innerText = (data.tsunami_count || 0) + " AKTIF";
+        if (data.points && data.points.length > 0) {
+          points = data.points;
+          const q = points.find(p => p.type === 'Q');
+          if (q) document.getElementById('latestMag').innerText = q.val + " SR";
+          document.getElementById('fCount').innerText = points.length + " LIVE";
+          renderList();
+          if (!active) pick(0, false);
+        }
+      } catch (e) {}
+    }
 
-      points = list;
-      document.getElementById('tsuCount').innerText = tsu + " AKTIF";
-      document.getElementById('fCount').innerText = points.length + " LIVE";
-      document.getElementById('syncBadge').innerText = tsu > 0 ? '⚠️ TSUNAMI' : 'LIVE 24J';
-      document.getElementById('syncBadge').className = tsu > 0 ? 'badge danger' : 'badge';
-
-      if (tsu > 0 && audioOn) { document.getElementById('alarmAudio').play().catch(() => {}); }
-
-      renderGlobePoints();
-
+    function renderList() {
       document.getElementById('feedList').innerHTML = points.map((it, i) =>
         '<div class="item ' + (active && it.id === active.id ? 'active' : '') + '" onclick="pick(' + i + ')">' +
         '<div class="mag ' + (it.tsu ? 'danger' : (it.type === 'W' ? 'weather' : (it.mag >= 5.5 ? 'warn' : ''))) + '">' +
         it.val + '<small>' + it.lbl + '</small></div>' +
         '<div class="info"><h4>' + it.title + '</h4><p>' + it.sub + '</p></div></div>'
       ).join('');
-      if (!active && points[0]) pick(0, false);
     }
 
-    function pick(i, cam = true) {
+    function pick(i, move = true) {
       active = points[i];
       if (!active) return;
       amp = active.tsu ? 36 : (active.storm ? 26 : 12);
       document.getElementById('hudCoords').innerText = active.lat.toFixed(2) + "°, " + active.lng.toFixed(2) + "°";
       document.getElementById('hudTitle').innerText = active.title;
-      if (cam && world) world.pointOfView({ lat: active.lat, lng: active.lng, altitude: 1.1 }, 900);
+      if (move) setFocus(active.lat, active.lng);
+      renderList();
     }
 
-    function focusSk() { if (world) world.pointOfView({ lat: -6.9237, lng: 106.9287, altitude: 0.85 }, 1000); }
-    function focusId() { if (world) world.pointOfView({ lat: -2.5, lng: 118.0, altitude: 1.6 }, 1000); }
+    // Render Globe 3D Interaktif Mandiri (Tanpa CDN eksternal)
+    const gCanvas = document.getElementById('globeCanvas'), gCtx = gCanvas.getContext('2d');
+    function project3D(lat, lng, r, cx, cy) {
+      const phi = (90 - lat) * Math.PI / 180;
+      const theta = (lng - rotLng) * Math.PI / 180;
+      const x = r * Math.sin(phi) * Math.sin(theta);
+      const y = -r * Math.cos(phi);
+      const z = r * Math.sin(phi) * Math.cos(theta);
+      return { x: cx + x, y: cy + y, visible: z > -10, z };
+    }
 
+    function drawGlobe() {
+      gCanvas.width = gCanvas.parentElement.clientWidth || 320;
+      gCanvas.height = 320;
+      const w = gCanvas.width, h = gCanvas.height;
+      const cx = w / 2, cy = h / 2 + 12, r = Math.min(w, h) * 0.38;
+
+      gCtx.clearRect(0, 0, w, h);
+      if (autoSpin) rotLng = (rotLng + 0.25) % 360;
+      else rotLng += (targetLng - rotLng) * 0.08;
+      pulse = (pulse + 0.04) % 1;
+
+      // Atmosfer & Bola Bumi 3D
+      const grad = gCtx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.1, cx, cy, r * 1.12);
+      grad.addColorStop(0, '#0a2a4a');
+      grad.addColorStop(0.85, '#031024');
+      grad.addColorStop(1, 'rgba(0, 243, 255, 0.25)');
+      gCtx.fillStyle = grad;
+      gCtx.beginPath(); gCtx.arc(cx, cy, r, 0, Math.PI * 2); gCtx.fill();
+      gCtx.strokeStyle = 'rgba(0, 243, 255, 0.45)'; gCtx.lineWidth = 1.5; gCtx.stroke();
+
+      // Grid Lintang & Bujur 3D
+      gCtx.strokeStyle = 'rgba(0, 243, 255, 0.12)'; gCtx.lineWidth = 0.8;
+      for (let lat = -60; lat <= 60; lat += 30) {
+        gCtx.beginPath();
+        for (let lng = -180; lng <= 180; lng += 10) {
+          const p = project3D(lat, lng, r, cx, cy);
+          if (p.visible) gCtx.lineTo(p.x, p.y); else gCtx.moveTo(p.x, p.y);
+        }
+        gCtx.stroke();
+      }
+
+      // Daratan Dunia & Indonesia
+      gCtx.fillStyle = 'rgba(0, 243, 255, 0.22)';
+      gCtx.strokeStyle = 'rgba(0, 243, 255, 0.6)';
+      landmasses.forEach(poly => {
+        gCtx.beginPath();
+        let started = false;
+        poly.forEach(([lat, lng]) => {
+          const p = project3D(lat, lng, r, cx, cy);
+          if (p.visible) {
+            if (!started) { gCtx.moveTo(p.x, p.y); started = true; }
+            else gCtx.lineTo(p.x, p.y);
+          }
+        });
+        if (started) { gCtx.closePath(); gCtx.fill(); gCtx.stroke(); }
+      });
+
+      // Jalur Lempeng Tektonik Aktif
+      gCtx.strokeStyle = '#ffaa00'; gCtx.lineWidth = 1.8; gCtx.setLineDash([4, 3]);
+      plates.forEach(line => {
+        gCtx.beginPath();
+        line.forEach(([lat, lng], idx) => {
+          const p = project3D(lat, lng, r, cx, cy);
+          if (p.visible) idx === 0 ? gCtx.moveTo(p.x, p.y) : gCtx.lineTo(p.x, p.y);
+        });
+        gCtx.stroke();
+      });
+      gCtx.setLineDash([]);
+
+      // Titik GPS Gempa, Tsunami & Cuaca Sukabumi
+      const displayPts = points.length ? points : [{ lat: -6.92, lng: 106.92, type: 'W', storm: false, tsu: false }];
+      displayPts.forEach(pt => {
+        const p = project3D(pt.lat, pt.lng, r, cx, cy);
+        if (!p.visible) return;
+        const col = pt.tsu ? '#ff2a4b' : (pt.type === 'W' ? (pt.storm ? '#ffe600' : '#00ff88') : '#00f3ff');
+        gCtx.strokeStyle = col; gCtx.lineWidth = 1.5;
+        gCtx.beginPath(); gCtx.arc(p.x, p.y, 4 + pulse * (pt.tsu ? 22 : 12), 0, Math.PI * 2); gCtx.stroke();
+        gCtx.fillStyle = col;
+        gCtx.beginPath(); gCtx.arc(p.x, p.y, 3.5, 0, Math.PI * 2); gCtx.fill();
+      });
+
+      requestAnimationFrame(drawGlobe);
+    }
+
+    // Grafik Seismograf & Petir
     const cv = document.getElementById('waveCanvas'), ctx = cv.getContext('2d');
     let wd = new Array(90).fill(0);
-    function draw() {
-      cv.width = cv.parentElement.clientWidth || 300; cv.height = 70;
-      ctx.clearRect(0,0,cv.width,70);
+    function drawWave() {
+      cv.width = cv.parentElement.clientWidth || 300; cv.height = 65;
+      ctx.clearRect(0, 0, cv.width, 65);
       wd.shift(); wd.push((Math.random() - 0.5) * amp);
       ctx.strokeStyle = (active && active.tsu) ? '#ff2a4b' : '#00f3ff';
       ctx.beginPath();
-      wd.forEach((v, i) => { const x = (i / 89) * cv.width, y = 35 + v; i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); });
+      wd.forEach((v, i) => { const x = (i / 89) * cv.width, y = 32.5 + v; i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); });
       ctx.stroke();
-      requestAnimationFrame(draw);
+      requestAnimationFrame(drawWave);
     }
 
-    // Jalankan penarikan data langsung & gambar globe setelah iframe siap
-    loadData();
-    setTimeout(initGlobe, 400);
-    setInterval(loadData, 60000);
-    draw();
+    loadJson();
+    setInterval(loadJson, 30000);
+    drawGlobe();
+    drawWave();
   </script>
 </body>
 </html>
