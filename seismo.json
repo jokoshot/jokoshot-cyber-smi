@@ -1,9 +1,9 @@
 {
-  "updated": "14:17 UTC",
+  "updated": "14:23 UTC",
   "sukabumi": {
-    "temp": "26\u00b0C",
+    "temp": "26°C",
     "wind": "15 km/j",
-    "weather": "\u2601\ufe0f BERAWAN",
+    "weather": "☁️ BERAWAN",
     "storm": false
   },
   "tsunami_count": 0,
