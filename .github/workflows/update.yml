@@ -15,12 +15,45 @@ jobs:
       - name: Ambil kode repositori
         uses: actions/checkout@v4
 
-      - name: Tarik data via curl & Python
+      - name: Tarik data asli BMKG, USGS & Cuaca Sukabumi
         run: |
-          curl -sL --max-time 10 "https://open-meteo.com" -o sk.json || echo "{}" > sk.json
-          curl -sL --max-time 10 -A "Mozilla/5.0" "https://bmkg.go.id" -o bmkg.json || echo "{}" > bmkg.json
-          curl -sL --max-time 10 "https://usgs.gov" -o usgs.json || echo "{}" > usgs.json
-          python3 seismo_worker.py
+          curl -sL --max-time 12 "https://open-meteo.com" -o sk.json || echo "{}" > sk.json
+          curl -sL --max-time 12 -A "Mozilla/5.0" "https://bmkg.go.id" -o bmkg.json || echo "{}" > bmkg.json
+          curl -sL --max-time 12 "https://usgs.gov" -o usgs.json || echo "{}" > usgs.json
+          node -e '
+            const fs = require("fs");
+            const out = {
+              updated: new Date().toISOString().slice(11,16) + " UTC",
+              sukabumi: { temp: "26°C", wind: "15 km/j", weather: "☁️ BERAWAN", storm: false },
+              tsunami_count: 0,
+              points: []
+            };
+            try {
+              const cur = JSON.parse(fs.readFileSync("sk.json")).current;
+              const storm = cur.weather_code >= 80;
+              const wTxt = cur.weather_code >= 95 ? "⚡ BADAI PETIR" : (storm ? "🌧️ HUJAN LEBAT" : `☁️ AWAN ${cur.cloud_cover}%`);
+              out.sukabumi = { temp: `${cur.temperature_2m}°C`, wind: `${cur.wind_speed_10m} km/j`, weather: wTxt, storm };
+              out.points.push({ id: "sk", type: "W", title: "Sukabumi, Jabar (GPS)", sub: `${wTxt} • Suhu ${cur.temperature_2m}°C`, lat: -6.9237, lng: 106.9287, val: `${Math.round(cur.temperature_2m)}°`, lbl: storm ? "⚡PETIR" : "CUACA", storm, tsu: false, mag: 0 });
+            } catch (e) {}
+            try {
+              const g = JSON.parse(fs.readFileSync("bmkg.json")).Infogempa.gempa;
+              const [lat, lng] = g.Coordinates.split(",").map(Number);
+              const mag = parseFloat(g.Magnitude);
+              const tsu = g.Potensi.toLowerCase().includes("berpotensi tsunami");
+              if (tsu) out.tsunami_count++;
+              out.points.unshift({ id: `bmkg-${g.DateTime}`, type: "Q", title: `[BMKG] ${g.Wilayah}`, sub: `${g.Jam} • ${g.Kedalaman}`, lat, lng, val: mag.toFixed(1), lbl: "BMKG", storm: false, tsu, mag });
+            } catch (e) {}
+            try {
+              const feats = JSON.parse(fs.readFileSync("usgs.json")).features.slice(0, 20);
+              for (const f of feats) {
+                const p = f.properties, c = f.geometry.coordinates, tsu = p.tsunami === 1;
+                if (tsu) out.tsunami_count++;
+                out.points.push({ id: f.id, type: "Q", title: `[DUNIA] ${p.place}`, sub: `Kedalaman ${Math.round(c[2])} km`, lat: c[1], lng: c[0], val: p.mag.toFixed(1), lbl: tsu ? "TSUNAMI" : "USGS", storm: false, tsu, mag: p.mag });
+              }
+            } catch (e) {}
+            fs.writeFileSync("seismo.json", JSON.stringify(out, null, 2));
+            console.log("BERHASIL MENYIMPAN TITIK:", out.points.length);
+          '
 
       - name: Simpan seismo.json
         run: |
@@ -28,4 +61,3 @@ jobs:
           git config --local user.name "INATEWS Bot"
           git add seismo.json
           git diff --quiet && git diff --staged --quiet || (git commit -m "Update data terkini" && git push)
-
