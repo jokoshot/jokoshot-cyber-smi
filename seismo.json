@@ -1,1 +1,11 @@
-[]
+{
+  "updated": "13:35 UTC",
+  "sukabumi": {
+    "temp": "26\u00b0C",
+    "wind": "15 km/j",
+    "weather": "\u2601\ufe0f BERAWAN",
+    "storm": false
+  },
+  "tsunami_count": 0,
+  "points": []
+}
