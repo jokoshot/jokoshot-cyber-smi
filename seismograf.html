@@ -51,7 +51,7 @@
       <div class="p-head"><span>PETA RADAR JAWA, INDONESIA, ASEAN & DUNIA</span><span id="viewMode">MODE: INDONESIA</span></div>
       <div class="hud"><div class="hud-box">
         <div>GPS: <strong id="hudCoords">-6.92°, 106.92° (SUKABUMI)</strong></div>
-        <div>TARGET: <strong id="hudTitle">Pemantauan Aktif</strong></div>
+        <div>TARGET: <strong id="hudTitle">Menghubungkan Satelit...</strong></div>
         <div><span style="color:#ffaa00">━ MEGATHRUST</span> | <span style="color:#00f3ff">● GEMPA</span> | <span style="color:#00ff88">● CUACA</span></div>
       </div></div>
       <canvas id="mapCanvas"></canvas>
@@ -65,9 +65,9 @@
     <div class="panel">
       <div class="p-head"><span>TELEMETRI SUKABUMI & GEMPA TERKINI</span><span onclick="toggleAudio()" id="btnAudio" style="cursor:pointer;color:#00ff88;">[🔊 SUARA: OFF]</span></div>
       <div class="grid2">
-        <div class="box"><span>SUHU / ANGIN SUKABUMI</span><strong id="skTemp">26°C / 15 km/j</strong></div>
-        <div class="box"><span>CUACA / PETIR SUKABUMI</span><strong id="skWeather">☁️ BERAWAN</strong></div>
-        <div class="box"><span>GEMPA TERBARU</span><strong id="latestMag">AKTIF</strong></div>
+        <div class="box"><span>SUHU / ANGIN SUKABUMI</span><strong id="skTemp">MEMUAT...</strong></div>
+        <div class="box"><span>CUACA / PETIR SUKABUMI</span><strong id="skWeather">MEMUAT...</strong></div>
+        <div class="box"><span>GEMPA TERBARU</span><strong id="latestMag">MEMUAT...</strong></div>
         <div class="box"><span>TSUNAMI DUNIA</span><strong id="tsuCount">0 AKTIF</strong></div>
       </div>
     </div>
@@ -80,8 +80,9 @@
       <div id="feedList" class="feed"></div>
     </div>
   </div>
+
   <script>
-    let points = [], active = null, amp = 12, audioOn = false, radarAngle = 0, pulse = 0;
+    let points = [], active = null, amp = 12, audioOn = false, radarAngle = 0, pulse = 0, lastQuakeId = null;
     let cam = { lat: -2.0, lng: 117.5, zoom: 3.2 };
     let targetCam = { lat: -2.0, lng: 117.5, zoom: 3.2 };
 
@@ -100,26 +101,27 @@
       [[21.5,108.0],[23.0,114.0],[31.0,121.8],[39.5,121.5],[42.0,130.0],[52.0,140.0],[62.0,165.0],[70.0,175.0],[72.0,105.0],[68.0,55.0],[60.0,30.0],[54.0,10.0],[48.0,-4.5],[36.5,-6.0],[41.0,15.0],[38.0,24.0],[41.0,29.0],[36.0,36.0],[30.0,48.0],[24.0,56.0],[13.0,45.0],[22.0,39.0],[25.0,62.0],[22.0,69.0],[8.2,77.5],[21.5,88.0],[20.5,92.5]],
       [[31.0,130.5],[35.0,136.8],[41.5,141.0],[45.0,142.0],[43.0,145.0],[35.5,140.5],[33.5,135.5]],
       [[-12.0,131.0],[-14.5,129.0],[-22.0,114.0],[-34.0,115.0],[-35.0,118.0],[-32.0,132.0],[-38.5,145.0],[-33.8,151.2],[-27.5,153.0],[-17.0,145.8],[-11.0,142.2],[-17.5,140.8],[-15.0,135.5]],
-      [[35.8,-5.5],[37.0,10.5],[31.5,32.3],[12.0,44.0],[11.5,51.2],[-4.0,39.6],[-15.0,40.5],[-26.0,32.6],[-34.5,20.0],[-28.5,16.5],[-17.0,11.8],[-5.0,12.0],[4.5,9.5],[6.0,2.0],[5.0,-7.5],[14.5,-17.5],[27.5,-13.0]],
-      [[70.0,-162.0],[60.0,-148.0],[54.0,-130.0],[48.0,-124.5],[34.0,-118.5],[23.0,-110.0],[16.0,-95.0],[8.5,-79.5],[10.5,-75.5],[12.0,-71.5],[6.0,-57.0],[-1.5,-48.5],[-7.5,-34.8],[-23.0,-43.2],[-35.0,-56.5],[-54.5,-67.5],[-52.0,-75.0],[-38.0,-73.5],[-18.5,-70.5],[-5.0,-81.2],[8.5,-78.5],[15.0,-83.5],[21.5,-87.0],[19.5,-96.0],[29.5,-94.5],[25.2,-80.2],[35.0,-75.5],[41.0,-72.0],[47.0,-53.0],[60.0,-64.0],[68.0,-82.0],[71.0,-125.0]]
+      [[60.0,-145.0],[50.0,-125.0],[32.0,-117.0],[15.0,-92.0],[8.0,-78.0],[-5.0,-81.0],[-18.0,-70.0],[-54.0,-68.0],[-35.0,-55.0],[-23.0,-43.0],[-5.0,-35.0],[10.0,-62.0],[25.0,-80.0],[45.0,-65.0],[60.0,-65.0],[70.0,-100.0]]
     ];
 
     const plates = [
-      [[5.5,94.0],[2.0,96.5],[-2.5,99.5],[-6.5,103.5],[-8.8,107.5],[-9.5,113.0],[-10.2,118.5],[-9.2,124.0]],
-      [[-9.2,124.0],[-7.2,129.5],[-4.5,131.0],[-1.5,128.0],[1.5,126.5],[4.5,126.8]],
-      [[1.5,126.5],[-0.5,132.0],[-2.2,138.0],[-4.0,144.0],[-6.0,150.0]],
-      [[4.5,126.8],[10.0,126.5],[18.0,122.5],[25.0,123.0],[34.0,138.0],[42.0,145.0]]
+      [[5.0,92.0],[0.0,96.0],[-6.5,103.0],[-9.5,107.0],[-10.5,115.0],[-10.5,123.0],[-6.5,131.0]],
+      [[18.0,124.0],[10.0,127.5],[2.0,128.0],[-2.0,134.0],[-5.0,145.0]],
+      [[30.0,142.0],[38.0,144.0],[45.0,152.0],[52.0,160.0]]
     ];
 
     const cities = [
-      { name: "SUKABUMI", lat: -6.92, lng: 106.92 }, { name: "JAKARTA", lat: -6.20, lng: 106.84 },
-      { name: "SURABAYA", lat: -7.25, lng: 112.75 }, { name: "BALI", lat: -8.65, lng: 115.21 },
-      { name: "MAKASSAR", lat: -5.14, lng: 119.43 }, { name: "JAYAPURA", lat: -2.53, lng: 140.71 }
+      { name: "SUKABUMI", lat: -6.92, lng: 106.92 },
+      { name: "JAKARTA", lat: -6.20, lng: 106.82 },
+      { name: "BANDUNG", lat: -6.91, lng: 107.61 },
+      { name: "SURABAYA", lat: -7.25, lng: 112.75 },
+      { name: "BALI", lat: -8.40, lng: 115.18 },
+      { name: "MAKASSAR", lat: -5.14, lng: 119.41 }
     ];
 
     function setCam(lat, lng, zoom, label) {
       targetCam = { lat, lng, zoom };
-      document.getElementById('viewMode').innerText = 'MODE: ' + label;
+      document.getElementById('viewMode').innerText = "MODE: " + label;
       document.querySelectorAll('.ctrls button').forEach(b => b.classList.remove('active-btn'));
       if (label === 'P. JAWA') document.getElementById('btnJawa').classList.add('active-btn');
       if (label === 'INDONESIA') document.getElementById('btnId').classList.add('active-btn');
@@ -127,395 +129,9 @@
       if (label === 'DUNIA') document.getElementById('btnWorld').classList.add('active-btn');
     }
 
-        let lastQuakeId = null;
-
-    function announceQuake(title, mag, isTsunami) {
-      if (!('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel(); // Hentikan suara sebelumnya jika bertumpuk
-      
-      // Bersihkan tag [BMKG] atau [DUNIA] agar dibaca lebih natural oleh robot
-      const cleanLoc = title.replace(/\[BMKG\]|\[DUNIA\]/g, '').trim();
-      let msg = `Perhatian. Terdeteksi gempa bumi terkini berkekuatan ${mag} skala richter, di wilayah ${cleanLoc}.`;
-      if (isTsunami) {
-        msg += " Peringatan dini tsunami aktif. Harap segera menjauh dari pantai.";
-      }
-
-      const speech = new SpeechSynthesisUtterance(msg);
-      speech.lang = 'id-ID'; // Logat Bahasa Indonesia
-      speech.rate = 0.95;    // Kecepatan bicara sedikit tegas
-      speech.pitch = 0.9;    // Nada suara sedikit berat ala sistem peringatan
-      window.speechSynthesis.speak(speech);
-    }
-
-    function toggleAudio() {
-      const a = document.getElementById('alarmAudio');
-      audioOn = !audioOn;
-      document.getElementById('btnAudio').innerText = audioOn ? '[🔊 SUARA: ON]' : '[🔊 SUARA: OFF]';
-      
-      if (audioOn) {
-        // Buka izin audio & suara robot di browser HP
-        a.play().then(() => { 
-          setTimeout(() => { 
-            a.pause(); 
-            a.currentTime = 0; 
-            announceQuake("Sistem Pemantauan Sukabumi dan Dunia Aktif", "0", false);
-          }, 1000); 
-        }).catch(() => {});
-      } else {
-        a.pause(); 
-        a.currentTime = 0;
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      }
-    }
-
-        function getWeatherUI(code) {
-      if (code === 0) return { icon: "☀️", text: "CERAH" };
-      if (code <= 3) return { icon: "☁️", text: "BERAWAN" };
-      if (code <= 48) return { icon: "🌫️", text: "KABUT" };
-      if (code <= 67) return { icon: "🌧️", text: "HUJAN RINGAN" };
-      if (code <= 82) return { icon: "⛈️", text: "HUJAN DERAS" };
-      return { icon: "⚡", text: "BADAI PETIR" };
-    }
-
-    async function loadJson() {
-      let data = {
-        sukabumi: null,
-        tsunami_count: 0,
-        points: []
-      };
-
-      // 1. Tarik Cuaca Sukabumi Real-Time (Bebas CORS)
-      try {
-        const wRes = await fetch(`https://open-meteo.com`);
-        if (wRes.ok) {
-          const wJson = await wRes.json();
-          const cur = wJson.current;
-          const wUI = getWeatherUI(cur.weather_code);
-          const suhu = Math.round(cur.temperature_2m);
-          const angin = Math.round(cur.wind_speed_10m);
-
-          data.sukabumi = {
-            temp: `${suhu}°C`,
-            wind: `${angin} km/j`,
-            weather: `${wUI.icon} ${wUI.text}`
-          };
-
-          data.points.push({
-            id: "weather-smi",
-            type: "W",
-            val: `${suhu}°`,
-            lbl: "CUACA",
-            title: "[CUACA] KOTA SUKABUMI",
-            sub: `${wUI.text} • Angin ${angin} km/j`,
-            lat: -6.92,
-            lng: 106.92,
-            tsu: false
-          });
-        }
-      } catch (e) {}
-
-      let tsuCount = 0;
-
-      // 2. Tarik Gempa Indonesia dari BMKG lewat Proksi Anti-CORS
-      try {
-        const bmkgUrl = encodeURIComponent(`https://bmkg.go.id{Date.now()}`);
-        const proxyRes = await fetch(`https://allorigins.win{bmkgUrl}`);
-        if (proxyRes.ok) {
-          const proxyJson = await proxyRes.json();
-          const bmkgData = JSON.parse(proxyJson.contents);
-          const list = bmkgData.Infogempa.gempa || [];
-
-          list.slice(0, 10).forEach(g => {
-            const [lat, lng] = g.Coordinates.split(',').map(Number);
-            const isTsu = (g.Potensi || "").toLowerCase().includes("berpotensi tsunami");
-            if (isTsu) tsuCount++;
-
-            data.points.push({
-              id: g.DateTime || `${g.Tanggal}-${g.Jam}`,
-              type: "Q",
-              val: parseFloat(g.Magnitude).toFixed(1),
-              lbl: "SR",
-              title: `[BMKG] ${g.Wilayah}`,
-              sub: `${g.Tanggal} ${g.Jam} • Kedalaman ${g.Kedalaman} • ${g.Potensi}`,
-              lat: lat,
-              lng: lng,
-              tsu: isTsu
-            });
-          });
-        }
-      } catch (e) {}
-
-      // 3. Tarik Gempa ASEAN & Dunia Real-Time dari USGS (Bebas CORS)
-      try {
-        const usgsRes = await fetch(`https://usgs.gov`);
-        if (usgsRes.ok) {
-          const usgsJson = await usgsRes.json();
-          (usgsJson.features || []).forEach(f => {
-            const p = f.properties;
-            const [lng, lat, depth] = f.geometry.coordinates;
-            const isTsu = p.tsunami === 1;
-            if (isTsu) tsuCount++;
-
-            const isDup = data.points.some(pt =>
-              pt.type === "Q" && Math.abs(pt.lat - lat) < 0.6 && Math.abs(pt.lng - lng) < 0.6
-            );
-
-            if (!isDup) {
-              const jamWIB = new Date(p.time).toLocaleTimeString('id-ID', {
-                timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit'
-              });
-              data.points.push({
-                id: f.id,
-                type: "Q",
-                val: parseFloat(p.mag).toFixed(1),
-                lbl: "SR",
-                title: `[DUNIA] ${(p.place || "Global").toUpperCase()}`,
-                sub: `${jamWIB} WIB • Kedalaman ${Math.round(depth)} km`,
-                lat: lat,
-                lng: lng,
-                tsu: isTsu
-              });
-            }
-          });
-        }
-      } catch (e) {}
-
-      data.tsunami_count = tsuCount;
-
-      // Update Tampilan Layar
-      if (data.sukabumi) {
-        document.getElementById('skTemp').innerText = data.sukabumi.temp + " / " + data.sukabumi.wind;
-        document.getElementById('skWeather').innerText = data.sukabumi.weather;
-      }
-      document.getElementById('tsuCount').innerText = tsuCount + " AKTIF";
-
-      if (data.points.length > 0) {
-        points = data.points;
-        const q = points.find(p => p.type === "Q");
-        if (q) {
-          document.getElementById('latestMag').innerText = q.val + " SR";
-          if (lastQuakeId && q.id !== lastQuakeId && audioOn) {
-            const a = document.getElementById('alarmAudio');
-            a.currentTime = 0;
-            a.play().catch(() => {});
-            a.onended = () => announceQuake(q.title, q.val, q.tsu);
-          }
-          lastQuakeId = q.id;
-        }
-        document.getElementById('fCount').innerText = points.length + " LIVE";
-        renderList();
-        if (!active) pick(0, false);
-      }
-    }
-
-    
-    
-    function renderList() {
-      document.getElementById('feedList').innerHTML = points.map((it, i) =>
-        '<div class="item ' + (active && it.id === active.id ? 'active' : '') + '" onclick="pick(' + i + ')">' +
-        '<div class="mag ' + (it.tsu ? 'danger' : (it.type === 'W' ? 'weather' : (it.mag >= 5.5 ? 'warn' : ''))) + '">' +
-        it.val + '<small>' + it.lbl + '</small></div>' +
-        '<div class="info"><h4>' + it.title + '</h4><p>' + it.sub + '</p></div></div>'
-      ).join('');
-    }
-
-    function pick(i, move = true) {
-      active = points[i];
-      if (!active) return;
-      amp = active.tsu ? 36 : (active.storm ? 26 : 12);
-      document.getElementById('hudCoords').innerText = active.lat.toFixed(2) + "°, " + active.lng.toFixed(2) + "°";
-      document.getElementById('hudTitle').innerText = active.title;
-      if (move) setCam(active.lat, active.lng, 5.5, 'FOKUS TARGET');
-      renderList();
-    }
-    const mCanvas = document.getElementById('mapCanvas'), mCtx = mCanvas.getContext('2d');
-    function toXY(lat, lng, w, h) {
-      const scale = (w / 360) * cam.zoom * 2.2;
-      return { x: (w / 2) + (lng - cam.lng) * scale, y: (h / 2 + 15) - (lat - cam.lat) * scale * 1.05 };
-    }
-
-    function drawRadarMap() {
-      mCanvas.width = mCanvas.parentElement.clientWidth || 320;
-      mCanvas.height = 340;
-      const w = mCanvas.width, h = mCanvas.height;
-
-      cam.lat += (targetCam.lat - cam.lat) * 0.1;
-      cam.lng += (targetCam.lng - cam.lng) * 0.1;
-      cam.zoom += (targetCam.zoom - cam.zoom) * 0.1;
-      radarAngle = (radarAngle + 0.025) % (Math.PI * 2);
-      pulse = (pulse + 0.035) % 1;
-
-      mCtx.fillStyle = '#020712';
-      mCtx.fillRect(0, 0, w, h);
-
-      mCtx.strokeStyle = 'rgba(0, 243, 255, 0.08)';
-      mCtx.lineWidth = 1;
-      const step = cam.zoom > 5 ? 2 : (cam.zoom > 1.5 ? 10 : 30);
-      for (let lat = -60; lat <= 75; lat += step) {
-        const p1 = toXY(lat, -180, w, h), p2 = toXY(lat, 180, w, h);
-        mCtx.beginPath(); mCtx.moveTo(0, p1.y); mCtx.lineTo(w, p2.y); mCtx.stroke();
-      }
-      for (let lng = -180; lng <= 180; lng += step) {
-        const p1 = toXY(80, lng, w, h), p2 = toXY(-60, lng, w, h);
-        mCtx.beginPath(); mCtx.moveTo(p1.x, 0); mCtx.lineTo(p2.x, h); mCtx.stroke();
-      }
-
-      mCtx.fillStyle = 'rgba(0, 243, 255, 0.16)';
-      mCtx.strokeStyle = 'rgba(0, 243, 255, 0.65)';
-      mCtx.lineWidth = 1.2;
-      worldMap.forEach(poly => {
-        mCtx.beginPath();
-        poly.forEach(([lat, lng], idx) => {
-          const p = toXY(lat, lng, w, h);
-          idx === 0 ? mCtx.moveTo(p.x, p.y) : mCtx.lineTo(p.x, p.y);
-        });
-        mCtx.closePath(); mCtx.fill(); mCtx.stroke();
-      });
-
-      mCtx.strokeStyle = '#ffaa00';
-      mCtx.lineWidth = 1.6;
-      mCtx.setLineDash([5, 4]);
-      plates.forEach(line => {
-        mCtx.beginPath();
-        line.forEach(([lat, lng], idx) => {
-          const p = toXY(lat, lng, w, h);
-          idx === 0 ? mCtx.moveTo(p.x, p.y) : mCtx.lineTo(p.x, p.y);
-        });
-        mCtx.stroke();
-      });
-      mCtx.setLineDash([]);
-
-      if (cam.zoom >= 2.5) {
-        mCtx.fillStyle = 'rgba(216, 243, 255, 0.75)';
-        mCtx.font = '9px monospace';
-        cities.forEach(c => {
-          const p = toXY(c.lat, c.lng, w, h);
-          mCtx.fillRect(p.x - 1.5, p.y - 1.5, 3, 3);
-          mCtx.fillText(c.name, p.x + 5, p.y + 3);
-        });
-      }
-
-      const cx = w / 2, cy = h / 2 + 15, maxR = Math.max(w, h) * 0.6;
-      const sweepGrad = mCtx.createRadialGradient(cx, cy, 5, cx, cy, maxR);
-      sweepGrad.addColorStop(0, 'rgba(0, 243, 255, 0.12)');
-      sweepGrad.addColorStop(1, 'rgba(0, 243, 255, 0)');
-      mCtx.fillStyle = sweepGrad;
-      mCtx.beginPath(); mCtx.moveTo(cx, cy);
-      mCtx.arc(cx, cy, maxR, radarAngle - 0.45, radarAngle);
-      mCtx.closePath(); mCtx.fill();
-
-      mCtx.strokeStyle = 'rgba(0, 243, 255, 0.45)';
-      mCtx.lineWidth = 1.2;
-      mCtx.beginPath(); mCtx.moveTo(cx, cy);
-      mCtx.lineTo(cx + Math.cos(radarAngle) * maxR, cy + Math.sin(radarAngle) * maxR);
-      mCtx.stroke();
-
-      const displayPts = points.length ? points : [
-        { lat: -6.92, lng: 106.92, type: 'W', val: '26°', storm: false, tsu: false },
-        { lat: -7.80, lng: 107.20, type: 'Q', val: '5.1', storm: false, tsu: false },
-        { lat: -6.40, lng: 129.50, type: 'Q', val: '5.8', storm: false, tsu: false }
-      ];
-      displayPts.forEach(pt => {
-        const p = toXY(pt.lat, pt.lng, w, h);
-        const col = pt.tsu ? '#ff2a4b' : (pt.type === 'W' ? (pt.storm ? '#ffe600' : '#00ff88') : '#00f3ff');
-        mCtx.strokeStyle = col; mCtx.lineWidth = 1.4;
-        mCtx.beginPath(); mCtx.arc(p.x, p.y, 4 + pulse * (pt.tsu ? 24 : 14), 0, Math.PI * 2); mCtx.stroke();
-        mCtx.fillStyle = col;
-        mCtx.beginPath(); mCtx.arc(p.x, p.y, 3.5, 0, Math.PI * 2); mCtx.fill();
-        if (cam.zoom >= 1.8 && pt.val) {
-          mCtx.font = 'bold 9px monospace';
-          mCtx.fillText(pt.val, p.x + 6, p.y - 4);
-        }
-      });
-      requestAnimationFrame(drawRadarMap);
-    }
-
-        // --- GRAFIK SEISMOGRAF & DETEKTOR PETIR DINAMIS ---
-    let waveHistory = new Array(140).fill(0);
-    let quakeDecay = 0;
-
-    // Panggil fungsi ini setiap kali gempa baru terdeteksi atau diklik
-    function triggerSeismicWave(mag) {
-      quakeDecay = Math.min(26, Math.max(6, parseFloat(mag) * 4.2));
-    }
-
-    function drawWave() {
-      const wCanvas = document.getElementById('waveCanvas');
-      if (!wCanvas) return;
-      const wCtx = wCanvas.getContext('2d');
-
-      // Sesuaikan resolusi canvas agar tajam di layar HP
-      if (wCanvas.width !== wCanvas.clientWidth || wCanvas.height !== wCanvas.clientHeight) {
-        wCanvas.width = wCanvas.clientWidth;
-        wCanvas.height = wCanvas.clientHeight;
-      }
-
-      const w = wCanvas.width;
-      const h = wCanvas.height;
-      const midY = h / 2;
-
-      // Hitung amplitudo dasar dari titik aktif (amp) + efek peluruhan gelombang gempa
-      const baseNoise = (Math.random() - 0.5) * 3.5;
-      const activeAmp = (amp ? amp * 0.35 : 4) + quakeDecay;
-      let signal = baseNoise + (Math.sin(Date.now() * 0.04) * (Math.random() * activeAmp));
-
-      // Tambahkan lonjakan petir (spike tajam) jika cuaca Sukabumi terdeteksi PETIR / BADAI
-      const weatherText = (document.getElementById('skWeather')?.innerText || "").toUpperCase();
-      const hasLightning = weatherText.includes("PETIR") || weatherText.includes("BADAI");
-      if (hasLightning && Math.random() < 0.06) {
-        signal = (Math.random() > 0.5 ? 1 : -1) * (h * 0.44);
-      }
-
-      // Peluruhan bertahap setelah gelombang gempa besar
-      if (quakeDecay > 0.1) quakeDecay *= 0.985;
-
-      waveHistory.push(signal);
-      waveHistory.shift();
-
-      // Bersihkan layar & gambar garis grid tipis
-      wCtx.fillStyle = "#01040a";
-      wCtx.fillRect(0, 0, w, h);
-
-      wCtx.strokeStyle = "rgba(0, 243, 255, 0.1)";
-      wCtx.lineWidth = 1;
-      wCtx.beginPath();
-      wCtx.moveTo(0, midY);
-      wCtx.lineTo(w, midY);
-      wCtx.stroke();
-
-      // Tentukan warna gelombang (Merah = Bahaya/Tsunami, Kuning = Petir/Waspada, Cyan = Normal)
-      let waveColor = "#00f3ff";
-      if (active && active.tsu) waveColor = "#ff2a4b";
-      else if (hasLightning || (active && parseFloat(active.val) >= 5.5)) waveColor = "#ffe600";
-
-      // Gambar garis seismograf
-      wCtx.strokeStyle = waveColor;
-      wCtx.lineWidth = 1.6;
-      wCtx.shadowBlur = 6;
-      wCtx.shadowColor = waveColor;
-      wCtx.beginPath();
-
-      const step = w / (waveHistory.length - 1);
-      for (let i = 0; i < waveHistory.length; i++) {
-        const x = i * step;
-        const y = Math.max(4, Math.min(h - 4, midY + waveHistory[i]));
-        if (i === 0) wCtx.moveTo(x, y);
-        else wCtx.lineTo(x, y);
-      }
-      wCtx.stroke();
-      wCtx.shadowBlur = 0;
-
-      requestAnimationFrame(drawWave);
-    }
-
-    // Jalankan animasi seismograf otomatis
-    drawWave();
-    loadJson();
-    setInterval(loadJson, 30000);
-    drawRadarMap();
-
-    
-  </script>
-</body>
-</html>
+    function announceQuake(title, mag, isTsu) {
+      if (!audioOn || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const cleanLoc = title.replace(/\[BMKG\]|\[DUNIA\]|\[CUACA\]/g, "").trim();
+      const text = isTsu
 
