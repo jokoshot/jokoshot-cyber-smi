@@ -120,9 +120,9 @@
     ];
 
     function setCam(lat, lng, zoom, label) {
-      targetCam = { lat, lng, zoom };
+      targetCam = { lat: lat, lng: lng, zoom: zoom };
       document.getElementById('viewMode').innerText = "MODE: " + label;
-      document.querySelectorAll('.ctrls button').forEach(b => b.classList.remove('active-btn'));
+      document.querySelectorAll('.ctrls button').forEach(function(b) { b.classList.remove('active-btn'); });
       if (label === 'P. JAWA') document.getElementById('btnJawa').classList.add('active-btn');
       if (label === 'INDONESIA') document.getElementById('btnId').classList.add('active-btn');
       if (label === 'ASIA TENGGARA') document.getElementById('btnAsean').classList.add('active-btn');
