@@ -339,17 +339,18 @@
       50% { transform: scale(1.04); }
     }
 
-    @media (max-width: 1024px) {
-      body { overflow-y: auto; height: auto; }
-      .dashboard {
-        grid-template-columns: 1fr;
-        grid-template-rows: auto;
-        height: auto;
-      }
-      .quake-list, .seismo-panel { grid-column: auto; grid-row: auto; }
-      .radar-container { height: 420px; }
-      .seismo-panel { height: 180px; }
-    }
+    @media (max-width: 600px) {
+  header { flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px; }
+  h1 { font-size: 0.95rem; letter-spacing: 1px; }
+  .status-bar { width: 100%; justify-content: space-between; font-size: 0.8rem; }
+  .alert-badge { padding: 4px 8px; font-size: 0.72rem; white-space: nowrap; }
+  .panel-header { flex-wrap: wrap; gap: 4px; font-size: 0.7rem; }
+  .radar-overlay-info { top: 62px; left: 12px; right: 12px; font-size: 0.72rem; }
+  .controls { left: 10px; right: 10px; bottom: 10px; }
+  .controls button { flex: 1; padding: 8px 4px; font-size: 0.72rem; }
+}
+
+    
   </style>
 </head>
 <body>
